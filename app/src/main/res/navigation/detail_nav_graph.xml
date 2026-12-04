@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/detail_nav_graph"
+    app:startDestination="@id/detailPlaceholderFragment">
+
+    <fragment
+        android:id="@+id/detailPlaceholderFragment"
+        android:name="com.yohai.careerpathmate.screens.jobdetails.DetailPlaceholderFragment"
+        android:label="@string/job_detail_placeholder_title"
+        tools:layout="@layout/fragment_detail_placeholder" />
+
+    <fragment
+        android:id="@+id/detailJobDetailsFragment"
+        android:name="com.yohai.careerpathmate.screens.jobdetails.JobDetailsFragment"
+        tools:layout="@layout/fragment_job_details">
+        <argument
+            android:name="jobId"
+            android:defaultValue="0"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_detailJobDetailsFragment_to_detailCreateJobStepFragment"
+            app:destination="@id/detailCreateJobStepFragment" />
+        <action
+            android:id="@+id/action_detailJobDetailsFragment_to_detailStepLongClickDialog"
+            app:destination="@id/detailStepLongClickDialog" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/detailCreateJobStepFragment"
+        android:name="com.yohai.careerpathmate.screens.createstep.CreateJobStepFragment"
+        tools:layout="@layout/fragment_create_job_step">
+        <argument
+            android:name="jobId"
+            android:defaultValue=""
+            app:argType="string" />
+        <argument
+            android:name="stepId"
+            app:argType="string"
+            android:defaultValue="@null"
+            app:nullable="true" />
+    </fragment>
+
+    <dialog
+        android:id="@+id/detailStepLongClickDialog"
+        android:name="com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialog"
+        tools:layout="@layout/dialog_step_long_click">
+        <argument
+            android:name="stepId"
+            android:defaultValue=""
+            app:argType="string" />
+        <argument
+            android:name="stepStatus"
+            android:defaultValue="Current"
+            app:argType="com.yohai.careerpathmate.uimodels.StepStatusUi" />
+        <argument
+            android:name="stepName"
+            android:defaultValue=""
+            app:argType="string" />
+    </dialog>
+</navigation>

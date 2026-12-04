@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablet, foldable and resizable-window spacing. -->
+    <dimen name="screenPadding">24dp</dimen>
+    <dimen name="fabMargin">24dp</dimen>
+    <dimen name="screenStatePadding">32dp</dimen>
+</resources>

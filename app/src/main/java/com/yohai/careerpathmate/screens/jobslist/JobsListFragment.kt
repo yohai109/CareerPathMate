@@ -1,20 +1,24 @@
 package com.yohai.careerpathmate.screens.jobslist
 
+import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.View
 import android.widget.SearchView.OnQueryTextListener
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import androidx.navigation.findNavController
+import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -24,6 +28,9 @@ import com.google.android.material.snackbar.Snackbar
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobsListBinding
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
+import com.yohai.careerpathmate.screens.common.WindowSize
+import com.yohai.careerpathmate.screens.jobdetails.JobDetailsFragmentArgs
 import com.yohai.careerpathmate.screens.jobslist.joblongclickdialog.JobLongClickDialog
 import com.yohai.careerpathmate.screens.sync.SyncStatusDialogFragment
 import com.yohai.careerpathmate.screens.sync.SyncStatusViewModel
@@ -34,6 +41,7 @@ import com.yohai.careerpathmate.uimodels.JobListUiState
 import com.yohai.careerpathmate.uimodels.JobLocationUi
 import com.yohai.careerpathmate.uimodels.JobUiStatus
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -44,6 +52,37 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
     private val syncViewModel: SyncStatusViewModel by viewModels()
     private var deleteSnackbar: Snackbar? = null
     private var shownDeletionId: String? = null
+    private var detailNavController: NavController? = null
+
+    @Inject
+    lateinit var workspaceManager: WorkspaceManager
+
+    private val detailHostLifecycleCallbacks =
+        object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(
+                fm: FragmentManager,
+                f: Fragment,
+                v: View,
+                savedInstanceState: Bundle?
+            ) {
+                if (f is NavHostFragment && f.id == R.id.detailPane) {
+                    detailNavController = f.navController
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        childFragmentManager.registerFragmentLifecycleCallbacks(
+            detailHostLifecycleCallbacks,
+            false
+        )
+    }
+
+    override fun onDestroy() {
+        childFragmentManager.unregisterFragmentLifecycleCallbacks(detailHostLifecycleCallbacks)
+        super.onDestroy()
+    }
 
     override fun FragmentJobsListBinding.initUI() {
         parentFragmentManager.setFragmentResultListener(
@@ -55,35 +94,22 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             viewModel.deleteJobWithUndo(jobId, jobName)
         }
 
-        var initialPadding: Int? = null
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            if (initialPadding == null) {
-                initialPadding = jobsListRV.paddingBottom
-            }
-            jobsListRV.updatePadding(bottom = initialPadding + insets.bottom)
-            fabWrapper.updatePadding(bottom = insets.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
+        setupDetailPane()
 
-        newJobFab.setOnClickListener {
+        listPane.newJobFab.setOnClickListener {
             navigateToCreateJob()
         }
 
-        syncIndicator.setOnClickListener {
+        listPane.syncIndicator.setOnClickListener {
             if (parentFragmentManager.findFragmentByTag(SyncStatusDialogFragment.TAG) == null) {
                 SyncStatusDialogFragment.newInstance()
                     .show(parentFragmentManager, SyncStatusDialogFragment.TAG)
             }
         }
 
-        jobsListRV.adapter = JobListAdapter(
+        listPane.jobsListRV.adapter = JobListAdapter(
             onClickListener = {
-                val action = JobsListFragmentDirections
-                    .actionJobsListFragmentToJobDetailsFragment(
-                        jobId = it.id
-                    )
-                root.findNavController().navigate(action)
+                openJobDetails(it.id)
             },
             onLongClickListener = {
                 val navController = root.findNavController()
@@ -97,13 +123,14 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             }
         )
 
-        jobsListRV.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
+        listPane.jobsListRV.layoutManager =
+            LinearLayoutManager(context, RecyclerView.VERTICAL, false)
         val dividerItemDecoration = DividerItemDecoration(
-            jobsListRV.context,
+            listPane.jobsListRV.context,
             RecyclerView.VERTICAL
         )
 
-        jobsListRV.addItemDecoration(dividerItemDecoration)
+        listPane.jobsListRV.addItemDecoration(dividerItemDecoration)
 
         (activity as? MenuHost)?.addMenuProvider(
             menuProvider,
@@ -111,7 +138,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             Lifecycle.State.RESUMED
         )
 
-        searchBar.setOnQueryTextListener(object : OnQueryTextListener {
+        listPane.searchBar.setOnQueryTextListener(object : OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 viewModel.setSearchTerm(query ?: "")
                 return true
@@ -123,11 +150,11 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             }
         })
 
-        filterBtn.setOnClickListener {
-            val filtersVisible = !filterMenu.root.isVisible
-            filterMenu.root.isVisible = filtersVisible
-            filterBtn.isSelected = filtersVisible
-            filterBtn.contentDescription = getString(
+        listPane.filterBtn.setOnClickListener {
+            val filtersVisible = !listPane.filterMenu.root.isVisible
+            listPane.filterMenu.root.isVisible = filtersVisible
+            listPane.filterBtn.isSelected = filtersVisible
+            listPane.filterBtn.contentDescription = getString(
                 if (filtersVisible) {
                     R.string.hide_filters_content_description
                 } else {
@@ -147,7 +174,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                     viewModel.toggleStatusFilter(currStatus)
                 }
             }
-            filterMenu.statusFilterOptions.addView(chip)
+            listPane.filterMenu.statusFilterOptions.addView(chip)
         }
 
         JobLocationUi.values().forEach { currLocation ->
@@ -161,8 +188,52 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                     viewModel.toggleLocationFilter(currLocation)
                 }
             }
-            filterMenu.locationFilterOptions.addView(chip)
+            listPane.filterMenu.locationFilterOptions.addView(chip)
         }
+    }
+
+    /**
+     * Expanded windows (>= 840dp) keep the list visible beside a separate detail
+     * navigation host. Narrower windows continue to use the existing single-pane
+     * navigation flow.
+     */
+    private fun setupDetailPane() {
+        val binding = binding ?: return
+        if (!WindowSize.supportsTwoPane(resources.configuration)) return
+
+        var detailHost =
+            childFragmentManager.findFragmentById(R.id.detailPane) as? NavHostFragment
+        if (detailHost == null) {
+            detailHost = NavHostFragment.create(R.navigation.detail_nav_graph)
+            childFragmentManager.beginTransaction()
+                .replace(R.id.detailPane, detailHost, DETAIL_NAV_HOST_TAG)
+                .commitNow()
+        }
+        // A restored host may not have created its controller yet; the fragment
+        // lifecycle callback above binds it as soon as its view exists.
+        detailNavController = detailHost?.let { host ->
+            runCatching { host.navController }.getOrNull()
+        }
+    }
+
+    private fun openJobDetails(jobId: String) {
+        val detailController = detailNavController
+        if (detailController != null) {
+            val options = NavOptions.Builder()
+                .setPopUpTo(R.id.detailPlaceholderFragment, false)
+                .setLaunchSingleTop(true)
+                .build()
+            detailController.navigate(
+                R.id.detailJobDetailsFragment,
+                JobDetailsFragmentArgs(jobId).toBundle(),
+                options
+            )
+            return
+        }
+
+        val action = JobsListFragmentDirections
+            .actionJobsListFragmentToJobDetailsFragment(jobId = jobId)
+        binding?.root?.findNavController()?.navigate(action)
     }
 
     override fun initObservers() {
@@ -175,6 +246,24 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
         lifecycleScope.launch(Dispatchers.Main) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 syncViewModel.state.collect { renderSyncIndicator(it) }
+            }
+        }
+
+        lifecycleScope.launch(Dispatchers.Main) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var lastWorkspaceId = workspaceManager.current().workspace.id
+                workspaceManager.active.collect { token ->
+                    val activeWorkspaceId = token.workspace.id
+                    if (activeWorkspaceId != lastWorkspaceId) {
+                        lastWorkspaceId = activeWorkspaceId
+                        // Details from the previous account must not stay visible beside
+                        // the newly active account's list.
+                        detailNavController?.popBackStack(
+                            R.id.detailPlaceholderFragment,
+                            false
+                        )
+                    }
+                }
             }
         }
 
@@ -216,7 +305,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
     private fun renderSyncIndicator(state: SyncStatusUiState) {
         val binding = binding ?: return
-        binding.syncIndicator.isVisible = state.visible
+        binding.listPane.syncIndicator.isVisible = state.visible
         if (!state.visible) return
 
         val summary = when (state.overall) {
@@ -237,15 +326,15 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
             else -> getString(state.overall.labelRes())
         }
-        binding.syncIndicatorText.text = summary
-        binding.syncIndicatorAction.setText(
+        binding.listPane.syncIndicatorText.text = summary
+        binding.listPane.syncIndicatorAction.setText(
             if (state.overall == SyncOverallStatus.NeedsReauthentication) {
                 R.string.sync_sign_in_again_action
             } else {
                 R.string.sync_status_title
             }
         )
-        binding.syncIndicator.contentDescription = getString(
+        binding.listPane.syncIndicator.contentDescription = getString(
             R.string.sync_indicator_content_description,
             summary
         )
@@ -255,16 +344,16 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
         val binding = binding ?: return
         when (state) {
             JobListUiState.Loading -> {
-                binding.jobsListRV.isVisible = false
-                binding.screenState.showLoading(
+                binding.listPane.jobsListRV.isVisible = false
+                binding.listPane.screenState.showLoading(
                     titleRes = R.string.jobs_list_loading_title,
                     messageRes = R.string.jobs_list_loading_message
                 )
             }
 
             JobListUiState.Empty -> {
-                binding.jobsListRV.isVisible = false
-                binding.screenState.showMessage(
+                binding.listPane.jobsListRV.isVisible = false
+                binding.listPane.screenState.showMessage(
                     iconRes = R.drawable.ic_plus,
                     titleRes = R.string.jobs_list_empty_title,
                     messageRes = R.string.jobs_list_empty_message,
@@ -275,8 +364,8 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             }
 
             JobListUiState.FilteredEmpty -> {
-                binding.jobsListRV.isVisible = false
-                binding.screenState.showMessage(
+                binding.listPane.jobsListRV.isVisible = false
+                binding.listPane.screenState.showMessage(
                     iconRes = R.drawable.ic_search,
                     titleRes = R.string.jobs_list_filtered_empty_title,
                     messageRes = R.string.jobs_list_filtered_empty_message,
@@ -287,8 +376,8 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             }
 
             JobListUiState.Error -> {
-                binding.jobsListRV.isVisible = false
-                binding.screenState.showError(
+                binding.listPane.jobsListRV.isVisible = false
+                binding.listPane.screenState.showError(
                     titleRes = R.string.screen_state_error_title,
                     messageRes = R.string.screen_state_error_message,
                     actionLabelRes = R.string.action_retry
@@ -298,9 +387,9 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             }
 
             is JobListUiState.Content -> {
-                binding.screenState.hide()
-                binding.jobsListRV.isVisible = true
-                (binding.jobsListRV.adapter as? JobListAdapter)?.submitList(state.jobs)
+                binding.listPane.screenState.hide()
+                binding.listPane.jobsListRV.isVisible = true
+                (binding.listPane.jobsListRV.adapter as? JobListAdapter)?.submitList(state.jobs)
             }
         }
     }
@@ -313,7 +402,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
     private fun clearFilters() {
         viewModel.clearFilters()
-        binding?.apply {
+        binding?.listPane?.apply {
             searchBar.setQuery("", false)
             clearFilterChips(filterMenu.statusFilterOptions)
             clearFilterChips(filterMenu.locationFilterOptions)
@@ -333,7 +422,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
         override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
             when (menuItem.itemId) {
-                R.id.searchItem -> binding?.apply {
+                R.id.searchItem -> binding?.listPane?.apply {
                     searchContainer.isVisible = !searchContainer.isVisible
                 }
 
@@ -359,5 +448,9 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
             }
             return true
         }
+    }
+
+    private companion object {
+        const val DETAIL_NAV_HOST_TAG = "job_list_detail_nav_host"
     }
 }

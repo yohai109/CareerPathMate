@@ -1,10 +1,7 @@
 package com.yohai.careerpathmate.screens.createjob
 
 import androidx.annotation.StringRes
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -41,12 +38,6 @@ class CreateJobFragment : BaseFragment<FragmentCreateJobBinding>(
     private var recordGoneSnackbar: Snackbar? = null
 
     override fun FragmentCreateJobBinding.initUI() {
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            fabWrapper.updatePadding(bottom = insets.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-
         companyNameInputText.maxLength = FormValidation.COMPANY_NAME_MAX_LENGTH
         contactInputText.maxLength = FormValidation.CONTACT_NAME_MAX_LENGTH
         descriptionInputText.maxLength = FormValidation.JOB_DESCRIPTION_MAX_LENGTH

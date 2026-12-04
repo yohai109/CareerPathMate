@@ -83,6 +83,8 @@
     <string name="job_details_add_first_step">הוספת השלב הראשון</string>
     <string name="job_details_loading_title">טוען פרטי משרה</string>
     <string name="job_details_loading_message">טוען את המשרה ואת השלבים שלה…</string>
+    <string name="job_detail_placeholder_title">בחרו משרה</string>
+    <string name="job_detail_placeholder_message">בחרו משרה מהרשימה כדי לראות כאן את הפרטים והשלבים שלה.</string>
     <string name="record_gone_title">הפריט אינו זמין עוד</string>
     <string name="job_record_gone_message">המשרה אולי נמחקה במכשיר הזה או במכשיר אחר בזמן שצפיתם בה.</string>
     <string name="step_record_gone_message">השלב אולי נמחק במכשיר הזה או במכשיר אחר בזמן שערכתם אותו. הטקסט נשמר כאן עד ליציאה מהמסך.</string>

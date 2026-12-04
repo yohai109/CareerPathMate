@@ -7,6 +7,7 @@
     tools:context=".screens.createjob.CreateJobFragment">
 
     <LinearLayout
+        android:id="@+id/contentContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
@@ -14,7 +15,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/contentMaxWidth">
 
         <com.yohai.careerpathmate.customviews.FormInputText
             android:id="@+id/companyNameInputText"
@@ -60,8 +62,8 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/fabMargin"
         android:layout_marginBottom="@dimen/fabMargin"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintBottom_toBottomOf="@id/contentContainer"
+        app:layout_constraintEnd_toEndOf="@id/contentContainer">
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/createJobFAB"

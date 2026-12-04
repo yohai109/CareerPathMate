@@ -1,9 +1,6 @@
 package com.yohai.careerpathmate.screens.jobdetails
 
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -13,11 +10,14 @@ import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
+import androidx.navigation.NavController
 import com.yohai.careerpathmate.MainActivity
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobDetailsBinding
+import com.yohai.careerpathmate.screens.createstep.CreateJobStepFragmentArgs
 import com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialog
+import com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialogArgs
 import com.yohai.careerpathmate.uimodels.JobDetailsUiState
 import com.yohai.careerpathmate.uimodels.JobUiModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,39 +44,31 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
             viewModel.deleteStepWithUndo(stepId, stepName)
         }
 
-        var initialPadding: Int? = null
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            if (initialPadding == null) {
-                initialPadding = stepsRV.paddingBottom
-            }
-            stepsRV.updatePadding(bottom = (initialPadding ?: 0) + insets.bottom)
-            fabWrapper.updatePadding(bottom = insets.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-
         jobDetailsFAB.setOnClickListener {
             navigateToCreateStep()
         }
 
         stepsRV.adapter = JobStepsAdapter(
             {
-                val action = JobDetailsFragmentDirections
-                    .actionJobDetailsFragmentToStepLongClickDialog(
+                navigateToStep(
+                    detailDestinationId = R.id.detailStepLongClickDialog,
+                    singlePaneDestinationId = R.id.StepLongClickDialog,
+                    arguments = StepLongClickDialogArgs(
                         stepId = it.id,
                         stepStatus = it.status,
                         stepName = it.name
-                    )
-                root.findNavController().navigate(action)
+                    ).toBundle()
+                )
             },
             {
-                val action = JobDetailsFragmentDirections
-                    .actionJobDetailsFragmentToCreateJobStepFragment(
+                navigateToStep(
+                    detailDestinationId = R.id.detailCreateJobStepFragment,
+                    singlePaneDestinationId = R.id.createJobStepFragment,
+                    arguments = CreateJobStepFragmentArgs(
                         jobId = viewModel.jobId,
                         stepId = it.id
-                    )
-
-                root.findNavController().navigate(action)
+                    ).toBundle()
+                )
             }
         )
         stepsRV.layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
@@ -188,9 +180,31 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
     }
 
     private fun navigateToCreateStep() {
-        val action = JobDetailsFragmentDirections
-            .actionJobDetailsFragmentToCreateJobStepFragment(viewModel.jobId)
-        binding?.root?.findNavController()?.navigate(action)
+        navigateToStep(
+            detailDestinationId = R.id.detailCreateJobStepFragment,
+            singlePaneDestinationId = R.id.createJobStepFragment,
+            arguments = CreateJobStepFragmentArgs(jobId = viewModel.jobId).toBundle()
+        )
+    }
+
+    /**
+     * The same details destination is hosted either by the activity's navigation
+     * graph (single-pane) or by the two-pane detail graph. Pick the matching
+     * destination id so navigation works in both hosts without duplicating the
+     * screen.
+     */
+    private fun navigateToStep(
+        detailDestinationId: Int,
+        singlePaneDestinationId: Int,
+        arguments: android.os.Bundle
+    ) {
+        val controller: NavController = binding?.root?.findNavController() ?: return
+        val destinationId = if (controller.graph.findNode(detailDestinationId) != null) {
+            detailDestinationId
+        } else {
+            singlePaneDestinationId
+        }
+        controller.navigate(destinationId, arguments)
     }
 
     private fun jobInfo(jobToShow: JobUiModel) {
