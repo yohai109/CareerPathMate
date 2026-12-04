@@ -7,8 +7,13 @@ data class AuthUser(
     val id: String,
     val email: String?,
     val emailVerified: Boolean,
-    val providers: Set<String> = emptySet()
-)
+    val providers: Set<String> = emptySet(),
+    val displayName: String = ""
+) {
+    /** True when this user can prove ownership with an email/password credential. */
+    val hasEmailPasswordIdentity: Boolean
+        get() = providers.any { it.equals("email", ignoreCase = true) }
+}
 
 data class AuthSession(
     val accessToken: String,
@@ -30,6 +35,9 @@ sealed interface AuthFailure {
     data object NotConfigured : AuthFailure
     data object WeakPassword : AuthFailure
     data object OAuthCanceled : AuthFailure
+
+    /** The server requires a recent sign-in before this credential change. */
+    data object ReauthenticationRequired : AuthFailure
     data class Server(val statusCode: Int) : AuthFailure
     data object Unknown : AuthFailure
 }
@@ -61,7 +69,8 @@ data class StoredSession(
     val userId: String,
     val email: String?,
     val emailVerified: Boolean,
-    val providers: Set<String>
+    val providers: Set<String>,
+    val displayName: String = ""
 ) {
     fun toAuthSession(): AuthSession = AuthSession(
         accessToken = accessToken,
@@ -70,7 +79,8 @@ data class StoredSession(
             id = userId,
             email = email,
             emailVerified = emailVerified,
-            providers = providers
+            providers = providers,
+            displayName = displayName
         )
     )
 
@@ -81,7 +91,8 @@ data class StoredSession(
             userId = session.user.id,
             email = session.user.email,
             emailVerified = session.user.emailVerified,
-            providers = session.user.providers
+            providers = session.user.providers,
+            displayName = session.user.displayName
         )
     }
 }
@@ -94,7 +105,8 @@ data class StoredRecoverySession(
 enum class PendingAuthFlow {
     Confirmation,
     Recovery,
-    Google
+    Google,
+    EmailChange
 }
 
 data class PendingAuthFlowState(

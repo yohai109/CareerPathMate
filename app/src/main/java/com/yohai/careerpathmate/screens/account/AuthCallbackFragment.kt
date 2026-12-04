@@ -108,6 +108,7 @@ class AuthCallbackFragment :
         if (state.email.isNullOrBlank()) return false
         return when (viewModel.pendingPurpose()) {
             PendingAuthFlow.Confirmation, PendingAuthFlow.Recovery -> true
+            PendingAuthFlow.EmailChange -> false
             PendingAuthFlow.Google, null -> false
         }
     }

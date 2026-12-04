@@ -47,7 +47,7 @@ disjoint, as described in the Supabase Auth documentation.
 
 | Screen | Purpose | Successful return |
 | --- | --- | --- |
-| Account | Guest explanation, local-only storage, Sign in, Create account, return to tracker; signed-in summary. | Tracker or an Auth screen. |
+| Account | Guest explanation, local-only storage, Sign in, Create account, return to tracker. Signed in: display name, email, connected methods, eligible credential changes and sign-out. | Tracker or an Auth screen. |
 | Sign in | Google, email/password, forgot password, create account. | Tracker after a verified session. |
 | Sign up | Google or email/password with password confirmation. | Email waiting screen, or tracker if confirmation is disabled. |
 | Forgot password | Sends recovery mail; never reveals whether an address exists. | Email waiting screen. |
@@ -91,6 +91,38 @@ a later retry.
 
 Guest and account jobs remain isolated by the existing Room workspace IDs.
 
+## Signed-in account settings
+
+The Account screen is a live view of the verified session:
+
+- Display name is the user's own `profiles.display_name`. A change is written only
+  to that row; the app never accepts a user/owner id from the form.
+- Email and the connected provider names come from the verified Auth user. The
+  Google-only option is distinct from email/password: a Google-only user can add
+  a first password, but cannot open password-only email/password change forms
+  until that password identity exists.
+- Email changes require the current password for a fresh session, then store a
+  PKCE email-change flow. Supabase keeps the old address active until both
+  confirmation links are opened; the callback activates the same user id.
+- Password changes require the current password for an email identity. A
+  Google-only user can add a password without inventing one.
+- Profile refresh, offline, rate-limit, weak-password, reauthentication and
+  server failures render inline with a retry option where retry is meaningful.
+
+Signing out cancels that account's sync chain immediately, clears the encrypted
+session and pending Auth flow, returns to guest mode, and pops account-specific
+navigation. The account's local rows, cursor and durable outbox are deliberately
+left untouched and remain addressable only by the same account workspace. The
+confirmation states this before sign-out. `AuthSyncSessionProvider` still rejects
+a token whose user does not match the active workspace, so another account can
+neither read nor submit the retained queue. A same-user sign-in reopens the same
+workspace and resumes it.
+
+A restored activity remembers which workspace its back stack belonged to. If
+that workspace is no longer active after session restoration (sign-out, expiry,
+or an account switch), the stack is dropped back to the tracker instead of
+exposing the previous user's settings or job screens.
+
 ## Sync integration
 
 `AuthModule` binds `SyncSessionProvider` to `AuthSyncSessionProvider`. That provider exposes
@@ -128,8 +160,12 @@ remain empty by default; no hosted project or credential is invented by this cha
 
 Unit tests cover form validation, callback parsing, one-time callback handling,
 loading/error/cancellation state transitions, resend cooldown, and the rule that
-only a verified session opens an account workspace. Robolectric layout and
-activity tests cover the account destination and representative UI states.
+only a verified session opens an account workspace. Account settings tests cover
+provider-specific actions, verification-required email changes, fresh-session
+password rules, immediate sign-out with queued edits, same-user resume, account
+switch state clearing, profile retry, and stale-navigation reset. Robolectric
+layout and activity tests cover the account destination and representative UI
+states.
 
 Hosted integration is still external: signup, verification, Google, recovery,
 email change, account linking, expiry/replay and release-signed deep links must

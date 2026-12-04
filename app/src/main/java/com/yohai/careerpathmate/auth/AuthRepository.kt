@@ -1,6 +1,8 @@
 package com.yohai.careerpathmate.auth
 
+import com.yohai.careerpathmate.local.workspace.Workspace
 import com.yohai.careerpathmate.local.workspace.WorkspaceManager
+import com.yohai.careerpathmate.sync.OfflineSyncScheduler
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +22,8 @@ class AuthRepository @Inject constructor(
     private val api: AuthApi,
     private val store: AuthSessionStore,
     private val config: AuthConfig,
-    private val workspaceManager: WorkspaceManager
+    private val workspaceManager: WorkspaceManager,
+    private val syncScheduler: OfflineSyncScheduler
 ) : AuthService {
 
     private val mutex = Mutex()
@@ -319,6 +322,9 @@ class AuthRepository @Inject constructor(
                                 existing.user.providers
                             } else {
                                 user.providers
+                            },
+                            displayName = user.displayName.ifBlank {
+                                existing.user.displayName
                             }
                         )
                     )
@@ -338,6 +344,157 @@ class AuthRepository @Inject constructor(
                 }
             }
         }
+
+    override suspend fun refreshProfile(): AuthActionResult = mutex.withLock {
+        if (!config.isConfigured) return AuthActionResult.Failure(AuthFailure.NotConfigured)
+        val session = currentSession()
+            ?: return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        when (val result = api.loadDisplayName(session.accessToken, session.user.id)) {
+            is AuthOutcome.Success -> {
+                publishUser(session, session.user.copy(displayName = result.value))
+                AuthActionResult.Success
+            }
+
+            is AuthOutcome.Failure -> AuthActionResult.Failure(result.failure)
+        }
+    }
+
+    override suspend fun updateDisplayName(displayName: String): AuthActionResult =
+        mutex.withLock {
+            if (!config.isConfigured) return AuthActionResult.Failure(AuthFailure.NotConfigured)
+            val session = currentSession()
+                ?: return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+            val normalized = displayName.trim()
+            if (normalized.length > DISPLAY_NAME_MAX_LENGTH) {
+                return AuthActionResult.Failure(AuthFailure.Unknown)
+            }
+
+            when (
+                val result = api.updateDisplayName(
+                    session.accessToken,
+                    session.user.id,
+                    normalized
+                )
+            ) {
+                is AuthOutcome.Success -> {
+                    publishUser(session, session.user.copy(displayName = normalized))
+                    AuthActionResult.Success
+                }
+
+                is AuthOutcome.Failure -> AuthActionResult.Failure(result.failure)
+            }
+        }
+
+    override suspend fun requestEmailChange(
+        newEmail: String,
+        currentPassword: String?
+    ): AuthActionResult = mutex.withLock {
+        if (!config.isConfigured) return AuthActionResult.Failure(AuthFailure.NotConfigured)
+        val session = currentSession()
+            ?: return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        if (!session.user.hasEmailPasswordIdentity) {
+            // An email link alone is not proof of ownership. The user must add a password
+            // first, which is offered as a separate eligible action.
+            return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        }
+        val fresh = when (val result = freshSession(session, currentPassword)) {
+            is AuthOutcome.Success -> result.value
+            is AuthOutcome.Failure -> return AuthActionResult.Failure(result.failure)
+        }
+        val normalizedEmail = newEmail.trim()
+        if (normalizedEmail.equals(session.user.email, ignoreCase = true)) {
+            return AuthActionResult.Failure(AuthFailure.Unknown)
+        }
+
+        val verifier = Pkce.newVerifier()
+        val pending = PendingAuthFlowState(
+            verifier = verifier,
+            state = Pkce.newState(),
+            purpose = PendingAuthFlow.EmailChange,
+            email = normalizedEmail,
+            createdAtMillis = System.currentTimeMillis()
+        )
+        store.savePendingFlow(pending)
+
+        when (
+            val result = api.requestEmailChange(
+                accessToken = fresh.accessToken,
+                newEmail = normalizedEmail,
+                redirectUri = config.callbackUri,
+                codeChallenge = Pkce.challenge(verifier)
+            )
+        ) {
+            is AuthOutcome.Success -> {
+                // Supabase keeps the old address active until both confirmation links are
+                // opened. Do not replace the session email before the callback proves it.
+                publishUser(fresh, fresh.user)
+                AuthActionResult.ConfirmationRequired(normalizedEmail)
+            }
+
+            is AuthOutcome.Failure -> {
+                store.clearPendingFlow()
+                AuthActionResult.Failure(result.failure)
+            }
+        }
+    }
+
+    override suspend fun updatePassword(
+        currentPassword: String?,
+        newPassword: String
+    ): AuthActionResult = mutex.withLock {
+        if (!config.isConfigured) return AuthActionResult.Failure(AuthFailure.NotConfigured)
+        val session = currentSession()
+            ?: return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+
+        val authenticated = if (session.user.hasEmailPasswordIdentity) {
+            when (val result = freshSession(session, currentPassword)) {
+                is AuthOutcome.Success -> result.value
+                is AuthOutcome.Failure -> return AuthActionResult.Failure(result.failure)
+            }
+        } else {
+            session
+        }
+
+        when (val result = api.updatePassword(authenticated.accessToken, newPassword)) {
+            is AuthOutcome.Success -> {
+                val updatedUser = mergeUser(authenticated.user, result.value)
+                    .let { user ->
+                        // Adding a password to a Google-only account creates an email
+                        // identity; reflect it immediately so the next settings render is
+                        // eligible for the email/password actions.
+                        if (!authenticated.user.hasEmailPasswordIdentity) {
+                            user.copy(
+                                providers = user.providers + EMAIL_PROVIDER,
+                                displayName = user.displayName.ifBlank {
+                                    authenticated.user.displayName
+                                }
+                            )
+                        } else {
+                            user
+                        }
+                    }
+                publishUser(authenticated, updatedUser)
+                AuthActionResult.Success
+            }
+
+            is AuthOutcome.Failure -> AuthActionResult.Failure(result.failure)
+        }
+    }
+
+    override suspend fun signOut(): AuthActionResult = mutex.withLock {
+        val activeWorkspace = workspaceManager.current().workspace
+        if (!activeWorkspace.isGuest) syncScheduler.cancel(activeWorkspace.id)
+        val accountId = currentSession()?.user?.id ?: store.loadSession()?.userId
+        if (accountId != null && Workspace.account(accountId).id != activeWorkspace.id) {
+            syncScheduler.cancel(Workspace.account(accountId).id)
+        }
+        store.clearSession()
+        store.clearRecoverySession()
+        store.clearPendingFlow()
+        workspaceManager.signOut()
+        _sessionState.value = AuthSessionState.Guest
+        AuthActionResult.Success
+    }
 
     override fun pendingEmail(): String? =
         store.loadPendingFlow()?.email ?: store.loadRecoverySession()?.session?.email
@@ -364,13 +521,59 @@ class AuthRepository @Inject constructor(
             store.clearRecoverySession()
             return AuthActionResult.Failure(AuthFailure.EmailNotConfirmed)
         }
+        val previousWorkspace = workspaceManager.current().workspace
         store.saveSession(StoredSession.from(session))
         workspaceManager.openAccount(session.user.id)
+        if (!previousWorkspace.isGuest && previousWorkspace != workspaceManager.current().workspace) {
+            syncScheduler.cancel(previousWorkspace.id)
+        }
         _sessionState.value = AuthSessionState.SignedIn(session)
         return AuthActionResult.SignedIn
     }
 
+    private suspend fun freshSession(
+        session: AuthSession,
+        currentPassword: String?
+    ): AuthOutcome<AuthSession> {
+        val email = session.user.email
+            ?: return AuthOutcome.Failure(AuthFailure.ReauthenticationRequired)
+        if (currentPassword.isNullOrEmpty()) {
+            return AuthOutcome.Failure(AuthFailure.ReauthenticationRequired)
+        }
+        return when (val result = api.signIn(email, currentPassword)) {
+            is AuthOutcome.Success -> {
+                if (result.value.user.id != session.user.id) {
+                    // Never let a reauthentication attempt switch the active account.
+                    AuthOutcome.Failure(AuthFailure.InvalidCredentials)
+                } else {
+                    val fresh = result.value.copy(
+                        user = mergeUser(session.user, result.value.user)
+                    )
+                    publishUser(fresh, fresh.user)
+                    AuthOutcome.Success(fresh)
+                }
+            }
+
+            is AuthOutcome.Failure -> result
+        }
+    }
+
+    private fun publishUser(session: AuthSession, user: AuthUser) {
+        val updated = session.copy(user = user)
+        store.saveSession(StoredSession.from(updated))
+        _sessionState.value = AuthSessionState.SignedIn(updated)
+    }
+
+    private fun mergeUser(existing: AuthUser, updated: AuthUser): AuthUser = updated.copy(
+        email = updated.email ?: existing.email,
+        emailVerified = updated.emailVerified || existing.emailVerified,
+        providers = if (updated.providers.isEmpty()) existing.providers else updated.providers,
+        displayName = updated.displayName.ifBlank { existing.displayName }
+    )
+
     private fun clearStoredSession() {
+        val accountId = store.loadSession()?.userId ?: currentSession()?.user?.id
+        accountId?.let { syncScheduler.cancel(Workspace.account(it).id) }
         store.clearSession()
         workspaceManager.signOut()
         _sessionState.value = AuthSessionState.Guest
@@ -386,5 +589,7 @@ class AuthRepository @Inject constructor(
 
     private companion object {
         const val RECOVERY_SESSION_MAX_AGE_MILLIS = 60L * 60L * 1_000L
+        const val DISPLAY_NAME_MAX_LENGTH = 200
+        const val EMAIL_PROVIDER = "email"
     }
 }

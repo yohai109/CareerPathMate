@@ -113,6 +113,21 @@ class AuthCallbackViewModelTest {
         }
 
         override suspend fun completeRecovery(password: String) = result
+        override suspend fun refreshProfile(): AuthActionResult = AuthActionResult.Success
+        override suspend fun updateDisplayName(displayName: String): AuthActionResult =
+            AuthActionResult.Success
+
+        override suspend fun requestEmailChange(
+            newEmail: String,
+            currentPassword: String?
+        ): AuthActionResult = AuthActionResult.ConfirmationRequired(newEmail)
+
+        override suspend fun updatePassword(
+            currentPassword: String?,
+            newPassword: String
+        ): AuthActionResult = AuthActionResult.Success
+
+        override suspend fun signOut(): AuthActionResult = AuthActionResult.Success
         override fun pendingEmail(): String? = email
         override fun pendingRecoveryEmail(): String? = email
         override fun pendingPurpose(): PendingAuthFlow? = purpose

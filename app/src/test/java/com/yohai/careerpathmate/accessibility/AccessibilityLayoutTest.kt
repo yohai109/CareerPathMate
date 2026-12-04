@@ -238,6 +238,20 @@ class AccessibilityLayoutTest {
         )
         assertMinTouchTarget(account.findViewById(R.id.signInButton))
         assertMinTouchTarget(account.findViewById(R.id.continueAsGuestButton))
+        account.findViewById<View>(R.id.retryProfileButton).visibility = View.VISIBLE
+        listOf(
+            R.id.editDisplayNameButton,
+            R.id.saveDisplayNameButton,
+            R.id.cancelDisplayNameButton,
+            R.id.changeEmailButton,
+            R.id.changePasswordButton,
+            R.id.addPasswordButton,
+            R.id.submitEmailChangeButton,
+            R.id.submitPasswordButton,
+            R.id.retryProfileButton,
+            R.id.signOutButton,
+            R.id.returnToTrackerButton
+        ).forEach { assertMinTouchTarget(account.findViewById(it)) }
 
         val callback = inflate(R.layout.fragment_auth_callback, context)
         callback.findViewById<View>(R.id.newLinkButton).visibility = View.VISIBLE

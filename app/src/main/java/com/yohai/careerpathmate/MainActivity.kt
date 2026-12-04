@@ -16,8 +16,10 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.yohai.careerpathmate.auth.AuthService
+import com.yohai.careerpathmate.auth.AuthSessionState
 import com.yohai.careerpathmate.databinding.ActivityMainBinding
 import com.yohai.careerpathmate.local.workspace.WorkspaceManager
+import com.yohai.careerpathmate.screens.account.AccountNavigationPolicy
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -34,11 +36,16 @@ class MainActivity : AppCompatActivity() {
     private val binding: ActivityMainBinding by lazy { ActivityMainBinding.inflate(layoutInflater) }
     private var navController: NavController? = null
     private var handledCallbackUri: String? = null
+    private var restoredWorkspaceId: String? = null
+    private var restoredWorkspaceChecked = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(binding.root)
+
+        restoredWorkspaceId = savedInstanceState?.getString(KEY_ACTIVE_WORKSPACE_ID)
+        restoredWorkspaceChecked = restoredWorkspaceId == null
 
         var initialPadding: Int? = null
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
@@ -59,15 +66,40 @@ class MainActivity : AppCompatActivity() {
         controller?.let { navController ->
             binding.toolbar.setupWithNavController(navController)
 
-            var lastWorkspace = workspaceManager.current().workspace
+            var lastWorkspaceId = restoredWorkspaceId
+                ?: workspaceManager.current().workspace.id
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
                     workspaceManager.active.collect { token ->
-                        if (token.workspace != lastWorkspace) {
-                            lastWorkspace = token.workspace
+                        val activeWorkspaceId = token.workspace.id
+                        if (activeWorkspaceId != lastWorkspaceId) {
+                            lastWorkspaceId = activeWorkspaceId
                             // Account-specific screens, dialogs and job ids belong to the
                             // previous workspace. Return to the tracker home before the new
                             // rows are shown, including a switch that happened while stopped.
+                            navController.popBackStack(R.id.jobsListFragment, false)
+                        }
+                    }
+                }
+            }
+
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    authService.sessionState.collect { sessionState ->
+                        if (sessionState == AuthSessionState.Loading ||
+                            restoredWorkspaceChecked
+                        ) {
+                            return@collect
+                        }
+                        restoredWorkspaceChecked = true
+                        // A restored navigation stack may contain another account's job or
+                        // settings screen. If the verified session did not reopen that same
+                        // workspace, drop the stack before it can render.
+                        if (AccountNavigationPolicy.requiresReset(
+                                restoredWorkspaceId,
+                                workspaceManager.current().workspace.id
+                            )
+                        ) {
                             navController.popBackStack(R.id.jobsListFragment, false)
                         }
                     }
@@ -94,6 +126,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         handledCallbackUri?.let { outState.putString(KEY_HANDLED_CALLBACK_URI, it) }
+        outState.putString(
+            KEY_ACTIVE_WORKSPACE_ID,
+            workspaceManager.current().workspace.id
+        )
         super.onSaveInstanceState(outState)
     }
 
@@ -132,5 +168,6 @@ class MainActivity : AppCompatActivity() {
         const val AUTH_CALLBACK_HOST = "auth-callback"
         const val ARG_CALLBACK_URI = "callbackUri"
         const val KEY_HANDLED_CALLBACK_URI = "handled_auth_callback_uri"
+        const val KEY_ACTIVE_WORKSPACE_ID = "active_workspace_id"
     }
 }

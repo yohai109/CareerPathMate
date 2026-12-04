@@ -24,6 +24,10 @@ data class AuthConfig(
 
     fun endpoint(path: String): String = "${baseUrl.trimEnd('/')}/auth/v1/${path.trimStart('/')}"
 
+    /** PostgREST endpoint used for the signed-in user's own profile row. */
+    fun restEndpoint(path: String): String =
+        "${baseUrl.trimEnd('/')}/rest/v1/${path.trimStart('/')}"
+
     fun authorizeUrl(challenge: String, state: String): String = buildString {
         append(endpoint("authorize"))
         append("?provider=google")
