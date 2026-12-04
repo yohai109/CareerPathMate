@@ -88,7 +88,7 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.CREATED) {
                 viewModel.steps().collect {
-                    Timber.d("received ${it.size} steps")
+                    Timber.d("Job steps updated")
                     (binding?.stepsRV?.adapter as? JobStepsAdapter)?.submitList(it)
                 }
             }
