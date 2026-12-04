@@ -3,6 +3,7 @@ package com.yohai.careerpathmate.local.typeconverters
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import timber.log.Timber
 import java.util.Calendar
 
 class DateTypeConverterTest {
@@ -73,6 +74,31 @@ class DateTypeConverterTest {
         // Assert
         // When parsing fails, the converter returns current time
         assertNotNull(result)
+    }
+
+    @Test
+    fun stringToCalendar_invalidString_doesNotLogInputValue() {
+        // Arrange
+        val personalValue = "private-contact-name-2024-01-15"
+        val loggedMessages = mutableListOf<String>()
+        val captureTree = object : Timber.Tree() {
+            override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+                loggedMessages += message
+                t?.message?.let(loggedMessages::add)
+            }
+        }
+        Timber.plant(captureTree)
+
+        // Act
+        try {
+            converter.stringToCalender(personalValue)
+        } finally {
+            Timber.uproot(captureTree)
+        }
+
+        // Assert
+        // Stored dates and exception messages may contain personal job-search data.
+        assertTrue(loggedMessages.none { it.contains(personalValue) })
     }
     
     @Test
