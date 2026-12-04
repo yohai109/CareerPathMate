@@ -188,3 +188,11 @@ supabase/.env.*
 supabase/.temp/
 supabase/.branches/
 .supabase/
+
+# Private Auth reference configs with real project values or secrets
+supabase/auth/config.staging.jsonc
+supabase/auth/config.production.jsonc
+supabase/auth/*.local.jsonc
+
+# Python bytecode from the static Auth configuration checks
+__pycache__/
