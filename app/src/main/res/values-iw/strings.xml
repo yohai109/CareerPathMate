@@ -148,6 +148,8 @@
     <string name="account_delete_failed">מחיקת החשבון לא הושלמה באופן מלא. בטוח לחזור על הבקשה. בדקו את החיבור ונסו שוב.</string>
     <string name="account_delete_google_only_title">הוסיפו סיסמה כדי למחוק את החשבון</string>
     <string name="account_delete_google_only_message">מטעמי אבטחה, מחיקה לצמיתות דורשת אימות סיסמה טרי. הוסיפו סיסמה לחשבון Google הזה, ואז חזרו למחוק אותו.</string>
+    <string name="privacy_policy_link">מדיניות פרטיות</string>
+    <string name="privacy_policy_open_failed">לא ניתן לפתוח את מדיניות הפרטיות. בקרו בכתובת %1$s בדפדפן.</string>
 
     <string name="guest_import_title">העתקת נתוני אורח</string>
     <string name="guest_import_loading">טוענים נתוני אורח…</string>

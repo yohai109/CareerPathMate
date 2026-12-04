@@ -1,6 +1,10 @@
 package com.yohai.careerpathmate.screens.account
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -97,6 +101,7 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
                 AccountFragmentDirections.actionAccountFragmentToGuestImportFragment()
             )
         }
+        privacyPolicyButton.setOnClickListener { openPrivacyPolicy() }
 
         listOf(
             newEmailInput,
@@ -348,6 +353,19 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
             dialogBinding.deletePasswordInput.text?.clear()
         }
         dialog.show()
+    }
+
+    private fun openPrivacyPolicy() {
+        val url = getString(R.string.privacy_policy_url)
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.privacy_policy_open_failed, url),
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun returnToTracker() {

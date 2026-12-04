@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Privacy policy for the CareerPathMate Android job-application tracker.">
+  <link rel="canonical" href="https://yohai109.github.io/CareerPathMate/privacy/">
+  <title>CareerPathMate Privacy Policy</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f7f8f6;
+      --surface: #ffffff;
+      --text: #1b1c1b;
+      --muted: #4f5550;
+      --accent: #1b5e20;
+      --accent-soft: #e4efe3;
+      --rule: #d5ddd3;
+      --focus: #0b57d0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121412;
+        --surface: #1c211c;
+        --text: #e8ede7;
+        --muted: #bcc7bb;
+        --accent: #9bd39c;
+        --accent-soft: #243326;
+        --rule: #3b453b;
+        --focus: #a8c7fa;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--background);
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--background);
+      font: 17px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 0.18em;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .page {
+      width: min(100% - 2rem, 54rem);
+      margin: 0 auto;
+      padding: 2rem 0 4rem;
+    }
+
+    header {
+      padding: 1rem 0 1.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .app-name {
+      margin: 0 0 0.35rem;
+      color: var(--accent);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .dates {
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .summary,
+    .toc,
+    section {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+    }
+
+    .summary {
+      margin: 1.5rem 0;
+      padding: 1.25rem 1.4rem;
+      border-left: 5px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .summary h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.15rem;
+    }
+
+    .summary ul,
+    .toc ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .summary li + li,
+    .toc li + li {
+      margin-top: 0.35rem;
+    }
+
+    .toc {
+      margin: 1.5rem 0;
+      padding: 1.15rem 1.4rem;
+    }
+
+    .toc h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.05rem;
+    }
+
+    .toc ul {
+      columns: 2;
+      column-gap: 2rem;
+    }
+
+    main section {
+      margin: 1rem 0;
+      padding: 1.25rem 1.4rem;
+    }
+
+    h2 {
+      margin: 0 0 0.7rem;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    h3 {
+      margin: 1.2rem 0 0.35rem;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0.65rem 0;
+    }
+
+    ul {
+      margin: 0.6rem 0;
+      padding-left: 1.5rem;
+    }
+
+    li + li {
+      margin-top: 0.35rem;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 40rem) {
+      .toc ul {
+        columns: 1;
+      }
+
+      .page {
+        width: min(100% - 1.25rem, 54rem);
+        padding-top: 1rem;
+      }
+
+      .summary,
+      .toc,
+      main section {
+        padding: 1rem;
+      }
+    }
+
+    @media print {
+      :root {
+        --background: #ffffff;
+        --surface: #ffffff;
+        --text: #000000;
+        --muted: #333333;
+        --accent: #000000;
+        --accent-soft: #ffffff;
+        --rule: #999999;
+      }
+
+      body {
+        font-size: 11pt;
+      }
+
+      .page {
+        width: 100%;
+        padding: 0;
+      }
+
+      .toc {
+        break-inside: avoid;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: underline;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <p class="app-name">CareerPathMate</p>
+      <h1>Privacy Policy</h1>
+      <p class="dates">Effective date: December 4, 2026 · Last updated: December 4, 2026</p>
+    </header>
+
+    <div class="summary">
+      <h2>The short version</h2>
+      <ul>
+        <li>In guest mode, your job-search information stays on your device and is not uploaded.</li>
+        <li>If you sign in, your account's job-search information is stored on your device and synchronized to Supabase so the same account can use it on another device.</li>
+        <li>Sign-in uses Google or email and password through Supabase Auth. Email confirmation is required.</li>
+        <li>The app includes no advertising, analytics, or crash-reporting SDKs and does not sell your information.</li>
+        <li>You can export your data, delete individual items, delete your account, and create manual local backups.</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#scope">What this policy covers</a></li>
+        <li><a href="#information">Information the app handles</a></li>
+        <li><a href="#storage">Storage, sync, and security</a></li>
+        <li><a href="#account">Accounts and authentication</a></li>
+        <li><a href="#backups">Local backups and account exports</a></li>
+        <li><a href="#deletion">Deleting data and retention</a></li>
+        <li><a href="#providers">Service providers and sharing</a></li>
+        <li><a href="#tracking">Ads, analytics, and tracking</a></li>
+        <li><a href="#children">Children</a></li>
+        <li><a href="#choices">Your choices and rights</a></li>
+        <li><a href="#changes">Changes to this policy</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section id="scope">
+        <h2>1. What this policy covers</h2>
+        <p>
+          CareerPathMate is a job-application tracker for Android. This policy explains what
+          information the app handles, where it is stored, when it leaves your device, and the
+          choices you have. It applies to the CareerPathMate Android app and to this policy page.
+        </p>
+        <p class="note">
+          This policy describes CareerPathMate's own handling of information. It does not describe
+          Google Play's, Google's, Supabase's, or GitHub's independent handling of information on
+          their own services. Their privacy terms apply to their services.
+        </p>
+      </section>
+
+      <section id="information">
+        <h2>2. Information the app handles</h2>
+        <h3>Job-search information you enter</h3>
+        <p>
+          CareerPathMate lets you record information about a job search. Depending on what you
+          enter, this can include:
+        </p>
+        <ul>
+          <li>company names and contact names;</li>
+          <li>free-text descriptions or notes about a job or step;</li>
+          <li>job status and location;</li>
+          <li>step names, dates, statuses, and locations.</li>
+        </ul>
+        <p>
+          Some of this information may relate to other people, such as a recruiter or hiring
+          manager. Please enter information about other people only when you have the right to do
+          so.
+        </p>
+
+        <h3>Account information</h3>
+        <p>
+          If you create an account, Supabase Auth processes your email address, password, display
+          name, account identifier, and sign-in providers. The app receives your email address,
+          display name, account identifier, and provider names. Passwords are handled by Supabase
+          Auth and are not stored by the app.
+        </p>
+        <p>
+          You can use CareerPathMate without an account. Guest information is not linked to an
+          account.
+        </p>
+
+        <h3>Device permissions</h3>
+        <p>
+          The app requests internet access for account authentication and synchronization. It does
+          not request access to your contacts, calendar, photos, location, microphone, or camera.
+        </p>
+      </section>
+
+      <section id="storage">
+        <h2>3. Storage, sync, and security</h2>
+        <h3>On your device</h3>
+        <p>
+          Job-search information is stored in a Room database in the app's private storage.
+          Sign-in session data, including access and refresh tokens and temporary sign-in flow
+          values, is encrypted with an AES-GCM key held by Android Keystore. The local tracker
+          database is not separately encrypted by the app; its protection depends on Android's app
+          sandbox and on your device lock and other device security.
+        </p>
+
+        <h3>Guest mode</h3>
+        <p>
+          If you use guest mode, jobs and steps stay on this device and the app does not upload
+          them. An explicit <strong>Copy guest data</strong> action can copy guest records into a
+          signed-in account. That copy happens only after you confirm it.
+        </p>
+
+        <h3>Signed-in accounts</h3>
+        <p>
+          If you sign in, jobs and steps in that account workspace are stored on your device and
+          synchronized to Supabase. Writes are saved locally first; background retries upload them
+          when a network is available. Other devices signed into the same account can download the
+          same records. Changes made on another device are pulled down, and the app shows conflicts
+          for review when both copies changed.
+        </p>
+        <p>
+          Guest data and each account have separate local workspaces. The app opens a workspace only
+          for the verified signed-in account. On the server, Supabase Auth and row-level security
+          restrict access so one account cannot read or change another account's records. The app
+          does not send an owner or account ID in place of the authenticated user.
+        </p>
+        <p>
+          Authentication, synchronization, and account-deletion requests are sent to the Supabase
+          project configured for the app over HTTPS.
+        </p>
+      </section>
+
+      <section id="account">
+        <h2>4. Accounts and authentication</h2>
+        <h3>Email and password</h3>
+        <p>
+          Supabase Auth sends confirmation and password-reset emails. You must confirm your email
+          before a signed-in account workspace opens. Changing your email requires confirmation
+          from both the old and new addresses. Changing an existing password requires a recent
+          session and your current password. Adding a first password to a Google-only account does
+          not invent one.
+        </p>
+
+        <h3>Google sign-in</h3>
+        <p>
+          If you choose <strong>Continue with Google</strong>, Google and Supabase Auth handle the
+          sign-in flow. Google provides the account information needed to sign in, such as your
+          email address and profile details. CareerPathMate does not receive your Google password.
+        </p>
+
+        <h3>Sessions and sign-out</h3>
+        <p>
+          Sign-in tokens and pending sign-in flow values are excluded from Android backup and
+          device-to-device transfer. Signing out clears the session on the device but leaves that
+          account's local workspace and pending sync work for the same account to resume. Another
+          account cannot read or submit that retained work.
+        </p>
+
+        <h3>Email use</h3>
+        <p>
+          Email is used for account authentication, confirmation, recovery, and security messages.
+          The app does not send marketing email. The repository's email templates contain no
+          tracking pixels or analytics.
+        </p>
+      </section>
+
+      <section id="backups">
+        <h2>5. Local backups and account exports</h2>
+        <h3>Manual local backup</h3>
+        <p>
+          You can export the workspace that is currently open to a JSON file through Android's
+          Storage Access Framework document picker. The file contains the jobs and steps in that
+          workspace. It does not contain sign-in tokens, account identifiers, sync cursors,
+          conflicts, or other workspaces.
+        </p>
+        <p>
+          The backup is plain, unencrypted JSON. You choose where it is saved, and anyone who can
+          read that file can read its contents. The app requests no storage permission. Android Auto
+          Backup is disabled, and the app's data-extraction rules exclude its databases,
+          preferences, and files from cloud backup and device-to-device transfer.
+        </p>
+
+        <h3>Account export</h3>
+        <p>
+          For a signed-in account, <strong>Export account data</strong> creates a JSON file of
+          records that have already been acknowledged by the cloud. It excludes pending or failed
+          local edits, unresolved conflicts, steps whose parent job is excluded, guest data, other
+          accounts, tokens, and sync internals.
+        </p>
+        <p>
+          Like the local backup, an account export is plain, unencrypted JSON written to a
+          destination you choose. It is not a complete backup of your device and does not include
+          every unsynced change.
+        </p>
+        <p>
+          These two export types are separate. A local backup may include unsynced rows from the
+          active workspace; an account export includes only cloud-confirmed records.
+        </p>
+      </section>
+
+      <section id="deletion">
+        <h2>6. Deleting data and retention</h2>
+        <h3>Individual jobs and steps</h3>
+        <p>
+          You can delete jobs and steps in the app. For a signed-in account, a deletion is saved
+          locally and queued for synchronization. An interrupted delete retries like other edits,
+          and deletion markers prevent an old device from bringing a deleted record back.
+        </p>
+
+        <h3>Clearing app data or uninstalling</h3>
+        <p>
+          Clearing CareerPathMate's storage or uninstalling the app removes local data from that
+          device, including guest data and local account workspaces. It does not delete information
+          already synchronized to a signed-in account, because that information belongs to the
+          cloud account until you delete the account.
+        </p>
+
+        <h3>Permanent account deletion</h3>
+        <p>
+          You can choose <strong>Delete account permanently</strong> in the Account screen. The app
+          requires a fresh authentication: email/password accounts enter their current password;
+          Google-only accounts must add a password first because that is the available proof of
+          presence.
+        </p>
+        <p>
+          The server marks the account as closing, blocks further writes and sync from old
+          sessions, deletes the account's jobs, steps, profile, sync state, and other account-owned
+          application rows, and deletes the Supabase Auth identity. After a completed response, or
+          proof that the Auth identity is gone, the app removes that account's local workspace and
+          data. Guest data and other accounts are not affected.
+        </p>
+
+        <h3>Retries</h3>
+        <p>
+          A deletion request uses a stable request ID. If the connection is lost or the app is
+          interrupted, retrying with the same ID is safe and does not delete a different account.
+          The app removes local data only after the server confirms completion or proves that the
+          Auth identity is gone.
+        </p>
+
+        <h3>Retention</h3>
+        <p>
+          Active account content remains until you delete the items or the account. A completed
+          account deletion removes account-owned application content and sync state. A minimal
+          deletion receipt remains after the Auth identity is deleted. It contains a random request
+          ID, the account identifier, status, an error code if any, and timestamps; it contains no
+          job or step content. It is retained to answer a lost response and support safe retries
+          and status checks, not to reconstruct your job-search data.
+        </p>
+        <p class="note">
+          The repository does not define an additional retention period for provider-level
+          operational logs or backups. Those are controlled by the hosting provider and its terms.
+          This policy does not promise a specific backup-expiry period.
+        </p>
+      </section>
+
+      <section id="providers">
+        <h2>7. Service providers and sharing</h2>
+        <p>
+          CareerPathMate uses service providers to run the app. They process information on our
+          behalf or as independent providers under their own terms:
+        </p>
+        <ul>
+          <li>
+            <strong>Supabase</strong> provides the hosted database, authentication, and the
+            server-side function used for permanent account deletion. It processes account
+            identifiers, email and display name, jobs and steps, sync metadata, and deletion
+            receipts.
+          </li>
+          <li>
+            <strong>Google</strong> handles Google Sign-In when you choose it and provides the
+            basic account information needed to sign in. Google Play may also process install and
+            store information under Google's own policies.
+          </li>
+          <li>
+            <strong>The email delivery service configured for the Supabase project</strong> sends
+            confirmation, recovery, email-change, and reauthentication messages to your email
+            address.
+          </li>
+          <li>
+            <strong>GitHub</strong> hosts this policy on GitHub Pages. GitHub may process standard
+            web-request data when you visit this page.
+          </li>
+        </ul>
+        <p>
+          We do not sell personal information, use job-search information for advertising, or share
+          it with data brokers. We share information only with the providers needed to operate the
+          app, when you explicitly use a feature that requires it (such as Google sign-in or a file
+          you choose to export), or when required by law or necessary to protect rights and safety.
+        </p>
+      </section>
+
+      <section id="tracking">
+        <h2>8. Ads, analytics, and tracking</h2>
+        <p>
+          The app includes no third-party advertising, analytics, or crash-reporting SDKs. Release
+          builds suppress app log output. The app does not use advertising identifiers or track your
+          activity across apps or websites, and the repository's authentication emails contain no
+          tracking pixels.
+        </p>
+        <p>
+          The hosting providers listed above may process standard technical information, such as an
+          IP address and request time, as part of delivering their services. CareerPathMate does not
+          use that information for advertising or behavioral analytics.
+        </p>
+      </section>
+
+      <section id="children">
+        <h2>9. Children</h2>
+        <p>
+          CareerPathMate is not directed to children under 13, or the minimum age required in your
+          country. We do not knowingly collect personal information from children. If you believe a
+          child has provided information to CareerPathMate, contact us so we can delete it.
+        </p>
+      </section>
+
+      <section id="choices">
+        <h2>10. Your choices and rights</h2>
+        <ul>
+          <li>Use the app in guest mode without creating an account.</li>
+          <li>Sign out while keeping that account's local work for the same account to resume.</li>
+          <li>Export a manual local backup or an account export to a location you choose.</li>
+          <li>Delete individual jobs and steps, or delete your account permanently.</li>
+          <li>Clear the app's storage or uninstall the app to remove local data from a device.</li>
+          <li>Contact us with privacy questions or requests.</li>
+        </ul>
+        <p>
+          Depending on where you live, you may have additional legal rights over your information.
+          You can contact us to ask about access, correction, or deletion. We may need to verify your
+          identity or account before acting on a request.
+        </p>
+      </section>
+
+      <section id="changes">
+        <h2>11. Changes to this policy</h2>
+        <p>
+          We may update this policy as the app changes. The revised version will be posted at this
+          URL with a new effective date. Please check this page for the current version.
+        </p>
+      </section>
+
+      <section id="contact">
+        <h2>12. Contact</h2>
+        <p>
+          CareerPathMate is developed by Yohai Knaani. For privacy questions or requests, email
+          <a href="mailto:yohai109@gmail.com">yohai109@gmail.com</a>. Please include
+          &ldquo;Privacy&rdquo; in the subject line.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        CareerPathMate Privacy Policy · Effective December 4, 2026 ·
+        <a href="https://github.com/yohai109/CareerPathMate">source repository</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
