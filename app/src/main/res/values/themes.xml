@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme - Light Theme -->
     <style name="Base.Theme.careerpathmate" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Primary colors -->
@@ -31,7 +31,7 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
     <style name="Theme.careerpathmate" parent="Base.Theme.careerpathmate" />
