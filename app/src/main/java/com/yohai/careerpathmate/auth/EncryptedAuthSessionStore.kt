@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.content.edit
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -119,18 +120,18 @@ class EncryptedAuthSessionStore(context: Context) : AuthSessionStore {
         val stored = preferences.getString(key, null) ?: return null
         runCatching { decrypt(stored) }.getOrElse {
             // Corrupt or undecryptable values are discarded rather than retried forever.
-            preferences.edit().remove(key).apply()
+            preferences.edit { remove(key) }
             null
         }
     }
 
     private fun write(key: String, value: String) = synchronized(lock) {
         val encrypted = runCatching { encrypt(value) }.getOrNull() ?: return
-        preferences.edit().putString(key, encrypted).apply()
+        preferences.edit { putString(key, encrypted) }
     }
 
     private fun remove(key: String) = synchronized(lock) {
-        preferences.edit().remove(key).apply()
+        preferences.edit { remove(key) }
     }
 
     private fun encrypt(plainText: String): String {

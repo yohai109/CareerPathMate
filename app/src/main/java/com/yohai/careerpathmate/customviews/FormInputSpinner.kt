@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.withStyledAttributes
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.databinding.FormInputSpinnerBinding
 
@@ -32,18 +33,9 @@ class FormInputSpinner @JvmOverloads constructor(
         attrs: AttributeSet?,
         defStyle: Int
     ) {
-        val loadedAttrs = context.obtainStyledAttributes(
-            attrs,
-            R.styleable.FormInputSpinner,
-            defStyle,
-            0
-        )
-
-        label = loadedAttrs.getString(
-            R.styleable.FormInputSpinner_label
-        )
-
-        loadedAttrs.recycle()
+        context.withStyledAttributes(attrs, R.styleable.FormInputSpinner, defStyle, 0) {
+            label = getString(R.styleable.FormInputSpinner_label)
+        }
     }
 
     private fun initUI() {
@@ -58,8 +50,8 @@ class FormInputSpinner @JvmOverloads constructor(
         }
     }
 
-    fun setSelection(item:Any?) {
-        val pos = (binding.formInputSpinner.adapter as? SpinnerGenericAdapter<Any?> )?.getPosition(item)
-        pos?.let { binding.formInputSpinner.setSelection(it) }
+    fun setSelection(item: Any?) {
+        val adapter = binding.formInputSpinner.adapter as? SpinnerGenericAdapter<*>
+        adapter?.positionOf(item)?.let { binding.formInputSpinner.setSelection(it) }
     }
 }

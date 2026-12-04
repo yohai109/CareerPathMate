@@ -46,7 +46,11 @@
     <string name="filter_status_label">סטטוס</string>
     <string name="filter_location_label">מיקום</string>
     <string name="error_field_required">שדה זה הוא חובה</string>
-    <string name="error_field_too_long">%1$s חייב להיות %2$d תווים או פחות</string>
+    <plurals name="error_field_too_long">
+        <item quantity="one">%1$s חייב להיות %2$d תו או פחות</item>
+        <item quantity="two">%1$s חייב להיות %2$d תווים או פחות</item>
+        <item quantity="other">%1$s חייב להיות %2$d תווים או פחות</item>
+    </plurals>
     <string name="error_save_failed">לא ניתן לשמור. אנא נסה שוב.</string>
     <string name="saving_content_description">שומר</string>
     <string name="create_job_fab_content_description">שמור משרה</string>
@@ -159,7 +163,7 @@
     <string name="guest_import_loading">טוענים נתוני אורח…</string>
     <string name="guest_import_target_account">חשבון יעד: %1$s</string>
     <string name="guest_import_target_unknown">החשבון שאליו התחברתם</string>
-    <string name="guest_import_counts">%1$d משרות אורח ו-%2$d שלבי אורח</string>
+    <string name="guest_import_counts">%1$s ו-%2$s</string>
     <string name="guest_import_ready_message">אפשר להעתיק לחשבון הזה את המשרות והשלבים שיצרתם כאורח. שום דבר לא יועלה עד שתבחרו העתקה לחשבון.</string>
     <string name="guest_import_queued_message">נתוני האורח הועתקו מקומית וממתינים להעלאה. סביבת האורח נשארת ללא שינוי.</string>
     <string name="guest_import_in_progress_message">נתוני האורח מועתקים ומסתנכרנים לחשבון הזה.</string>
@@ -167,7 +171,7 @@
     <string name="guest_import_failed_message">חלק מנתוני האורח לא הועתקו או לא סונכרנו. נתוני האורח לא השתנו. נסו שוב כשמוכנים.</string>
     <string name="guest_import_empty_message">אין משרות אורח להעתקה. אפשר להמשיך למעקב.</string>
     <string name="guest_import_not_signed_in">התחברו כדי להעתיק משרות אורח לחשבון.</string>
-    <string name="guest_import_progress_format">%1$d מתוך %2$d רשומות סונכרנו · %3$d הועתקו מקומית</string>
+    <string name="guest_import_progress_format">רשומות שסונכרנו: %1$d מתוך %2$d · הועתקו מקומית: %3$d</string>
     <string name="guest_import_progress">התקדמות ההעתקה</string>
     <string name="guest_import_copy_action">העתקה לחשבון</string>
     <string name="guest_import_not_now_action">לא עכשיו</string>
@@ -195,14 +199,11 @@
     <string name="auth_callback_message_format">%1$s\n\n%2$s</string>
 
     <string name="email_label">אימייל</string>
-    <string name="email_placeholder">you@example.com</string>
     <string name="password_label">סיסמה</string>
-    <string name="password_placeholder">הסיסמה שלכם</string>
     <string name="confirm_password_label">אימות סיסמה</string>
-    <string name="confirm_password_placeholder">הזינו את הסיסמה שוב</string>
     <string name="new_password_label">סיסמה חדשה</string>
     <string name="new_password_placeholder">לפחות 8 תווים</string>
-    <string name="password_toggle_content_description">הצגה או הסתרה של הסיסמה</string>
+    <string name="auth_password_toggle_content_description">הצגה או הסתרה של הסיסמה</string>
     <string name="auth_or_divider">או</string>
     <string name="sign_in_action">התחברות</string>
     <string name="sign_in_with_google_action">המשך עם Google</string>
@@ -214,7 +215,11 @@
     <string name="update_password_action">עדכון סיסמה</string>
     <string name="resend_email_action">שליחה חוזרת של האימייל</string>
     <string name="resending_email_action">שולחים…</string>
-    <string name="resend_wait_message">אפשר לשלוח שוב בעוד %1$d שניות.</string>
+    <plurals name="resend_wait_message">
+        <item quantity="one">אפשר לשלוח שוב בעוד %1$d שנייה.</item>
+        <item quantity="two">אפשר לשלוח שוב בעוד %1$d שניות.</item>
+        <item quantity="other">אפשר לשלוח שוב בעוד %1$d שניות.</item>
+    </plurals>
     <string name="use_different_email_action">שימוש באימייל אחר</string>
     <string name="back_to_sign_in_action">חזרה להתחברות</string>
     <string name="request_new_link_action">שליחת קישור חדש</string>
@@ -223,9 +228,17 @@
     <string name="auth_email_sent_message">האימייל נשלח שוב. בדקו את תיבת הדואר ואת תיקיית הספאם.</string>
 
     <string name="auth_field_invalid_email">הזינו כתובת אימייל תקינה</string>
-    <string name="auth_field_password_too_short">השתמשו בלפחות %1$d תווים</string>
+    <plurals name="auth_field_password_too_short">
+        <item quantity="one">השתמשו בלפחות %1$d תו</item>
+        <item quantity="two">השתמשו בלפחות %1$d תווים</item>
+        <item quantity="other">השתמשו בלפחות %1$d תווים</item>
+    </plurals>
     <string name="auth_field_password_mismatch">הסיסמאות אינן זהות</string>
-    <string name="auth_field_too_long">השתמשו ב-%1$d תווים או פחות</string>
+    <plurals name="auth_field_too_long">
+        <item quantity="one">השתמשו ב-%1$d תו או פחות</item>
+        <item quantity="two">השתמשו ב-%1$d תווים או פחות</item>
+        <item quantity="other">השתמשו ב-%1$d תווים או פחות</item>
+    </plurals>
     <string name="auth_error_offline">אתם במצב לא מקוון. בדקו את החיבור ונסו שוב.</string>
     <string name="auth_error_invalid_credentials">האימייל או הסיסמה שגויים. נסו שוב או אפסו את הסיסמה.</string>
     <string name="auth_error_email_not_confirmed">אמתו את האימייל לפני ההתחברות. בדקו את תיבת הדואר או שלחו שוב את קישור האימות.</string>
@@ -248,9 +261,21 @@
     <string name="sync_status_failed">חלק מהשינויים לא סונכרנו</string>
     <string name="sync_status_conflict">קונפליקטים לבדיקה</string>
     <string name="sync_status_needs_reauth">התחברו שוב כדי לחדש את הסנכרון</string>
-    <string name="sync_summary_pending">%1$d עריכות ממתינות לסנכרון</string>
-    <string name="sync_summary_failed">%1$d שינויים לא סונכרנו</string>
-    <string name="sync_summary_conflict">%1$d קונפליקטים לבדיקה</string>
+    <plurals name="sync_summary_pending">
+        <item quantity="one">%1$d עריכה ממתינה לסנכרון</item>
+        <item quantity="two">%1$d עריכות ממתינות לסנכרון</item>
+        <item quantity="other">%1$d עריכות ממתינות לסנכרון</item>
+    </plurals>
+    <plurals name="sync_summary_failed">
+        <item quantity="one">%1$d שינוי לא סונכרן</item>
+        <item quantity="two">%1$d שינויים לא סונכרנו</item>
+        <item quantity="other">%1$d שינויים לא סונכרנו</item>
+    </plurals>
+    <plurals name="sync_summary_conflict">
+        <item quantity="one">%1$d קונפליקט לבדיקה</item>
+        <item quantity="two">%1$d קונפליקטים לבדיקה</item>
+        <item quantity="other">%1$d קונפליקטים לבדיקה</item>
+    </plurals>
     <string name="sync_summary_synced">כל מה שבמכשיר מסונכרן</string>
     <string name="sync_summary_not_synced">החשבון הזה עדיין לא סונכרן</string>
     <string name="sync_summary_reauthentication">התחברו שוב כדי לחדש את הסנכרון. העריכות המקומיות עדיין שמורות.</string>
@@ -288,7 +313,11 @@
     <string name="sync_conflict_gone">הקונפליקט אינו זמין עוד</string>
     <string name="sync_conflict_gone_explanation">הפריט כבר נפתר, נמחק או שונה בחשבון אחר. סגרו מסך זה ורעננו את הרשימה.</string>
     <string name="sync_conflict_invalid">לא ניתן לשמור את הערכים. בדקו את הפריט ונסו שוב.</string>
-    <string name="sync_conflict_row_fields">%1$s — %2$d שדות לבדיקה</string>
+    <plurals name="sync_conflict_row_fields">
+        <item quantity="one">%1$s — %2$d שדה לבדיקה</item>
+        <item quantity="two">%1$s — %2$d שדות לבדיקה</item>
+        <item quantity="other">%1$s — %2$d שדות לבדיקה</item>
+    </plurals>
     <string name="sync_conflict_row_deleted">%1$s — נמחק בענן, העריכות המקומיות נשמרו</string>
     <string name="sync_conflict_review_content_description">סקירת קונפליקט: %1$s</string>
     <string name="sync_conflict_edit_vs_delete_explanation">הפריט נמחק במכשיר אחר. המחיקה נשארת בתוקף כאן, והעריכה המקומית נשמרת רק כדי שתוכלו לבטל אותה או לשחזר עותק כפריט חדש.</string>
@@ -309,12 +338,12 @@
     <string name="local_backup_title">גיבוי מקומי</string>
     <string name="local_backup_menu_action">גיבוי מקומי</string>
     <string name="local_backup_heading">גיבוי סביבת העבודה הזו</string>
-    <string name="local_backup_counts">%1$d משרות ו-%2$d שלבים בסביבת העבודה שמוצגת כרגע</string>
+    <string name="local_backup_counts">%1$s ו-%2$s בסביבת העבודה שמוצגת כרגע</string>
     <string name="local_backup_explanation">צרו קובץ JSON עם המשרות והשלבים מסביבת העבודה הפתוחה בלבד. בחרו היכן Android ישמור אותו. זה אינו ייצוא או מחיקה של חשבון בענן, והוא אינו מעתיק נתוני אורח לחשבון. הקובץ אינו כולל פרטי התחברות, טוקנים, היסטוריית סנכרון או סביבת עבודה אחרת.</string>
     <string name="local_backup_export_action">ייצוא גיבוי…</string>
     <string name="local_backup_restore_action">שחזור מגיבוי…</string>
     <string name="local_backup_busy">עובד עם הגיבוי</string>
-    <string name="local_backup_export_success">הגיבוי נשמר עם %1$d משרות ו-%2$d שלבים.</string>
+    <string name="local_backup_export_success">הגיבוי נשמר עם %1$s ו-%2$s.</string>
     <string name="local_backup_export_failed">לא ניתן לשמור את הגיבוי. בחרו מיקום אחר ונסו שוב.</string>
     <string name="local_backup_load_failed">לא ניתן לקרוא את המשרות והשלבים בסביבת העבודה הזו. נסו שוב.</string>
     <string name="local_backup_invalid_file">זה אינו גיבוי תקין של CareerPathMate. בחרו קובץ שנוצר בפעולת ייצוא הגיבוי של האפליקציה.</string>
@@ -322,13 +351,45 @@
     <string name="local_backup_file_too_large">קובץ הגיבוי גדול מדי לשחזור.</string>
     <string name="local_backup_duplicate_ids">הגיבוי מכיל מזהי רשומות כפולים ולכן אינו יכול להשתחזר בבטחה. שום דבר לא שונה.</string>
     <string name="local_backup_missing_parent">בגיבוי יש שלב בלי משרת האב שלו ולכן אינו יכול להשתחזר בבטחה. שום דבר לא שונה.</string>
-    <string name="local_backup_collision">השחזור נעצר כי %1$d מזהי משרות ו-%2$d מזהי שלבים כבר קיימים באפליקציה, כולל בסביבות עבודה אחרות. שום דבר לא שונה ואף רשומה קיימת לא נדרסה.</string>
-    <string name="local_backup_import_success_guest">שוחזרו %1$d משרות ו-%2$d שלבים לסביבת האורח הזו. הם נשארים במכשיר הזה.</string>
-    <string name="local_backup_import_success_account">שוחזרו %1$d משרות ו-%2$d שלבים לסביבת החשבון הזו. הם נשמרו מקומית ותורו לסנכרון.</string>
+    <string name="local_backup_collision">השחזור נעצר כי %1$s ו-%2$s כבר קיימים באפליקציה, כולל בסביבות עבודה אחרות. שום דבר לא שונה ואף רשומה קיימת לא נדרסה.</string>
+    <string name="local_backup_import_success_guest">שוחזרו %1$s ו-%2$s לסביבת האורח הזו. הם נשארים במכשיר הזה.</string>
+    <string name="local_backup_import_success_account">שוחזרו %1$s ו-%2$s לסביבת החשבון הזו. הם נשמרו מקומית ותורו לסנכרון.</string>
     <string name="local_backup_import_failed">לא ניתן לשחזר את הגיבוי. שום דבר לא שונה. בדקו את הקובץ ונסו שוב.</string>
     <string name="local_backup_workspace_changed">סביבת העבודה הפעילה השתנתה לפני סיום השחזור. שום דבר לא שונה. פתחו את מסך הגיבוי מסביבת העבודה הרצויה ונסו שוב.</string>
     <string name="local_backup_confirm_title">לשחזר את הגיבוי הזה?</string>
-    <string name="local_backup_confirm_message">לשחזר %1$d משרות ו-%2$d שלבים לסביבת העבודה שמוצגת? משרות ושלבים קיימים יישארו כפי שהם. הפעולה מוסיפה רשומות ולא ניתן לבטל אותה.</string>
+    <string name="local_backup_confirm_message">לשחזר %1$s ו-%2$s לסביבת העבודה שמוצגת? משרות ושלבים קיימים יישארו כפי שהם. הפעולה מוסיפה רשומות ולא ניתן לבטל אותה.</string>
     <string name="local_backup_confirm_action">שחזור</string>
     <string name="local_backup_privacy_note">הגיבוי האוטומטי של Android נשאר כבוי ב-CareerPathMate. רק קובץ שמייצאים כאן ניתן להעברה, והוא נשמר במקום שתבחרו. לא נדרשת הרשאת אחסון.</string>
+
+    <!-- שברי ספירה לשימוש חוזר כדי לשמור על ניסוח דקדוקי נכון. -->
+    <plurals name="count_jobs">
+        <item quantity="one">%1$d משרה</item>
+        <item quantity="two">%1$d משרות</item>
+        <item quantity="other">%1$d משרות</item>
+    </plurals>
+    <plurals name="count_steps">
+        <item quantity="one">%1$d שלב</item>
+        <item quantity="two">%1$d שלבים</item>
+        <item quantity="other">%1$d שלבים</item>
+    </plurals>
+    <plurals name="count_job_ids">
+        <item quantity="one">%1$d מזהה משרה</item>
+        <item quantity="two">%1$d מזהי משרות</item>
+        <item quantity="other">%1$d מזהי משרות</item>
+    </plurals>
+    <plurals name="count_step_ids">
+        <item quantity="one">%1$d מזהה שלב</item>
+        <item quantity="two">%1$d מזהי שלבים</item>
+        <item quantity="other">%1$d מזהי שלבים</item>
+    </plurals>
+    <plurals name="guest_jobs">
+        <item quantity="one">%1$d משרת אורח</item>
+        <item quantity="two">%1$d משרות אורח</item>
+        <item quantity="other">%1$d משרות אורח</item>
+    </plurals>
+    <plurals name="guest_steps">
+        <item quantity="one">%1$d שלב אורח</item>
+        <item quantity="two">%1$d שלבי אורח</item>
+        <item quantity="other">%1$d שלבי אורח</item>
+    </plurals>
 </resources>

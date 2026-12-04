@@ -70,7 +70,7 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone"
-            tools:text="@string/resend_wait_message"
+            tools:text="You can resend in 30 seconds."
             tools:visibility="visible" />
 
         <com.google.android.material.progressindicator.CircularProgressIndicator

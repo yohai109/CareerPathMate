@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- allowBackup=false and data_extraction_rules.xml exclude every private domain on both
+         cloud backup and device transfer. A legacy fullBackupContent reference is intentionally
+         absent, so lint's DataExtractionRules suggestion is suppressed here only. -->
     <application
         android:name=".JobLoggerApplication"
         android:allowBackup="false"
@@ -14,6 +17,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.careerpathmate"
+        tools:ignore="DataExtractionRules"
         tools:targetApi="33">
         <activity
             android:name=".MainActivity"

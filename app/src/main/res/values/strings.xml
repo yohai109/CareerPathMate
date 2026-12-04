@@ -50,7 +50,10 @@
     <string name="filter_status_label">Status</string>
     <string name="filter_location_label">Location</string>
     <string name="error_field_required">This field is required</string>
-    <string name="error_field_too_long">%1$s must be %2$d characters or fewer</string>
+    <plurals name="error_field_too_long">
+        <item quantity="one">%1$s must be %2$d character or fewer</item>
+        <item quantity="other">%1$s must be %2$d characters or fewer</item>
+    </plurals>
     <string name="error_save_failed">Could not save. Please try again.</string>
     <string name="action_retry">Retry</string>
     <string name="saving_content_description">Saving</string>
@@ -164,7 +167,7 @@
     <string name="guest_import_loading">Loading guest data…</string>
     <string name="guest_import_target_account">Target account: %1$s</string>
     <string name="guest_import_target_unknown">your signed-in account</string>
-    <string name="guest_import_counts">%1$d guest jobs and %2$d guest steps</string>
+    <string name="guest_import_counts">%1$s and %2$s</string>
     <string name="guest_import_ready_message">Copy the jobs and steps you created as a guest into this account. Nothing is uploaded until you choose Copy to account.</string>
     <string name="guest_import_queued_message">Your guest records are copied locally and queued for upload. Your guest workspace is unchanged.</string>
     <string name="guest_import_in_progress_message">Your guest records are being copied and synced to this account.</string>
@@ -172,7 +175,7 @@
     <string name="guest_import_failed_message">Some guest records could not be copied or synced. Your guest data is unchanged. Retry when you\'re ready.</string>
     <string name="guest_import_empty_message">There are no guest jobs to copy. You can continue to the tracker.</string>
     <string name="guest_import_not_signed_in">Sign in to copy guest jobs into an account.</string>
-    <string name="guest_import_progress_format">%1$d of %2$d records synced · %3$d copied locally</string>
+    <string name="guest_import_progress_format">Synced records: %1$d of %2$d · copied locally: %3$d</string>
     <string name="guest_import_progress">Import progress</string>
     <string name="guest_import_copy_action">Copy to account</string>
     <string name="guest_import_not_now_action">Not now</string>
@@ -200,14 +203,11 @@
     <string name="auth_callback_message_format">%1$s\n\n%2$s</string>
 
     <string name="email_label">Email</string>
-    <string name="email_placeholder">you@example.com</string>
     <string name="password_label">Password</string>
-    <string name="password_placeholder">Your password</string>
     <string name="confirm_password_label">Confirm password</string>
-    <string name="confirm_password_placeholder">Enter the password again</string>
     <string name="new_password_label">New password</string>
     <string name="new_password_placeholder">At least 8 characters</string>
-    <string name="password_toggle_content_description">Show or hide password</string>
+    <string name="auth_password_toggle_content_description">Show or hide password</string>
     <string name="auth_or_divider">or</string>
     <string name="sign_in_action">Sign in</string>
     <string name="sign_in_with_google_action">Continue with Google</string>
@@ -219,7 +219,10 @@
     <string name="update_password_action">Update password</string>
     <string name="resend_email_action">Resend email</string>
     <string name="resending_email_action">Sending…</string>
-    <string name="resend_wait_message">You can resend in %1$d seconds.</string>
+    <plurals name="resend_wait_message">
+        <item quantity="one">You can resend in %1$d second.</item>
+        <item quantity="other">You can resend in %1$d seconds.</item>
+    </plurals>
     <string name="use_different_email_action">Use a different email</string>
     <string name="back_to_sign_in_action">Back to sign in</string>
     <string name="request_new_link_action">Send a new link</string>
@@ -228,9 +231,15 @@
     <string name="auth_email_sent_message">Email sent again. Check your inbox and spam folder.</string>
 
     <string name="auth_field_invalid_email">Enter a valid email address</string>
-    <string name="auth_field_password_too_short">Use at least %1$d characters</string>
+    <plurals name="auth_field_password_too_short">
+        <item quantity="one">Use at least %1$d character</item>
+        <item quantity="other">Use at least %1$d characters</item>
+    </plurals>
     <string name="auth_field_password_mismatch">Passwords don\'t match</string>
-    <string name="auth_field_too_long">Use %1$d characters or fewer</string>
+    <plurals name="auth_field_too_long">
+        <item quantity="one">Use %1$d character or fewer</item>
+        <item quantity="other">Use %1$d characters or fewer</item>
+    </plurals>
     <string name="auth_error_offline">You\'re offline. Check your connection and try again.</string>
     <string name="auth_error_invalid_credentials">Email or password is incorrect. Try again or reset your password.</string>
     <string name="auth_error_email_not_confirmed">Confirm your email before signing in. Check your inbox or resend the confirmation link.</string>
@@ -253,9 +262,18 @@
     <string name="sync_status_failed">Some changes couldn\'t sync</string>
     <string name="sync_status_conflict">Conflicts need review</string>
     <string name="sync_status_needs_reauth">Sign in again to resume sync</string>
-    <string name="sync_summary_pending">%1$d edits waiting to sync</string>
-    <string name="sync_summary_failed">%1$d changes couldn\'t sync</string>
-    <string name="sync_summary_conflict">%1$d conflicts need review</string>
+    <plurals name="sync_summary_pending">
+        <item quantity="one">%1$d edit waiting to sync</item>
+        <item quantity="other">%1$d edits waiting to sync</item>
+    </plurals>
+    <plurals name="sync_summary_failed">
+        <item quantity="one">%1$d change couldn\'t sync</item>
+        <item quantity="other">%1$d changes couldn\'t sync</item>
+    </plurals>
+    <plurals name="sync_summary_conflict">
+        <item quantity="one">%1$d conflict needs review</item>
+        <item quantity="other">%1$d conflicts need review</item>
+    </plurals>
     <string name="sync_summary_synced">Everything on this device is synced</string>
     <string name="sync_summary_not_synced">This account hasn\'t synced yet</string>
     <string name="sync_summary_reauthentication">Sign in again to resume sync. Your local edits are still saved.</string>
@@ -293,7 +311,10 @@
     <string name="sync_conflict_gone">Conflict no longer available</string>
     <string name="sync_conflict_gone_explanation">This item was already resolved, removed, or changed by another account. Close this screen and refresh the list.</string>
     <string name="sync_conflict_invalid">These values can\'t be saved. Review the item and try again.</string>
-    <string name="sync_conflict_row_fields">%1$s — %2$d fields need review</string>
+    <plurals name="sync_conflict_row_fields">
+        <item quantity="one">%1$s — %2$d field needs review</item>
+        <item quantity="other">%1$s — %2$d fields need review</item>
+    </plurals>
     <string name="sync_conflict_row_deleted">%1$s — deleted in the cloud, local edits kept</string>
     <string name="sync_conflict_review_content_description">Review conflict: %1$s</string>
     <string name="sync_conflict_edit_vs_delete_explanation">This item was deleted on another device. The deletion stays effective here, and your local edit is kept only so you can discard it or restore a copy as a new item.</string>
@@ -314,12 +335,12 @@
     <string name="local_backup_title">Local backup</string>
     <string name="local_backup_menu_action">Local backup</string>
     <string name="local_backup_heading">Back up this workspace</string>
-    <string name="local_backup_counts">%1$d jobs and %2$d steps in the workspace you are viewing</string>
+    <string name="local_backup_counts">%1$s and %2$s in the workspace you are viewing</string>
     <string name="local_backup_explanation">Create a JSON file with the jobs and steps from only the workspace that is open right now. Choose where Android saves it. This is not an account cloud export or deletion, and it does not copy guest data into an account. The file never includes sign-in details, tokens, sync history, or another workspace.</string>
     <string name="local_backup_export_action">Export backup…</string>
     <string name="local_backup_restore_action">Restore from backup…</string>
     <string name="local_backup_busy">Working with the backup</string>
-    <string name="local_backup_export_success">Backup saved with %1$d jobs and %2$d steps.</string>
+    <string name="local_backup_export_success">Backup saved with %1$s and %2$s.</string>
     <string name="local_backup_export_failed">Couldn\'t save the backup. Choose another location and try again.</string>
     <string name="local_backup_load_failed">Couldn\'t read this workspace\'s jobs and steps. Try again.</string>
     <string name="local_backup_invalid_file">This isn\'t a valid CareerPathMate backup. Choose a file created by this app\'s Export backup action.</string>
@@ -327,13 +348,39 @@
     <string name="local_backup_file_too_large">This backup file is too large to restore.</string>
     <string name="local_backup_duplicate_ids">This backup contains duplicate record IDs, so it can\'t be restored safely. Nothing was changed.</string>
     <string name="local_backup_missing_parent">This backup has a step without its parent job, so it can\'t be restored safely. Nothing was changed.</string>
-    <string name="local_backup_collision">Restore stopped because %1$d job IDs and %2$d step IDs already exist in this app, including other workspaces. Nothing was changed and no existing record was overwritten.</string>
-    <string name="local_backup_import_success_guest">Restored %1$d jobs and %2$d steps into this guest workspace. They stay on this device.</string>
-    <string name="local_backup_import_success_account">Restored %1$d jobs and %2$d steps into this account workspace. They are saved locally and queued for sync.</string>
+    <string name="local_backup_collision">Restore stopped because %1$s and %2$s already exist in this app, including other workspaces. Nothing was changed and no existing record was overwritten.</string>
+    <string name="local_backup_import_success_guest">Restored %1$s and %2$s into this guest workspace. They stay on this device.</string>
+    <string name="local_backup_import_success_account">Restored %1$s and %2$s into this account workspace. They are saved locally and queued for sync.</string>
     <string name="local_backup_import_failed">Couldn\'t restore this backup. Nothing was changed. Check the file and try again.</string>
     <string name="local_backup_workspace_changed">The active workspace changed before restore finished. Nothing was changed. Open the backup screen from the workspace you want and try again.</string>
     <string name="local_backup_confirm_title">Restore this backup?</string>
-    <string name="local_backup_confirm_message">Restore %1$d jobs and %2$d steps into the workspace you are viewing? Existing jobs and steps stay as they are. This adds records and can\'t be undone.</string>
+    <string name="local_backup_confirm_message">Restore %1$s and %2$s into the workspace you are viewing? Existing jobs and steps stay as they are. This adds records and can\'t be undone.</string>
     <string name="local_backup_confirm_action">Restore</string>
     <string name="local_backup_privacy_note">Android Auto Backup stays off for CareerPathMate. Only a file you export here is portable, and it is stored wherever you choose. No storage permission is requested.</string>
+
+    <!-- Reusable count fragments keep multi-count messages grammatically correct. -->
+    <plurals name="count_jobs">
+        <item quantity="one">%1$d job</item>
+        <item quantity="other">%1$d jobs</item>
+    </plurals>
+    <plurals name="count_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="count_job_ids">
+        <item quantity="one">%1$d job ID</item>
+        <item quantity="other">%1$d job IDs</item>
+    </plurals>
+    <plurals name="count_step_ids">
+        <item quantity="one">%1$d step ID</item>
+        <item quantity="other">%1$d step IDs</item>
+    </plurals>
+    <plurals name="guest_jobs">
+        <item quantity="one">%1$d guest job</item>
+        <item quantity="other">%1$d guest jobs</item>
+    </plurals>
+    <plurals name="guest_steps">
+        <item quantity="one">%1$d guest step</item>
+        <item quantity="other">%1$d guest steps</item>
+    </plurals>
 </resources>

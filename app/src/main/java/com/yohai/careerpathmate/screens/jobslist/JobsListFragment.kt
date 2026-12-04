@@ -313,18 +313,21 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
         if (!state.visible) return
 
         val summary = when (state.overall) {
-            SyncOverallStatus.Pending -> getString(
-                R.string.sync_summary_pending,
+            SyncOverallStatus.Pending -> resources.getQuantityString(
+                R.plurals.sync_summary_pending,
+                state.pendingCount,
                 state.pendingCount
             )
 
-            SyncOverallStatus.Failed -> getString(
-                R.string.sync_summary_failed,
+            SyncOverallStatus.Failed -> resources.getQuantityString(
+                R.plurals.sync_summary_failed,
+                state.failureCount,
                 state.failureCount
             )
 
-            SyncOverallStatus.Conflict -> getString(
-                R.string.sync_summary_conflict,
+            SyncOverallStatus.Conflict -> resources.getQuantityString(
+                R.plurals.sync_summary_conflict,
+                state.conflictCount,
                 state.conflictCount
             )
 
