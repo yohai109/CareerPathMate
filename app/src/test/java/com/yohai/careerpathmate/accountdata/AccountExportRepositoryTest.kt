@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.accountdata
 
 import android.content.Context
 import androidx.room.Room
+import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.local.MainDatabase
 import com.yohai.careerpathmate.local.model.SyncConflictEntity
 import com.yohai.careerpathmate.local.model.SyncEntityType
@@ -46,7 +47,8 @@ class AccountExportRepositoryTest {
             database = database,
             syncDao = database.syncDao(),
             workspaceManager = workspaceManager,
-            clock = { 1_800_000_000_000L }
+            clock = { 1_800_000_000_000L },
+            context = context
         )
     }
 
@@ -108,6 +110,10 @@ class AccountExportRepositoryTest {
         assertEquals("job-a", step.getString("job_id"))
         assertEquals("2026-05-01", step.getString("step_date"))
 
+        assertEquals(
+            RuntimeEnvironment.getApplication().getString(R.string.account_export_notice),
+            root.getString("notice")
+        )
         val exclusions = root.getJSONObject("exclusions")
         assertEquals(1, exclusions.getInt("pending_local_edits"))
         assertEquals(1, exclusions.getInt("conflicts"))

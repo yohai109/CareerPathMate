@@ -16,6 +16,7 @@ import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.customviews.FormInputText
 import com.yohai.careerpathmate.customviews.SpinnerGenericAdapter
 import com.yohai.careerpathmate.databinding.FragmentCreateJobStepBinding
+import com.yohai.careerpathmate.uiformatting.formatLocalizedDate
 import com.yohai.careerpathmate.uimodels.SaveState
 import com.yohai.careerpathmate.uimodels.StepLocationUi
 import com.yohai.careerpathmate.uimodels.StepStatusUi
@@ -62,7 +63,7 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
                             set(year, monthOfYear, dayOfMonth)
                         }
                         viewModel.setStepDate(cal)
-                        val dat = getString(R.string.date_format, dayOfMonth, monthOfYear + 1, year)
+                        val dat = context.formatLocalizedDate(cal)
                         dateTextView.text = dat
                         dateTextView.contentDescription = getString(
                             R.string.date_picker_content_description,
@@ -141,13 +142,9 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
                 stepDescriptionInput.input.setText(viewModel.newStep.name)
                 stepLocationSpinner.setSelection(viewModel.newStep.location)
                 stepStatusSpinner.setSelection(viewModel.newStep.status)
-                val formattedDate = viewModel.newStep.date?.let {
-                    val year = it.get(Calendar.YEAR)
-                    val month = it.get(Calendar.MONTH)
-                    val day = it.get(Calendar.DAY_OF_MONTH)
-
-                    getString(R.string.date_format, day, month + 1, year)
-                } ?: getString(R.string.step_date_needs_review)
+                val formattedDate = viewModel.newStep.date
+                    ?.let { root.context.formatLocalizedDate(it) }
+                    ?: getString(R.string.step_date_needs_review)
                 dateTextView.text = formattedDate
                 dateTextView.contentDescription = getString(
                     R.string.date_picker_content_description,

@@ -12,6 +12,7 @@ import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseBottomSheetDialogFragment
 import com.yohai.careerpathmate.databinding.DialogJobListLongClickBinding
 import com.yohai.careerpathmate.local.model.JobStatus
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import com.yohai.careerpathmate.uimodels.JobUiStatus
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -76,7 +77,12 @@ class JobLongClickDialog : BaseBottomSheetDialogFragment<DialogJobListLongClickB
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.delete_job_confirmation_title)
-            .setMessage(getString(R.string.delete_job_confirmation_message, name))
+            .setMessage(
+                getString(
+                    R.string.delete_job_confirmation_message,
+                    requireContext().bidiIsolated(name)
+                )
+            )
             .setNegativeButton(R.string.cancel_action, null)
             .setNeutralButton(R.string.archive_instead_action) { _, _ ->
                 viewModel.updateStatus(id, JobStatus.Old)

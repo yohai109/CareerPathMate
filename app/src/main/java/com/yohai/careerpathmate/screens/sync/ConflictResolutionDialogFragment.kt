@@ -21,6 +21,7 @@ import com.yohai.careerpathmate.local.model.SyncEntityType
 import com.yohai.careerpathmate.sync.SyncConflictChoice
 import com.yohai.careerpathmate.sync.SyncConflictDetail
 import com.yohai.careerpathmate.sync.SyncUserMessage
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -112,7 +113,10 @@ class ConflictResolutionDialogFragment : DialogFragment() {
             return
         }
 
-        binding.conflictTitle.text = getString(R.string.sync_conflict_title, detail.label)
+        binding.conflictTitle.text = getString(
+            R.string.sync_conflict_title,
+            requireContext().bidiIsolated(detail.label)
+        )
         binding.conflictSubtitle.setText(R.string.sync_conflict_explanation)
         binding.conflictFieldsContainer.isVisible = !detail.serverDeleted
         binding.conflictEditVsDeleteMessage.isVisible = detail.serverDeleted

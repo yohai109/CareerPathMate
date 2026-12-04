@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.accountdata
 
 import android.net.Uri
 import androidx.room.withTransaction
+import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.local.MainDatabase
 import com.yohai.careerpathmate.local.dao.SyncDao
 import com.yohai.careerpathmate.local.model.SyncEntityType
@@ -39,7 +40,8 @@ class RoomAccountExporter @Inject constructor(
     private val database: MainDatabase,
     private val syncDao: SyncDao,
     private val workspaceManager: WorkspaceManager,
-    private val clock: SyncClock
+    private val clock: SyncClock,
+    @ApplicationContext private val context: android.content.Context
 ) : AccountExporter {
 
     override suspend fun prepare(): AccountExportOutcome {
@@ -94,9 +96,7 @@ class RoomAccountExporter @Inject constructor(
                 )
                 .put(
                     "notice",
-                    "Only jobs and steps already synced to this signed-in account are " +
-                        "included. Pending or conflicting local edits, guest data, " +
-                        "sign-in tokens and sync metadata are excluded."
+                    context.getString(R.string.account_export_notice)
                 )
                 .put(
                     "exclusions",

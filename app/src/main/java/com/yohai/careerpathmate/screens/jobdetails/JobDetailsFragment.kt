@@ -18,6 +18,7 @@ import com.yohai.careerpathmate.databinding.FragmentJobDetailsBinding
 import com.yohai.careerpathmate.screens.createstep.CreateJobStepFragmentArgs
 import com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialog
 import com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialogArgs
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import com.yohai.careerpathmate.uimodels.JobDetailsUiState
 import com.yohai.careerpathmate.uimodels.JobUiModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -104,7 +105,10 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
                     deleteSnackbar?.dismiss()
                     deleteSnackbar = Snackbar.make(
                         root,
-                        getString(R.string.step_deleted_with_undo, pending.name),
+                        getString(
+                            R.string.step_deleted_with_undo,
+                            root.context.bidiIsolated(pending.name)
+                        ),
                         Snackbar.LENGTH_INDEFINITE
                     ).setAction(R.string.undo_action) {
                         viewModel.undoPendingStepDeletion()
