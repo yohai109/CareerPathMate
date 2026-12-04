@@ -5,6 +5,8 @@
     <dimen name="commonTextSize">16sp</dimen>
     <dimen name="titleTextSize">20sp</dimen>
     <dimen name="subTitleTextSize">18sp</dimen>
+    <dimen name="formErrorTextSize">14sp</dimen>
+    <dimen name="formErrorTopMargin">4dp</dimen>
 
     <dimen name="exitTextPadding">8dp</dimen>
 

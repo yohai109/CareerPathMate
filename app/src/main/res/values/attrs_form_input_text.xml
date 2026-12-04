@@ -4,6 +4,7 @@
     <declare-styleable name="FormInputText">
         <attr name="label" />
         <attr name="placeholder" format="string" />
+        <attr name="maxLength" format="integer" />
     </declare-styleable>
 
     <declare-styleable name="BottomSheetListItem">

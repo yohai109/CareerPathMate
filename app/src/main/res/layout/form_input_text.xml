@@ -9,6 +9,7 @@
         android:id="@+id/formInputLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:labelFor="@id/formInputText"
         android:textSize="@dimen/commonTextSize"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -19,12 +20,27 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:background="@drawable/background_text_box"
+        android:padding="@dimen/exitTextPadding"
         android:textSize="@dimen/commonTextSize"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/formInputLabel"
-        android:background="@drawable/background_text_box"
-        android:padding="@dimen/exitTextPadding"
-        tools:hint="hello_blank_fragment"/>
+        tools:hint="hello_blank_fragment" />
+
+    <TextView
+        android:id="@+id/formInputError"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/formErrorTopMargin"
+        android:accessibilityLiveRegion="polite"
+        android:textColor="?attr/colorError"
+        android:textSize="@dimen/formErrorTextSize"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/formInputText"
+        tools:text="This field is required"
+        tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
