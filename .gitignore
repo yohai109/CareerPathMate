@@ -180,3 +180,11 @@ fabric.properties
 .externalNativeBuild
 .cxx
 local.properties
+
+# Supabase local state and environment files with real values
+supabase/.env
+supabase/.env.*
+!supabase/.env.*.example
+supabase/.temp/
+supabase/.branches/
+.supabase/
