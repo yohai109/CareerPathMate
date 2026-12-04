@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.screens.jobdetails
 
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -17,12 +18,11 @@ import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobDetailsBinding
 import com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialog
+import com.yohai.careerpathmate.uimodels.JobDetailsUiState
 import com.yohai.careerpathmate.uimodels.JobUiModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import timber.log.Timber
 
 @AndroidEntryPoint
 class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
@@ -56,11 +56,7 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
         }
 
         jobDetailsFAB.setOnClickListener {
-            val action = JobDetailsFragmentDirections
-                .actionJobDetailsFragmentToCreateJobStepFragment(
-                    viewModel.jobId
-                )
-            it.findNavController().navigate(action)
+            navigateToCreateStep()
         }
 
         stepsRV.adapter = JobStepsAdapter(
@@ -93,20 +89,7 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
     override fun initObservers() {
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.CREATED) {
-                viewModel.currJob().collect {
-                    withContext(Dispatchers.Main) {
-                        jobInfo(it)
-                    }
-                }
-            }
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.CREATED) {
-                viewModel.steps().collect {
-                    Timber.d("Job steps updated")
-                    (binding?.stepsRV?.adapter as? JobStepsAdapter)?.submitList(it)
-                }
+                viewModel.uiState.collect { renderState(it) }
             }
         }
 
@@ -144,6 +127,58 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
                 }
             }
         }
+    }
+
+    private fun renderState(state: JobDetailsUiState) {
+        val binding = binding ?: return
+        when (state) {
+            JobDetailsUiState.Loading -> {
+                binding.jobContent.isVisible = false
+                binding.screenState.showLoading(
+                    titleRes = R.string.job_details_loading_title,
+                    messageRes = R.string.job_details_loading_message
+                )
+            }
+
+            JobDetailsUiState.Error -> {
+                binding.jobContent.isVisible = false
+                binding.screenState.showError(
+                    titleRes = R.string.screen_state_error_title,
+                    messageRes = R.string.screen_state_error_message,
+                    actionLabelRes = R.string.action_retry
+                ) {
+                    viewModel.retry()
+                }
+            }
+
+            is JobDetailsUiState.Content -> {
+                binding.screenState.hide()
+                binding.jobContent.isVisible = true
+                jobInfo(state.job)
+
+                (binding.stepsRV.adapter as? JobStepsAdapter)?.submitList(state.steps)
+                val hasSteps = state.steps.isNotEmpty()
+                binding.stepsRV.isVisible = hasSteps
+                if (hasSteps) {
+                    binding.stepsEmptyState.hide()
+                } else {
+                    binding.stepsEmptyState.showMessage(
+                        iconRes = R.drawable.ic_plus,
+                        titleRes = R.string.job_details_empty_steps_title,
+                        messageRes = R.string.job_details_empty_steps_message,
+                        actionLabelRes = R.string.job_details_add_first_step
+                    ) {
+                        navigateToCreateStep()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun navigateToCreateStep() {
+        val action = JobDetailsFragmentDirections
+            .actionJobDetailsFragmentToCreateJobStepFragment(viewModel.jobId)
+        binding?.root?.findNavController()?.navigate(action)
     }
 
     private fun jobInfo(jobToShow: JobUiModel) {

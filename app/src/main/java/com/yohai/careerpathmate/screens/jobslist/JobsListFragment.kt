@@ -9,7 +9,6 @@ import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.marginBottom
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -26,12 +25,12 @@ import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobsListBinding
 import com.yohai.careerpathmate.screens.jobslist.joblongclickdialog.JobLongClickDialog
+import com.yohai.careerpathmate.uimodels.JobListUiState
 import com.yohai.careerpathmate.uimodels.JobLocationUi
 import com.yohai.careerpathmate.uimodels.JobUiStatus
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 
 @AndroidEntryPoint
@@ -62,7 +61,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
         }
 
         newJobFab.setOnClickListener {
-            findNavController().navigate(JobsListFragmentDirections.actionJobsListFragmentToCreateJobFragment())
+            navigateToCreateJob()
         }
 
         jobsListRV.adapter = JobListAdapter(
@@ -147,11 +146,7 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
     override fun initObservers() {
         lifecycleScope.launch(Dispatchers.Main) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.CREATED) {
-                viewModel.jobs.collect {
-                    withContext(Dispatchers.Main) {
-                        (binding?.jobsListRV?.adapter as? JobListAdapter)?.submitList(it)
-                    }
-                }
+                viewModel.uiState.collect { renderState(it) }
             }
         }
 
@@ -188,6 +183,81 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                     }).also { it.show() }
                 }
             }
+        }
+    }
+
+    private fun renderState(state: JobListUiState) {
+        val binding = binding ?: return
+        when (state) {
+            JobListUiState.Loading -> {
+                binding.jobsListRV.isVisible = false
+                binding.screenState.showLoading(
+                    titleRes = R.string.jobs_list_loading_title,
+                    messageRes = R.string.jobs_list_loading_message
+                )
+            }
+
+            JobListUiState.Empty -> {
+                binding.jobsListRV.isVisible = false
+                binding.screenState.showMessage(
+                    iconRes = R.drawable.ic_plus,
+                    titleRes = R.string.jobs_list_empty_title,
+                    messageRes = R.string.jobs_list_empty_message,
+                    actionLabelRes = R.string.jobs_list_add_first_job
+                ) {
+                    navigateToCreateJob()
+                }
+            }
+
+            JobListUiState.FilteredEmpty -> {
+                binding.jobsListRV.isVisible = false
+                binding.screenState.showMessage(
+                    iconRes = R.drawable.ic_search,
+                    titleRes = R.string.jobs_list_filtered_empty_title,
+                    messageRes = R.string.jobs_list_filtered_empty_message,
+                    actionLabelRes = R.string.jobs_list_clear_filters
+                ) {
+                    clearFilters()
+                }
+            }
+
+            JobListUiState.Error -> {
+                binding.jobsListRV.isVisible = false
+                binding.screenState.showError(
+                    titleRes = R.string.screen_state_error_title,
+                    messageRes = R.string.screen_state_error_message,
+                    actionLabelRes = R.string.action_retry
+                ) {
+                    viewModel.retry()
+                }
+            }
+
+            is JobListUiState.Content -> {
+                binding.screenState.hide()
+                binding.jobsListRV.isVisible = true
+                (binding.jobsListRV.adapter as? JobListAdapter)?.submitList(state.jobs)
+            }
+        }
+    }
+
+    private fun navigateToCreateJob() {
+        findNavController().navigate(
+            JobsListFragmentDirections.actionJobsListFragmentToCreateJobFragment()
+        )
+    }
+
+    private fun clearFilters() {
+        viewModel.clearFilters()
+        binding?.apply {
+            searchBar.setQuery("", false)
+            clearFilterChips(filterMenu.statusFilterOptions)
+            clearFilterChips(filterMenu.locationFilterOptions)
+        }
+    }
+
+    private fun clearFilterChips(options: android.widget.LinearLayout) {
+        for (index in 0 until options.childCount) {
+            (options.getChildAt(index) as? Chip)?.isSelected = false
         }
     }
 

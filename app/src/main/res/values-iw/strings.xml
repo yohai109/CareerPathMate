@@ -42,4 +42,21 @@
     <string name="job_deleted_with_undo">המשרה &quot;%1$s&quot; נמחקה.</string>
     <string name="step_deleted_with_undo">השלב &quot;%1$s&quot; נמחק.</string>
     <string name="unnamed_job">המשרה הזו</string>
+
+    <string name="jobs_list_empty_title">אין משרות עדיין</string>
+    <string name="jobs_list_empty_message">הוסיפו את המשרה הראשונה כדי להתחיל לעקוב אחרי המועמדויות שלכם.</string>
+    <string name="jobs_list_add_first_job">הוספת המשרה הראשונה</string>
+    <string name="jobs_list_filtered_empty_title">אין משרות שמתאימות לסינון</string>
+    <string name="jobs_list_filtered_empty_message">נסו לנקות את הסינון או לשנות את החיפוש.</string>
+    <string name="jobs_list_clear_filters">ניקוי סינון</string>
+    <string name="jobs_list_loading_title">טוען משרות</string>
+    <string name="jobs_list_loading_message">מכינים את רשימת המשרות…</string>
+    <string name="job_details_empty_steps_title">אין שלבים עדיין</string>
+    <string name="job_details_empty_steps_message">הוסיפו את השלב הראשון כדי להתחיל לעקוב אחרי ההתקדמות במשרה הזו.</string>
+    <string name="job_details_add_first_step">הוספת השלב הראשון</string>
+    <string name="job_details_loading_title">טוען פרטי משרה</string>
+    <string name="job_details_loading_message">טוען את המשרה ואת השלבים שלה…</string>
+    <string name="screen_state_error_title">לא ניתן לטעון את הנתונים</string>
+    <string name="screen_state_error_message">משהו השתבש בקריאת מסד הנתונים. נסו שוב.</string>
+    <string name="action_retry">ניסיון נוסף</string>
 </resources>
