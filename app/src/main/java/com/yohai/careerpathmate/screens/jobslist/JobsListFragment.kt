@@ -1,12 +1,16 @@
 package com.yohai.careerpathmate.screens.jobslist
 
+import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.View
 import android.widget.SearchView.OnQueryTextListener
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -52,6 +56,33 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
     @Inject
     lateinit var workspaceManager: WorkspaceManager
+
+    private val detailHostLifecycleCallbacks =
+        object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(
+                fm: FragmentManager,
+                f: Fragment,
+                v: View,
+                savedInstanceState: Bundle?
+            ) {
+                if (f is NavHostFragment && f.id == R.id.detailPane) {
+                    detailNavController = f.navController
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        childFragmentManager.registerFragmentLifecycleCallbacks(
+            detailHostLifecycleCallbacks,
+            false
+        )
+    }
+
+    override fun onDestroy() {
+        childFragmentManager.unregisterFragmentLifecycleCallbacks(detailHostLifecycleCallbacks)
+        super.onDestroy()
+    }
 
     override fun FragmentJobsListBinding.initUI() {
         parentFragmentManager.setFragmentResultListener(
@@ -178,7 +209,11 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                 .replace(R.id.detailPane, detailHost, DETAIL_NAV_HOST_TAG)
                 .commitNow()
         }
-        detailNavController = detailHost.navController
+        // A restored host may not have created its controller yet; the fragment
+        // lifecycle callback above binds it as soon as its view exists.
+        detailNavController = detailHost?.let { host ->
+            runCatching { host.navController }.getOrNull()
+        }
     }
 
     private fun openJobDetails(jobId: String) {

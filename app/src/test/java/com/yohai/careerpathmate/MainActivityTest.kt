@@ -84,6 +84,22 @@ class MainActivityTest {
     }
 
     @Test
+    @Config(qualifiers = "w840dp-h1000dp")
+    fun expandedWindowRestoresTheDetailNavigationHostAfterRecreation() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java)
+            .create()
+            .start()
+            .resume()
+        controller.recreate()
+
+        val recreated = controller.get()
+        val detailPane = recreated.findViewById<ViewGroup>(R.id.detailPane)
+        assertNotNull("Recreated expanded layout should keep a detail pane", detailPane)
+        assertEquals(View.VISIBLE, detailPane.visibility)
+        assertTrue("Detail nav host should be restored", detailPane.childCount > 0)
+    }
+
+    @Test
     fun systemBarInsetsPadEveryEdgeIncludingLandscapeAndMultiWindow() {
         val root = activity.findViewById<View>(R.id.mainRoot)
         val baseLeft = root.paddingLeft
