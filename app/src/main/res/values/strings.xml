@@ -49,5 +49,12 @@
     <string name="step_location_label">Location</string>
     <string name="filter_status_label">Status</string>
     <string name="filter_location_label">Location</string>
+    <string name="error_field_required">This field is required</string>
+    <string name="error_field_too_long">%1$s must be %2$d characters or fewer</string>
+    <string name="error_save_failed">Could not save. Please try again.</string>
+    <string name="action_retry">Retry</string>
+    <string name="saving_content_description">Saving</string>
+    <string name="create_job_fab_content_description">Save job</string>
+    <string name="create_step_fab_content_description">Save step</string>
     <string name="date_format" translatable="false">%1$d-%2$d-%3$d</string>
 </resources>

@@ -67,8 +67,16 @@
             android:id="@+id/createJobFAB"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="create job fab"
+            android:contentDescription="@string/create_job_fab_content_description"
             android:src="@drawable/ic_checkmark" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/saveProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:contentDescription="@string/saving_content_description"
+            android:visibility="gone" />
     </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
