@@ -17,6 +17,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PSQL="${PSQL:-psql}"
 DATABASE_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:5432/postgres}"
 
+echo "Checking Supabase Auth configuration and templates..."
+"$ROOT_DIR/scripts/test-supabase-auth-config.sh"
+
 if ! command -v "$PSQL" >/dev/null 2>&1; then
     echo "error: psql is required but was not found on PATH" >&2
     exit 1

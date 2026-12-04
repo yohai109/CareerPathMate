@@ -1,13 +1,25 @@
-# Supabase SQL/policy tests
+# Supabase SQL/policy and Auth configuration tests
 
 These tests exercise the #64 acceptance criteria against a real PostgreSQL
-database. They are run by `scripts/test-supabase-sql.sh`, which:
+database, plus the static #69 Auth configuration contract. They are run by
+`scripts/test-supabase-sql.sh`, which:
 
-1. checks that no service-role reference exists under `app/src`;
-2. checks that no real `.env` file is tracked;
-3. applies `tests/bootstrap.sql` to a disposable empty database;
-4. applies every committed migration in filename order;
-5. runs `tests/foundation.sql` as the test roles.
+1. runs `tests/auth_config_test.py` through
+   `scripts/test-supabase-auth-config.sh` to validate the local Auth config,
+   environment reference fragments, email templates, env placeholders and secret
+   boundaries;
+2. checks that no service-role reference exists under `app/src`;
+3. checks that no real `.env` file is tracked;
+4. applies `tests/bootstrap.sql` to a disposable empty database;
+5. applies every committed migration in filename order;
+6. runs `tests/foundation.sql` as the test roles.
+
+The Auth configuration test does not contact Supabase, Google or SMTP. It can
+also be run on its own:
+
+```bash
+./scripts/test-supabase-auth-config.sh
+```
 
 `tests/bootstrap.sql` is test-only. It creates the Supabase roles, a minimal
 `auth.users` table and `auth.uid()`, plus a small TAP-compatible assertion

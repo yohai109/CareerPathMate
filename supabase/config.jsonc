@@ -40,7 +40,7 @@
     "enabled": true,
     "site_url": "http://127.0.0.1:3000",
     // The Android app owns the final redirect URLs. Keep local development and
-    // hosted allowlists explicit and separate; see supabase/docs/provisioning.md.
+    // hosted allowlists explicit and separate; see supabase/docs/auth.md.
     "additional_redirect_urls": [
       "careerpathmate://auth-callback",
       "http://127.0.0.1:3000"
@@ -48,16 +48,62 @@
     "jwt_expiry": 3600,
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,
-    "enable_manual_linking": false,
+    // Manual linking is the only supported way to attach Google to an existing
+    // email/password account. See the trusted account-linking rules in
+    // supabase/docs/auth.md before enabling it in a hosted project.
+    "enable_manual_linking": true,
     "minimum_password_length": 8,
     "email": {
       "enabled": true,
+      // Require a mailbox visit before the first sign-in; email changes need
+      // confirmation from both the old and new address.
+      "enable_confirmations": true,
       "double_confirm_changes": true,
-      "enable_confirmations": false,
-      "secure_password_change": false,
-      "max_frequency": "1s",
+      // Password and email changes require a recent session or reauthentication.
+      "secure_password_change": true,
+      "require_current_password": true,
+      // Slow repeated confirmation/recovery sends without blocking a normal
+      // retry. Hosted limits are documented in supabase/docs/auth.md.
+      "max_frequency": "60s",
       "otp_length": 6,
-      "otp_expiry": 3600
+      "otp_expiry": 3600,
+      "template": {
+        "invite": {
+          "subject": "You are invited to CareerPathMate",
+          "content_path": "./supabase/auth/templates/invite.html"
+        },
+        "confirmation": {
+          "subject": "Confirm your CareerPathMate email",
+          "content_path": "./supabase/auth/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your CareerPathMate password",
+          "content_path": "./supabase/auth/templates/recovery.html"
+        },
+        "magic_link": {
+          "subject": "Your CareerPathMate sign-in link",
+          "content_path": "./supabase/auth/templates/magic-link.html"
+        },
+        "email_change": {
+          "subject": "Confirm your new CareerPathMate email",
+          "content_path": "./supabase/auth/templates/email-change.html"
+        },
+        "reauthentication": {
+          "subject": "Your CareerPathMate verification code",
+          "content_path": "./supabase/auth/templates/reauthentication.html"
+        }
+      }
+    },
+    // These limits are a safe baseline for local development and staging.
+    // Tune only with delivery/abuse evidence; see supabase/docs/auth.md.
+    "rate_limit": {
+      "email_sent": 30,
+      "sign_in_sign_ups": 30,
+      "token_verifications": 30,
+      "token_refresh": 150,
+      "sms_sent": 0,
+      "anonymous_users": 0,
+      "web3": 0
     }
   }
 }

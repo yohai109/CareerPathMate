@@ -1,0 +1,87 @@
+{
+  // Staging-only Auth reference. This is an auth fragment, not a complete
+  // supabase/config.jsonc. Apply the same values in the staging project's
+  // dashboard (Authentication and Email settings) or merge them into a private
+  // CLI config. Do not copy this file into production.
+  //
+  // Placeholders and env(...) names are intentionally not secrets. Site URLs,
+  // redirect URLs, OAuth client IDs and sender addresses must be replaced by an
+  // authorized operator with the exact staging values. Google/SMTP secrets may
+  // only be supplied through a secret manager or ignored environment file.
+  "auth": {
+    "enabled": true,
+    "site_url": "https://replace-with-staging-web-url.invalid",
+    "additional_redirect_urls": [
+      "careerpathmate-staging://auth-callback",
+      "https://replace-with-staging-web-url.invalid/auth/callback"
+    ],
+    "jwt_expiry": 3600,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "enable_manual_linking": true,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "double_confirm_changes": true,
+      "secure_password_change": true,
+      "require_current_password": true,
+      "max_frequency": "60s",
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "smtp": {
+        "enabled": true,
+        "host": "env(SUPABASE_AUTH_SMTP_HOST)",
+        "port": 587,
+        "user": "env(SUPABASE_AUTH_SMTP_USER)",
+        "pass": "env(SUPABASE_AUTH_SMTP_PASSWORD)",
+        "admin_email": "auth@replace-with-staging-domain.invalid",
+        "sender_name": "CareerPathMate Staging"
+      },
+      "template": {
+        "invite": {
+          "subject": "You are invited to CareerPathMate",
+          "content_path": "./supabase/auth/templates/invite.html"
+        },
+        "confirmation": {
+          "subject": "Confirm your CareerPathMate email",
+          "content_path": "./supabase/auth/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your CareerPathMate password",
+          "content_path": "./supabase/auth/templates/recovery.html"
+        },
+        "magic_link": {
+          "subject": "Your CareerPathMate sign-in link",
+          "content_path": "./supabase/auth/templates/magic-link.html"
+        },
+        "email_change": {
+          "subject": "Confirm your new CareerPathMate email",
+          "content_path": "./supabase/auth/templates/email-change.html"
+        },
+        "reauthentication": {
+          "subject": "Your CareerPathMate verification code",
+          "content_path": "./supabase/auth/templates/reauthentication.html"
+        }
+      }
+    },
+    "external": {
+      "google": {
+        "enabled": true,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "skip_nonce_check": false,
+        "email_optional": false
+      }
+    },
+    "rate_limit": {
+      "email_sent": 60,
+      "sign_in_sign_ups": 30,
+      "token_verifications": 30,
+      "token_refresh": 150,
+      "sms_sent": 0,
+      "anonymous_users": 0,
+      "web3": 0
+    }
+  }
+}

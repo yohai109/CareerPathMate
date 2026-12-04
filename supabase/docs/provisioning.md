@@ -36,6 +36,7 @@ Supabase dashboard or an approved secret manager.
 | `SUPABASE_URL` | Android / operator tools | Public project URL. |
 | `SUPABASE_ANON_KEY` | Android / operator tools | Public client key. RLS still enforces ownership. |
 | `SUPABASE_ACCESS_TOKEN` | Supabase CLI login | Personal/operator secret. Never ship in Android or log it. |
+| `SUPABASE_AUTH_*` | Auth/Google/SMTP operator settings | Names used by `supabase/auth/*.example.jsonc` and [auth.md](auth.md). Site URL/redirects/client ID/fingerprints are environment values; `*_SECRET` and `*_PASSWORD` are secrets. Sourcing an env file does not change a hosted project. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Trusted server-side work only | **Never** in Android, client builds, PR checks or CI logs. Optional and commented out in the templates. |
 
 `.gitignore` ignores `supabase/.env` and `supabase/.env.*` except the
@@ -87,36 +88,42 @@ under `app/src`.
    accounts and run the two-account isolation checks from the implementation
    plan. Do not upload real user data to staging.
 
-## Auth redirect allowlist
+## Auth configuration and redirect allowlist
+
+Follow [auth.md](auth.md) for the complete Auth contract: email/password
+signup, confirmation, recovery, credential changes, Google debug/release OAuth
+clients, exact redirect allowlists, trusted account linking, templates, SMTP and
+rate limits. The versioned references are
+`supabase/auth/config.staging.example.jsonc`,
+`supabase/auth/config.production.example.jsonc` and
+`supabase/auth/templates/`.
 
 Configure **Authentication → URL Configuration** in each project. Keep the
-staging and production lists distinct.
+staging and production lists distinct:
 
-Recommended values, which must match the links implemented by the Auth Android
-work before release:
-
-| Environment | Site URL / redirect allowlist |
-| --- | --- |
-| Local development | `http://127.0.0.1:3000`, `careerpathmate://auth-callback` |
-| Staging | `careerpathmate-staging://auth-callback` (plus the exact staging web callback if one exists) |
-| Production | `careerpathmate://auth-callback` (plus the exact production web callback if one exists) |
+| Environment | Site URL | Exact app redirect |
+| --- | --- | --- |
+| Local development | `http://127.0.0.1:3000` | `careerpathmate://auth-callback`, `http://127.0.0.1:3000` |
+| Staging | Staging web URL (operator-supplied) | `careerpathmate-staging://auth-callback` plus the exact staging web callback |
+| Production | Production web URL (operator-supplied) | `careerpathmate://auth-callback` plus the exact production web callback |
 
 The custom scheme must be registered in the Android manifest by the Auth screen
-work. If the app cannot provide a distinct staging scheme, use the same path but
-ensure the installed staging build points at the staging project. Never copy the
-staging allowlist into production.
+work (#68). If the app cannot provide a distinct staging scheme, ensure the
+installed staging build points at the staging project and never copy the staging
+allowlist into production. Add only exact redirect URLs; broad wildcards can
+turn an email link into an open redirect.
 
-Set the Site URL to the final web/account URL for that environment. Add only
-exact redirect URLs; avoid broad wildcards because they can turn an email link
-into an open redirect. For Google sign-in, the Google Cloud OAuth client uses
-the project's Supabase callback
+For Google sign-in, register both the Android debug and release signing
+certificate SHA-1 values with package `com.yohai.careerpathmate`. The Google
+**web** OAuth client redirect URI is the project's Supabase callback
 `https://<project-ref>.supabase.co/auth/v1/callback`; configure that in Google
-Cloud, not in the app. Real Google client secrets and SMTP credentials belong
-in the Supabase dashboard/secret manager, never in this repository.
+Cloud, not in the app. Real Google client secrets and SMTP credentials belong in
+the Supabase dashboard/secret manager, never in this repository.
 
-Email verification, password recovery and email-change links must be tested in
-staging with a real mailbox owned by the operator. Expired and already-used link
-handling is part of the Auth screen work.
+Email verification, password recovery, email-change, account-linking,
+expiry/replay and rate-limit behavior must be tested in staging with mailboxes
+and builds owned by the operator. See [auth.md](auth.md) for the exact scenarios
+and the remaining hosted limitations.
 
 ## Production safeguards
 
@@ -142,12 +149,14 @@ Issue #64 can only be fully closed after an authorized operator:
 1. Creates and records separate staging and production projects.
 2. Supplies project refs, database passwords, anon keys and operator access
    tokens without committing them.
-3. Configures staging/production Auth URL allowlists, email delivery,
-   rate limits and the Google OAuth client.
+3. Applies the Auth settings in [auth.md](auth.md): staging/production URL
+   allowlists, confirmations/recovery, trusted linking, email templates, SMTP,
+   rate limits and the Google OAuth clients.
 4. Runs `supabase db push` and `supabase/verify.sql` against staging and
    production and records the results.
 5. Confirms the two-account isolation and release checks in the implementation
-   plan with real staging accounts.
+   plan with real staging accounts, including the Auth scenarios in
+   [auth.md](auth.md).
 
-Until those actions are done, the repository foundation is complete but the
-hosted acceptance criteria are not.
+Until those actions are done, the repository foundation and Auth configuration
+templates are complete but the hosted acceptance criteria are not.
