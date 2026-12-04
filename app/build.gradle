@@ -80,7 +80,10 @@ android {
         def authRedirectScheme = configValue(
                 'SUPABASE_AUTH_REDIRECT_SCHEME',
                 'supabaseAuthRedirectScheme'
-        ).ifBlank { 'careerpathmate' }
+        )
+        if (!authRedirectScheme) {
+            authRedirectScheme = 'careerpathmate'
+        }
         def escapeBuildConfig = { value ->
             value.replace('\\', '\\\\').replace('"', '\\"')
         }
