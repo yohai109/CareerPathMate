@@ -22,7 +22,16 @@
         <action
             android:id="@+id/action_jobsListFragment_to_accountFragment"
             app:destination="@id/accountFragment" />
+        <action
+            android:id="@+id/action_jobsListFragment_to_localBackupFragment"
+            app:destination="@id/localBackupFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/localBackupFragment"
+        android:name="com.yohai.careerpathmate.screens.backup.LocalBackupFragment"
+        android:label="@string/local_backup_title"
+        tools:layout="@layout/fragment_local_backup" />
 
     <fragment
         android:id="@+id/accountFragment"

@@ -23,4 +23,8 @@ abstract class StepsDao : BaseDao<JobStepEntity> {
 
     @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
     abstract suspend fun deleteById(workspaceId: String, id: String)
+
+    /** See [JobsDao.findExistingIdsAnywhere]; step ids are primary keys too. */
+    @Query("SELECT id FROM JobSteps WHERE id IN (:ids)")
+    abstract suspend fun findExistingIdsAnywhere(ids: List<String>): List<String>
 }

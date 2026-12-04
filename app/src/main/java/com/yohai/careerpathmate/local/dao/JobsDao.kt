@@ -26,4 +26,11 @@ abstract class JobsDao : BaseDao<JobEntity> {
 
     @Query("SELECT COUNT(*) FROM jobs WHERE workspaceId = :workspaceId AND id = :id")
     abstract suspend fun countById(workspaceId: String, id: String): Int
+
+    /**
+     * Backup restore uses job ids as primary keys, so a collision in any workspace would
+     * replace somebody else's row. Callers must reject the import instead of upserting.
+     */
+    @Query("SELECT id FROM jobs WHERE id IN (:ids)")
+    abstract suspend fun findExistingIdsAnywhere(ids: List<String>): List<String>
 }

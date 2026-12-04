@@ -176,6 +176,8 @@ class CreateJobStepViewModelTest {
             saved.addAll(obj)
         }
 
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
+
     }
 
     private class FakeJobsDao : JobsDao() {
@@ -198,5 +200,7 @@ class CreateJobStepViewModelTest {
         override suspend fun deleteById(workspaceId: String, id: String) = Unit
 
         override suspend fun countById(workspaceId: String, id: String): Int = 1
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 }

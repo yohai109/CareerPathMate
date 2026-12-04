@@ -225,5 +225,7 @@ class JobListViewModelTest {
 
         override suspend fun countById(workspaceId: String, id: String): Int =
             jobs.count { it.id == id && it.workspaceId == workspaceId }
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 }

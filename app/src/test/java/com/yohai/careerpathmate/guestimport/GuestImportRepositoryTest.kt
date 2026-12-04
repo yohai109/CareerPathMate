@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.guestimport
 
 import androidx.room.Room
 import androidx.room.withTransaction
+import com.yohai.careerpathmate.backup.LocalBackupCollisionChecker
 import com.yohai.careerpathmate.local.MainDatabase
 import com.yohai.careerpathmate.local.dao.GuestImportDao
 import com.yohai.careerpathmate.local.dao.JobsDao
@@ -97,7 +98,8 @@ class GuestImportRepositoryTest {
                 workspaceManager,
                 SyncMutationTrigger { },
                 SyncClock { 1_000L },
-                ids
+                ids,
+                LocalBackupCollisionChecker(jobsDao, stepsDao, syncDao)
             )
         )
         repository = GuestImportRepository(

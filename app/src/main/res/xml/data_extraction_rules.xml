@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Exclude all app-private tracker and future account/session data from both cloud backup and
-   direct device-to-device transfer. Guest and account workspaces stay on the device that
-   created them.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   Android Auto Backup is intentionally disabled with android:allowBackup="false".
+   This file remains because apps targeting Android 12+ must also exclude device-to-device
+   transfer: allowBackup does not by itself block every transfer path. Exclude all
+   app-private tracker, account and session storage from both cloud backup and direct
+   transfer. Users move data only through the explicit Storage Access Framework backup
+   screen, which exports the currently active workspace and never credentials or sync data.
+   See docs/local-backup.md and
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
 -->
 <data-extraction-rules>
     <cloud-backup>

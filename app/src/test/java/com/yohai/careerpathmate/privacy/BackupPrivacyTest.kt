@@ -1,6 +1,7 @@
 package com.yohai.careerpathmate.privacy
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,11 +20,21 @@ class BackupPrivacyTest {
     }
 
     @Test
-    fun legacyBackupRulesExcludeDatabasesPreferencesAndFiles() {
-        val document = parseXml("res/xml/backup_rules.xml")
-        val excluded = domains(document.getElementsByTagName("exclude"))
+    fun legacyFullBackupContentReferenceIsRemoved() {
+        val manifest = parseXml("AndroidManifest.xml")
+        val application = manifest.getElementsByTagName("application").item(0) as Element
 
-        assertTrue(excluded.containsAll(setOf("database", "sharedpref", "file", "external")))
+        assertFalse(
+            "allowBackup=false makes the legacy full-backup rules obsolete",
+            application.hasAttribute("android:fullBackupContent")
+        )
+        assertFalse(
+            "backup_rules.xml is no longer an active or dead configuration file",
+            listOf(
+                File("src/main/res/xml/backup_rules.xml"),
+                File("app/src/main/res/xml/backup_rules.xml")
+            ).any { it.isFile }
+        )
     }
 
     @Test
@@ -49,11 +60,9 @@ class BackupPrivacyTest {
 
     @Test
     fun noBackupRuleContainsAnIncludeForPrivateDomains() {
-        listOf("res/xml/backup_rules.xml", "res/xml/data_extraction_rules.xml").forEach { path ->
-            val document = parseXml(path)
-            val includes = domains(document.getElementsByTagName("include"))
-            assertTrue("$path must not re-include private data", includes.isEmpty())
-        }
+        val document = parseXml("res/xml/data_extraction_rules.xml")
+        val includes = domains(document.getElementsByTagName("include"))
+        assertTrue("data_extraction_rules.xml must not re-include private data", includes.isEmpty())
     }
 
     private fun domains(nodes: org.w3c.dom.NodeList): Set<String> =

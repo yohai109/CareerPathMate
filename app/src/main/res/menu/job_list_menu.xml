@@ -13,4 +13,8 @@
         android:iconTint="?attr/colorOnPrimary"
         android:title="@string/account_menu_action"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/localBackupItem"
+        android:title="@string/local_backup_menu_action"
+        app:showAsAction="never" />
 </menu>

@@ -346,6 +346,16 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                         )
                     }
                 }
+
+                R.id.localBackupItem -> {
+                    val controller = binding?.root?.findNavController() ?: return false
+                    if (controller.currentDestination?.id == R.id.jobsListFragment) {
+                        controller.navigate(
+                            JobsListFragmentDirections
+                                .actionJobsListFragmentToLocalBackupFragment()
+                        )
+                    }
+                }
             }
             return true
         }

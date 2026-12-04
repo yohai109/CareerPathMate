@@ -173,5 +173,7 @@ class CreateJobViewModelTest {
             failure?.let { throw it }
             saved.addAll(obj)
         }
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 }

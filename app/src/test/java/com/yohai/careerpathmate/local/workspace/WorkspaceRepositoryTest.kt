@@ -165,6 +165,8 @@ class WorkspaceRepositoryTest {
 
         override suspend fun countById(workspaceId: String, id: String): Int =
             jobs.count { it.workspaceId == workspaceId && it.id == id }
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 
     private class FakeStepsDao : StepsDao() {
@@ -195,5 +197,7 @@ class WorkspaceRepositoryTest {
         override suspend fun deleteById(workspaceId: String, id: String) {
             saved.removeAll { it.workspaceId == workspaceId && it.id == id }
         }
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 }
