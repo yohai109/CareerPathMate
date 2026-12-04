@@ -91,6 +91,8 @@
     <string name="job_details_add_first_step">Add first step</string>
     <string name="job_details_loading_title">Loading job details</string>
     <string name="job_details_loading_message">Getting this job and its steps ready…</string>
+    <string name="job_detail_placeholder_title">Select a job</string>
+    <string name="job_detail_placeholder_message">Choose a job from the list to see its details and steps here.</string>
     <string name="record_gone_title">This item is no longer available</string>
     <string name="job_record_gone_message">This job may have been deleted on this device or another device while you were viewing it.</string>
     <string name="step_record_gone_message">This step may have been deleted on this device or another device while you were editing it. Your text stays here until you leave the screen.</string>

@@ -1,6 +1,7 @@
 package com.yohai.careerpathmate
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
@@ -47,14 +48,24 @@ class MainActivity : AppCompatActivity() {
         restoredWorkspaceId = savedInstanceState?.getString(KEY_ACTIVE_WORKSPACE_ID)
         restoredWorkspaceChecked = restoredWorkspaceId == null
 
-        var initialPadding: Int? = null
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+        var initialPadding: Rect? = null
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            if (initialPadding == null) {
-                initialPadding = binding.root.paddingTop
-            }
-            binding.root.updatePadding(top = (initialPadding ?: 0) + insets.top)
-            windowInsets
+            val base = initialPadding ?: Rect(
+                view.paddingLeft,
+                view.paddingTop,
+                view.paddingRight,
+                view.paddingBottom
+            ).also { initialPadding = it }
+            // Edge-to-edge: keep the whole app clear of system bars on every side,
+            // including landscape cutouts, gesture navigation and multi-window.
+            view.updatePadding(
+                left = base.left + insets.left,
+                top = base.top + insets.top,
+                right = base.right + insets.right,
+                bottom = base.bottom + insets.bottom
+            )
+            WindowInsetsCompat.CONSUMED
         }
 
         setSupportActionBar(binding.toolbar)

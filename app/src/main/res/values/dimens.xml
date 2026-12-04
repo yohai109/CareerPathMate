@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="screenPadding">16dp</dimen>
+    <!-- Readable maximum width for forms and single-pane content on large windows. -->
+    <dimen name="contentMaxWidth">640dp</dimen>
+    <dimen name="twoPaneDividerWidth">1dp</dimen>
 
     <dimen name="commonTextSize">16sp</dimen>
     <dimen name="titleTextSize">20sp</dimen>

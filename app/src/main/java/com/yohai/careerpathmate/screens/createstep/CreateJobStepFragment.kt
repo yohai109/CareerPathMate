@@ -1,10 +1,7 @@
 package com.yohai.careerpathmate.screens.createstep
 
 import android.app.DatePickerDialog
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -42,13 +39,6 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
     private var recordGoneSnackbar: Snackbar? = null
 
     override fun FragmentCreateJobStepBinding.initUI() {
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-
-            fabWrapper.updatePadding(bottom = insets.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-
         stepDescriptionInput.maxLength = FormValidation.STEP_DESCRIPTION_MAX_LENGTH
         stepDescriptionInput.input.doAfterTextChanged { updateSaveEnabled() }
         stepDescriptionInput.input.setOnFocusChangeListener { _, hasFocus ->

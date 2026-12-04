@@ -1,6 +1,12 @@
 package com.yohai.careerpathmate
 
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar as AppCompatToolbar
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.yohai.careerpathmate.R
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,5 +72,36 @@ class MainActivityTest {
         // Verify that the toolbar container is present
         val toolbarContainer = activity.findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.toolbarContainer)
         assertNotNull("Toolbar container should not be null", toolbarContainer)
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h1000dp")
+    fun expandedWindowCreatesTheDetailNavigationHost() {
+        val detailPane = activity.findViewById<ViewGroup>(R.id.detailPane)
+        assertNotNull("Expanded layouts should include a detail pane", detailPane)
+        assertEquals(View.VISIBLE, detailPane.visibility)
+        assertTrue("Detail nav host should be attached", detailPane.childCount > 0)
+    }
+
+    @Test
+    fun systemBarInsetsPadEveryEdgeIncludingLandscapeAndMultiWindow() {
+        val root = activity.findViewById<View>(R.id.mainRoot)
+        val baseLeft = root.paddingLeft
+        val baseTop = root.paddingTop
+        val baseRight = root.paddingRight
+        val baseBottom = root.paddingBottom
+
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(
+                WindowInsetsCompat.Type.systemBars(),
+                Insets.of(12, 24, 36, 48)
+            )
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(root, insets)
+
+        assertEquals(baseLeft + 12, root.paddingLeft)
+        assertEquals(baseTop + 24, root.paddingTop)
+        assertEquals(baseRight + 36, root.paddingRight)
+        assertEquals(baseBottom + 48, root.paddingBottom)
     }
 }

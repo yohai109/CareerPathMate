@@ -6,135 +6,36 @@
     android:layout_height="match_parent"
     tools:context=".screens.jobslist.JobsListFragment">
 
-    <LinearLayout
-        android:id="@+id/syncIndicator"
+    <include
+        android:id="@+id/listPane"
+        layout="@layout/view_jobs_list_pane"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/syncIndicatorMinHeight"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/screenPadding"
-        android:paddingEnd="@dimen/screenPadding"
-        android:visibility="gone"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="visible">
+        app:layout_constraintWidth_max="@dimen/contentMaxWidth" />
 
-        <ImageView
-            android:id="@+id/syncIndicatorIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="@null"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_checkmark" />
-
-        <TextView
-            android:id="@+id/syncIndicatorText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/syncSpacingSmall"
-            android:layout_weight="1"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            tools:text="2 edits waiting to sync" />
-
-        <TextView
-            android:id="@+id/syncIndicatorAction"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/sync_status_title"
-            android:textAppearance="?attr/textAppearanceLabelLarge" />
-    </LinearLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/searchContainer"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/syncIndicator"
-        tools:visibility="visible">
-
-        <SearchView
-            android:id="@+id/searchBar"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/search_jobs_content_description"
-            android:queryHint="@string/search_jobs_hint"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/filterBtn"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/filterBtn"
-            android:layout_width="@dimen/minTouchTargetSize"
-            android:layout_height="@dimen/minTouchTargetSize"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@string/filter_jobs_content_description"
-            android:focusable="true"
-            android:padding="@dimen/exitTextPadding"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_filter"
-            app:layout_constraintBottom_toBottomOf="@id/searchBar"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/searchBar" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <include
-        android:id="@+id/filterMenu"
-        layout="@layout/filter_menu"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/screenPadding"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchContainer"
-        tools:visibility="visible" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/jobsListRV"
+    <View
+        android:id="@+id/detailDivider"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:padding="@dimen/screenPadding"
+        android:background="?attr/colorOutlineVariant"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchContainer" />
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <com.yohai.careerpathmate.customviews.ScreenStateView
-        android:id="@+id/screenState"
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/detailPane"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchContainer"
-        tools:visibility="visible" />
-
-    <FrameLayout
-        android:id="@+id/fabWrapper"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/fabMargin"
-        android:layout_marginBottom="@dimen/fabMargin"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/newJobFab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/new_job_fab_content_description"
-            android:src="@drawable/ic_plus" />
-    </FrameLayout>
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
