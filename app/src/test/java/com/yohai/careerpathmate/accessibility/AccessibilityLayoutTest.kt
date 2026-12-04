@@ -251,7 +251,8 @@ class AccessibilityLayoutTest {
             R.id.retryProfileButton,
             R.id.signOutButton,
             R.id.guestImportButton,
-            R.id.returnToTrackerButton
+            R.id.returnToTrackerButton,
+            R.id.privacyPolicyButton
         ).forEach { assertMinTouchTarget(account.findViewById(it)) }
 
         val callback = inflate(R.layout.fragment_auth_callback, context)

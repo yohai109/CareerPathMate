@@ -548,5 +548,14 @@
                 android:minHeight="@dimen/minTouchTargetSize"
                 android:text="@string/account_return_to_tracker" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/privacyPolicyButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/screenStateSpacing"
+            android:minHeight="@dimen/minTouchTargetSize"
+            android:text="@string/privacy_policy_link" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

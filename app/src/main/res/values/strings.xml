@@ -155,6 +155,9 @@
     <string name="account_delete_failed">Account deletion didn\'t finish cleanly. The request is safe to retry. Check your connection and try again.</string>
     <string name="account_delete_google_only_title">Add a password to delete this account</string>
     <string name="account_delete_google_only_message">For your security, permanent deletion needs a fresh password check. Add a password to this Google account first, then return to delete it.</string>
+    <string name="privacy_policy_link">Privacy policy</string>
+    <string name="privacy_policy_url" translatable="false">https://yohai109.github.io/CareerPathMate/privacy/</string>
+    <string name="privacy_policy_open_failed">Couldn\'t open the privacy policy. Visit %1$s in a browser.</string>
 
     <string name="guest_import_title">Copy guest data</string>
     <string name="guest_import_loading">Loading guest data…</string>
