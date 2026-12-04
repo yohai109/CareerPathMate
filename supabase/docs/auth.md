@@ -310,7 +310,8 @@ With authorized access, for each environment independently:
    templates.
 8. Apply the rate limits and `max_frequency`.
 9. Create two controlled accounts and run the verification scenarios above plus
-   the two-account data-isolation checks from `docs/provisioning.md`.
+   the two-account/two-device checks in
+   [../../docs/staging-verification.md](../../docs/staging-verification.md).
 10. Record what was tested, by whom and when, without recording secrets or
     personal email content.
 

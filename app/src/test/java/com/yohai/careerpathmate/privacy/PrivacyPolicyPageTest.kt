@@ -31,6 +31,7 @@ class PrivacyPolicyPageTest {
             "Delete account permanently",
             "fresh authentication",
             "deletion receipt",
+            "stable per-account request ID",
             "Supabase",
             "GitHub",
             "no third-party advertising, analytics, or crash-reporting SDKs",
@@ -53,7 +54,8 @@ class PrivacyPolicyPageTest {
             "never leaves the device",
             "no data sharing",
             "no account system",
-            "no accounts"
+            "no accounts",
+            "random request ID"
         ).forEach { obsolete ->
             assertFalse(
                 "Policy still contains obsolete claim: $obsolete",

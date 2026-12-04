@@ -99,8 +99,9 @@ under `app/src`.
    contract and retry semantics.
 
 7. Configure Auth URL settings for staging (see below), then create two test
-   accounts and run the two-account isolation checks from the implementation
-   plan. Do not upload real user data to staging.
+   accounts and run the two-account/two-device checks in
+   [../../docs/staging-verification.md](../../docs/staging-verification.md).
+   Do not upload real user data to staging.
 
 ## Auth configuration and redirect allowlist
 
@@ -168,9 +169,9 @@ Issue #64 can only be fully closed after an authorized operator:
    rate limits and the Google OAuth clients.
 4. Runs `supabase db push` and `supabase/verify.sql` against staging and
    production and records the results.
-5. Confirms the two-account isolation and release checks in the implementation
-   plan with real staging accounts, including the Auth scenarios in
-   [auth.md](auth.md).
+5. Confirms the two-account/two-device checks in
+   [../../docs/staging-verification.md](../../docs/staging-verification.md) with real staging
+   accounts, including the Auth scenarios in [auth.md](auth.md).
 
 Until those actions are done, the repository foundation and Auth configuration
 templates are complete but the hosted acceptance criteria are not.
@@ -185,8 +186,8 @@ additionally requires an authorized operator to:
 2. Deploy `supabase/functions/delete-account` and apply the new migration.
 3. Verify old-session write blocking, fresh-auth rejection, purge, Auth identity
    removal, lost-response retry and second-device cleanup against staging.
-4. Publish an actual privacy policy (#43) and Play Console Data safety
-   declaration (#44) that match the shipped behavior.
+4. Verify the hosted privacy policy URL and publish the Play Console Data safety/deletion
+   declarations (#43/#44) that match the shipped behavior.
 
 No hosted deployment, policy acceptance or Play declaration is claimed by the
 repository change.
