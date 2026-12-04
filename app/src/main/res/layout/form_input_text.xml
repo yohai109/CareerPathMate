@@ -11,6 +11,7 @@
         android:layout_height="wrap_content"
         android:labelFor="@id/formInputText"
         android:textSize="@dimen/commonTextSize"
+        tools:ignore="LabelFor"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="title" />
@@ -21,6 +22,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:background="@drawable/background_text_box"
+        android:importantForAutofill="no"
+        android:inputType="text"
         android:padding="@dimen/exitTextPadding"
         android:textSize="@dimen/commonTextSize"
         app:layout_constraintEnd_toEndOf="parent"

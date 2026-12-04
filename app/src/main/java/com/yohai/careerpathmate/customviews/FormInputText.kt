@@ -6,6 +6,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.EditText
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.withStyledAttributes
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.yohai.careerpathmate.R
@@ -91,23 +92,10 @@ class FormInputText @JvmOverloads constructor(
         attrs: AttributeSet?,
         defStyle: Int
     ) {
-        val loadedAttrs = context.obtainStyledAttributes(
-            attrs,
-            R.styleable.FormInputText,
-            defStyle,
-            0
-        )
-
-        label = loadedAttrs.getString(
-            R.styleable.FormInputText_label
-        )
-        placeholder = loadedAttrs.getString(
-            R.styleable.FormInputText_placeholder
-        )
-        maxLength = loadedAttrs.getInt(
-            R.styleable.FormInputText_maxLength,
-            0
-        )
-        loadedAttrs.recycle()
+        context.withStyledAttributes(attrs, R.styleable.FormInputText, defStyle, 0) {
+            label = getString(R.styleable.FormInputText_label)
+            placeholder = getString(R.styleable.FormInputText_placeholder)
+            maxLength = getInt(R.styleable.FormInputText_maxLength, 0)
+        }
     }
 }

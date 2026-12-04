@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base colors -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 
     <!-- Light Theme - Primary colors -->
     <color name="light_primary">#1B5E20</color>
@@ -44,25 +41,10 @@
     <color name="dark_error">#EF5350</color>
     <color name="dark_on_error">#FFFFFF</color>
 
-    <!-- Status colors - Light theme -->
-    <color name="light_status_ongoing">#2196F3</color>
-    <color name="light_status_old">#FF9800</color>
-    <color name="light_status_accepted">#4CAF50</color>
-    <color name="light_status_rejected">#F44336</color>
-    
-    <!-- Status colors - Dark theme -->
-    <color name="dark_status_ongoing">#42A5F5</color>
-    <color name="dark_status_old">#FFA726</color>
-    <color name="dark_status_accepted">#66BB6A</color>
-    <color name="dark_status_rejected">#EF5350</color>
-
     <color name="sync_divider">#33000000</color>
 
     <!-- Legacy colors for backward compatibility -->
-    <color name="green900">#1B5E1F</color>
     <color name="green600">#43A046</color>
-    <color name="purpleA400">#D500F9</color>
-    <color name="purpleA700">#AA00FF</color>
     <color name="amber600">#FFB300</color>
     <color name="red700">#D32F2F</color>
     <color name="lightBlue500">#03A9F4</color>

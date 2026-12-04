@@ -67,11 +67,17 @@ class GuestImportFragment :
             R.string.guest_import_target_account,
             root.context.bidiIsolated(label)
         )
-        countsText.text = getString(
-            R.string.guest_import_counts,
+        val jobCount = resources.getQuantityString(
+            R.plurals.guest_jobs,
             state.guestJobCount,
+            state.guestJobCount
+        )
+        val stepCount = resources.getQuantityString(
+            R.plurals.guest_steps,
+            state.guestStepCount,
             state.guestStepCount
         )
+        countsText.text = getString(R.string.guest_import_counts, jobCount, stepCount)
 
         copyButton.isVisible = state.stage == GuestImportStage.Ready
         notNowButton.isVisible = state.stage == GuestImportStage.Ready

@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/formItemsSpacing"
             android:hint="@string/password_label"
-            app:endIconContentDescription="@string/password_toggle_content_description"
+            app:endIconContentDescription="@string/auth_password_toggle_content_description"
             app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText

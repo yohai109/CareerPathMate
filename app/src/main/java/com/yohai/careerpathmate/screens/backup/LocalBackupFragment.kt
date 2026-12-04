@@ -76,8 +76,8 @@ class LocalBackupFragment :
     private fun FragmentLocalBackupBinding.render(state: LocalBackupUiState) {
         localBackupCounts.text = getString(
             R.string.local_backup_counts,
-            state.jobCount,
-            state.stepCount
+            jobs(state.jobCount),
+            steps(state.stepCount)
         )
         localBackupProgress.isVisible = state.busy
         exportBackupButton.isEnabled = !state.busy
@@ -106,8 +106,8 @@ class LocalBackupFragment :
     ): String = when (message) {
         LocalBackupMessage.ExportSucceeded -> getString(
             R.string.local_backup_export_success,
-            state.messageJobCount,
-            state.messageStepCount
+            jobs(state.messageJobCount),
+            steps(state.messageStepCount)
         )
 
         LocalBackupMessage.ExportFailed -> getString(R.string.local_backup_export_failed)
@@ -121,8 +121,8 @@ class LocalBackupFragment :
         LocalBackupMessage.MissingParent -> getString(R.string.local_backup_missing_parent)
         LocalBackupMessage.Collision -> getString(
             R.string.local_backup_collision,
-            state.conflictingJobCount,
-            state.conflictingStepCount
+            jobIds(state.conflictingJobCount),
+            stepIds(state.conflictingStepCount)
         )
 
         LocalBackupMessage.ImportSucceeded -> getString(
@@ -131,14 +131,26 @@ class LocalBackupFragment :
             } else {
                 R.string.local_backup_import_success_account
             },
-            state.messageJobCount,
-            state.messageStepCount
+            jobs(state.messageJobCount),
+            steps(state.messageStepCount)
         )
 
         LocalBackupMessage.ImportFailed -> getString(R.string.local_backup_import_failed)
         LocalBackupMessage.WorkspaceChanged ->
             getString(R.string.local_backup_workspace_changed)
     }
+
+    private fun jobs(count: Int): String =
+        resources.getQuantityString(R.plurals.count_jobs, count, count)
+
+    private fun steps(count: Int): String =
+        resources.getQuantityString(R.plurals.count_steps, count, count)
+
+    private fun jobIds(count: Int): String =
+        resources.getQuantityString(R.plurals.count_job_ids, count, count)
+
+    private fun stepIds(count: Int): String =
+        resources.getQuantityString(R.plurals.count_step_ids, count, count)
 
     private fun showConfirmationIfNeeded(state: LocalBackupUiState) {
         val pending = state.pendingRestore
@@ -154,8 +166,8 @@ class LocalBackupFragment :
             .setMessage(
                 getString(
                     R.string.local_backup_confirm_message,
-                    state.pendingJobCount,
-                    state.pendingStepCount
+                    jobs(state.pendingJobCount),
+                    steps(state.pendingStepCount)
                 )
             )
             .setNegativeButton(R.string.cancel_action) { _, _ ->

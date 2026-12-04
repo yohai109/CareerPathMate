@@ -11,7 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.Navigation
+import androidx.navigation.findNavController
 import com.google.android.material.button.MaterialButton
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.databinding.DialogSyncStatusBinding
@@ -132,7 +132,7 @@ class SyncStatusDialogFragment : DialogFragment() {
                 dismissAllowingStateLoss()
                 activity?.let {
                     runCatching {
-                        Navigation.findNavController(it, R.id.nav_host_fragment)
+                        it.findNavController(R.id.nav_host_fragment)
                             .navigate(R.id.accountFragment)
                     }
                 }
@@ -143,18 +143,21 @@ class SyncStatusDialogFragment : DialogFragment() {
     }
 
     private fun summaryText(state: SyncStatusUiState): String = when (state.overall) {
-        SyncOverallStatus.Pending -> getString(
-            R.string.sync_summary_pending,
+        SyncOverallStatus.Pending -> resources.getQuantityString(
+            R.plurals.sync_summary_pending,
+            state.pendingCount,
             state.pendingCount
         )
 
-        SyncOverallStatus.Failed -> getString(
-            R.string.sync_summary_failed,
+        SyncOverallStatus.Failed -> resources.getQuantityString(
+            R.plurals.sync_summary_failed,
+            state.failureCount,
             state.failureCount
         )
 
-        SyncOverallStatus.Conflict -> getString(
-            R.string.sync_summary_conflict,
+        SyncOverallStatus.Conflict -> resources.getQuantityString(
+            R.plurals.sync_summary_conflict,
+            state.conflictCount,
             state.conflictCount
         )
 
@@ -203,8 +206,9 @@ class SyncStatusDialogFragment : DialogFragment() {
             text = if (conflict.serverDeleted) {
                 getString(R.string.sync_conflict_row_deleted, item)
             } else {
-                getString(
-                    R.string.sync_conflict_row_fields,
+                resources.getQuantityString(
+                    R.plurals.sync_conflict_row_fields,
+                    conflict.fieldCount,
                     item,
                     conflict.fieldCount
                 )

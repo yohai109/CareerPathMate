@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.withStyledAttributes
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.databinding.BottomSheetListItemBinding
 
@@ -34,21 +35,10 @@ class BottomSheetListItem @JvmOverloads constructor(
         attrs: AttributeSet?,
         defStyle: Int
     ) {
-        val loadedAttrs = context.obtainStyledAttributes(
-            attrs,
-            R.styleable.BottomSheetListItem,
-            defStyle,
-            0
-        )
-
-        label = loadedAttrs.getString(
-            R.styleable.BottomSheetListItem_label
-        )
-        icon = loadedAttrs.getResourceId(
-            R.styleable.BottomSheetListItem_icon,
-            0,
-        )
-        loadedAttrs.recycle()
+        context.withStyledAttributes(attrs, R.styleable.BottomSheetListItem, defStyle, 0) {
+            label = getString(R.styleable.BottomSheetListItem_label)
+            icon = getResourceId(R.styleable.BottomSheetListItem_icon, 0)
+        }
     }
 
     private fun initUI() {

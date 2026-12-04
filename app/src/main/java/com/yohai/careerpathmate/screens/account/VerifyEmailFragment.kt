@@ -74,7 +74,11 @@ class VerifyEmailFragment :
         )
         resendCooldown.isVisible = state.resendCooldownSeconds > 0
         resendCooldown.text = if (state.resendCooldownSeconds > 0) {
-            getString(R.string.resend_wait_message, state.resendCooldownSeconds)
+            resources.getQuantityString(
+                R.plurals.resend_wait_message,
+                state.resendCooldownSeconds,
+                state.resendCooldownSeconds
+            )
         } else {
             ""
         }

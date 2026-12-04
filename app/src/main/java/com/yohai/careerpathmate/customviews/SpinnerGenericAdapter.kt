@@ -16,6 +16,13 @@ class SpinnerGenericAdapter<T>(
     android.R.layout.simple_spinner_item,
     values
 ) {
+    fun positionOf(item: Any?): Int? {
+        for (position in 0 until count) {
+            if (getItem(position) == item) return position
+        }
+        return null
+    }
+
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         var text = convertView as? CheckedTextView
         if (text == null) {

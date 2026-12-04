@@ -6,13 +6,13 @@
         android:icon="@drawable/ic_search"
         android:iconTint="?attr/colorOnPrimary"
         android:title="@string/search_jobs_action"
-        app:showAsAction="always" />
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/accountItem"
         android:icon="@drawable/ic_account"
         android:iconTint="?attr/colorOnPrimary"
         android:title="@string/account_menu_action"
-        app:showAsAction="always" />
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/localBackupItem"
         android:title="@string/local_backup_menu_action"

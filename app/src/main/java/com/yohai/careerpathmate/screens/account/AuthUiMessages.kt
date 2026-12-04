@@ -25,12 +25,17 @@ fun AuthMessage.toUserMessage(context: Context): String = context.getString(
 fun AuthFieldError.toUserMessage(context: Context): String = when (this) {
     AuthFieldError.Required -> context.getString(R.string.error_field_required)
     AuthFieldError.InvalidEmail -> context.getString(R.string.auth_field_invalid_email)
-    is AuthFieldError.TooShort -> context.getString(
-        R.string.auth_field_password_too_short,
+    is AuthFieldError.TooShort -> context.resources.getQuantityString(
+        R.plurals.auth_field_password_too_short,
+        minimum,
         minimum
     )
 
-    is AuthFieldError.TooLong -> context.getString(R.string.auth_field_too_long, maximum)
+    is AuthFieldError.TooLong -> context.resources.getQuantityString(
+        R.plurals.auth_field_too_long,
+        maximum,
+        maximum
+    )
     AuthFieldError.Mismatch -> context.getString(R.string.auth_field_password_mismatch)
 }
 

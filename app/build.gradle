@@ -52,7 +52,7 @@ if (releaseSigningConfigured && !rootProject.file(releaseSigningValues.storeFile
 }
 
 android {
-    namespace 'com.yohai.careerpathmate'
+    namespace = 'com.yohai.careerpathmate'
     compileSdk 36
 
     defaultConfig {
@@ -114,7 +114,7 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            shrinkResources true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (releaseSigningConfigured) {
                 signingConfig signingConfigs.release
@@ -128,8 +128,8 @@ android {
 
 
     buildFeatures {
-        buildConfig true
-        viewBinding true
+        buildConfig = true
+        viewBinding = true
     }
 
     testOptions {
@@ -141,12 +141,12 @@ android {
     // PR and release CI treat lint errors as build failures. Warnings remain
     // visible in the uploaded reports without blocking an otherwise valid build.
     lint {
-        abortOnError true
-        checkReleaseBuilds true
-        warningsAsErrors false
-        htmlReport true
-        xmlReport true
-        sarifReport true
+        abortOnError = true
+        checkReleaseBuilds = true
+        warningsAsErrors = false
+        htmlReport = true
+        xmlReport = true
+        sarifReport = true
     }
 
 }
