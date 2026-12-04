@@ -19,6 +19,103 @@
         <action
             android:id="@+id/action_jobsListFragment_to_jobListLongClickDialog"
             app:destination="@id/JobLongClickDialog" />
+        <action
+            android:id="@+id/action_jobsListFragment_to_accountFragment"
+            app:destination="@id/accountFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/accountFragment"
+        android:name="com.yohai.careerpathmate.screens.account.AccountFragment"
+        android:label="@string/account_title"
+        tools:layout="@layout/fragment_account">
+        <action
+            android:id="@+id/action_accountFragment_to_signInFragment"
+            app:destination="@id/signInFragment" />
+        <action
+            android:id="@+id/action_accountFragment_to_signUpFragment"
+            app:destination="@id/signUpFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/signInFragment"
+        android:name="com.yohai.careerpathmate.screens.account.SignInFragment"
+        android:label="@string/sign_in_title"
+        tools:layout="@layout/fragment_sign_in">
+        <action
+            android:id="@+id/action_signInFragment_to_signUpFragment"
+            app:destination="@id/signUpFragment" />
+        <action
+            android:id="@+id/action_signInFragment_to_forgotPasswordFragment"
+            app:destination="@id/forgotPasswordFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/signUpFragment"
+        android:name="com.yohai.careerpathmate.screens.account.SignUpFragment"
+        android:label="@string/sign_up_title"
+        tools:layout="@layout/fragment_sign_up">
+        <action
+            android:id="@+id/action_signUpFragment_to_verifyEmailFragment"
+            app:destination="@id/verifyEmailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/forgotPasswordFragment"
+        android:name="com.yohai.careerpathmate.screens.account.ForgotPasswordFragment"
+        android:label="@string/forgot_password_title"
+        tools:layout="@layout/fragment_forgot_password">
+        <argument
+            android:name="email"
+            android:defaultValue=""
+            app:argType="string" />
+        <action
+            android:id="@+id/action_forgotPasswordFragment_to_verifyEmailFragment"
+            app:destination="@id/verifyEmailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/verifyEmailFragment"
+        android:name="com.yohai.careerpathmate.screens.account.VerifyEmailFragment"
+        android:label="@string/verify_email_title"
+        tools:layout="@layout/fragment_verify_email">
+        <argument
+            android:name="email"
+            android:defaultValue=""
+            app:argType="string" />
+        <argument
+            android:name="purpose"
+            android:defaultValue="signup"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/recoveryFragment"
+        android:name="com.yohai.careerpathmate.screens.account.RecoveryFragment"
+        android:label="@string/recovery_title"
+        tools:layout="@layout/fragment_recovery">
+        <argument
+            android:name="email"
+            android:defaultValue=""
+            app:argType="string" />
+        <action
+            android:id="@+id/action_recoveryFragment_to_forgotPasswordFragment"
+            app:destination="@id/forgotPasswordFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/authCallbackFragment"
+        android:name="com.yohai.careerpathmate.screens.account.AuthCallbackFragment"
+        android:label="@string/auth_callback_title"
+        tools:layout="@layout/fragment_auth_callback">
+        <argument
+            android:name="callbackUri"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+        <action
+            android:id="@+id/action_authCallbackFragment_to_recoveryFragment"
+            app:destination="@id/recoveryFragment" />
     </fragment>
 
     <fragment

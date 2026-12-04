@@ -7,4 +7,10 @@
         android:iconTint="?attr/colorOnPrimary"
         android:title="@string/search_jobs_action"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/accountItem"
+        android:icon="@drawable/ic_account"
+        android:iconTint="?attr/colorOnPrimary"
+        android:title="@string/account_menu_action"
+        app:showAsAction="always" />
 </menu>

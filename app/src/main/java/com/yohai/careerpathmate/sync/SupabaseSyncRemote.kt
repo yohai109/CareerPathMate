@@ -7,7 +7,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -276,14 +275,4 @@ open class SupabaseSyncRemote @Inject constructor(
     private companion object {
         const val TIMEOUT_MILLIS = 30_000
     }
-}
-
-/**
- * Default binding until the account layer (#68) supplies a verified session. Sync then waits
- * durably instead of sending unauthenticated or cross-account data.
- */
-@Singleton
-class NoSessionProvider @Inject constructor() : SyncSessionProvider {
-    override suspend fun session(): SyncSession =
-        throw SyncAuthExpiredException("No signed-in account session")
 }

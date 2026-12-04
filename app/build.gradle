@@ -65,17 +65,33 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // Endpoint configuration is opt-in. CI and local builds without these values still
-        // compile; sync pauses durably until a signed-in session and endpoint are supplied.
-        // Never commit a hosted URL/key here, and never add a service-role key.
-        def configValue = { String name ->
-            (System.getenv(name) ?: project.findProperty(name) ?: '').toString()
+        // Public Supabase client configuration only. The service-role key and the Google web
+        // client secret must never be added to the Android build. Missing values are a valid
+        // (unconfigured) build; Auth screens explain that sign-in is unavailable and sync
+        // leaves work durably queued.
+        def configValue = { String envName, String propertyName ->
+            (System.getenv(envName)
+                    ?: project.findProperty(propertyName)
+                    ?: project.findProperty(envName)
+                    ?: '').toString().trim()
         }
-        def escaped = { String value ->
+        def supabaseUrl = configValue('SUPABASE_URL', 'supabaseUrl')
+        def supabaseAnonKey = configValue('SUPABASE_ANON_KEY', 'supabaseAnonKey')
+        def authRedirectScheme = configValue(
+                'SUPABASE_AUTH_REDIRECT_SCHEME',
+                'supabaseAuthRedirectScheme'
+        )
+        if (!authRedirectScheme) {
+            authRedirectScheme = 'careerpathmate'
+        }
+        def escapeBuildConfig = { value ->
             value.replace('\\', '\\\\').replace('"', '\\"')
         }
-        buildConfigField "String", "SUPABASE_URL", "\"${escaped(configValue('SUPABASE_URL'))}\""
-        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${escaped(configValue('SUPABASE_ANON_KEY'))}\""
+
+        buildConfigField "String", "SUPABASE_URL", "\"${escapeBuildConfig(supabaseUrl)}\""
+        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${escapeBuildConfig(supabaseAnonKey)}\""
+        buildConfigField "String", "AUTH_REDIRECT_SCHEME", "\"${escapeBuildConfig(authRedirectScheme)}\""
+        manifestPlaceholders = [authRedirectScheme: authRedirectScheme]
 
         javaCompileOptions {
             annotationProcessorOptions {
