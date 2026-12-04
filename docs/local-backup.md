@@ -109,6 +109,7 @@ Only the explicit SAF export produces a portable copy. A file exported by this f
 plain JSON and is **not encrypted**; the user chooses where it is stored and should treat it
 as personal data.
 
-This document describes app behavior. The repository does not currently contain a canonical
-hosted privacy policy file, and this document does not claim any Play Console Data safety or
-privacy-policy declaration.
+This document describes app behavior. The repository contains the policy page at
+[`docs/privacy/index.html`](privacy/index.html); publishing that page, linking it from the Play
+listing and completing the Play Console Data safety declaration remain external operator work
+(#43/#44). This document does not claim either declaration.

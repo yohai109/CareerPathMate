@@ -469,8 +469,9 @@
         <p>
           Active account content remains until you delete the items or the account. A completed
           account deletion removes account-owned application content and sync state. A minimal
-          deletion receipt remains after the Auth identity is deleted. It contains a random request
-          ID, the account identifier, status, an error code if any, and timestamps; it contains no
+          deletion receipt remains after the Auth identity is deleted. It contains a stable
+          per-account request ID, the account identifier, status, an error code if any, and
+          timestamps; it contains no
           job or step content. It is retained to answer a lost response and support safe retries
           and status checks, not to reconstruct your job-search data.
         </p>

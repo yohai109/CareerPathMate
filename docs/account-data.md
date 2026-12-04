@@ -65,11 +65,11 @@ The request id is deterministic:
 `UUID.nameUUIDFromBytes("careerpathmate-account-deletion:<account-id>")`. Retrying after a
 lost response, process death or a network failure reuses the same receipt. The edge function
 supports an unauthenticated `status` action returning only `completed`, `closing`, `purging`,
-`failed` or `not_found` for that random request id. `supabase/config.jsonc` disables the
-platform JWT gate for this function because the delete action verifies the caller JWT itself
-and the status action must remain callable after the Auth identity is gone. Local cleanup
-happens only for `completed`, or when the function proves the Auth identity no longer exists.
-The purge SQL is safe to repeat.
+`failed` or `not_found` for that stable per-account request id. `supabase/config.jsonc`
+disables the platform JWT gate for this function because the delete action verifies the
+caller JWT itself and the status action must remain callable after the Auth identity is gone.
+Local cleanup happens only for `completed`, or when the function proves the Auth identity no
+longer exists. The purge SQL is safe to repeat.
 
 Another device that later restores a session and receives a permanent refresh failure asks
 the trusted status endpoint with the same deterministic request id. Only a completed receipt
@@ -100,9 +100,11 @@ repository** and must be completed by an authorized operator:
 - apply the new migration to staging/production and run `supabase/verify.sql`;
 - test fresh-auth, closing, purge, Auth deletion, lost-response retry and a second-device
   cleanup against real accounts;
-- write and host the actual privacy policy (#43) and the Play Console Data safety declaration
-  (#44), matching the shipped behavior above;
-- confirm Google-only account handling in the hosted Auth configuration.
+- verify the hosted privacy policy URL (#43) and write the matching Play Console Data safety
+  and deletion declarations (#44), using the shipped behavior above;
+- confirm Google-only account handling in the hosted Auth configuration;
+- execute the two-account/two-device scenarios in
+  [`staging-verification.md`](staging-verification.md).
 
 Until those are done, the issue must remain open and no document here should be treated as a
 live policy or an accepted Play declaration.

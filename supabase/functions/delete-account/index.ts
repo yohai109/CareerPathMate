@@ -9,7 +9,7 @@ import {
  * Trusted account deletion edge function (#70).
  *
  * The Android client never holds a service-role credential. It sends only its own
- * short-lived access token and a deterministic request id. This function verifies
+ * short-lived access token and a stable per-account request id. This function verifies
  * the caller, requires recent authentication, marks the account closing through a
  * service-role-only RPC, purges account-owned rows, then deletes the Auth identity.
  *

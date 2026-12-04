@@ -16,8 +16,10 @@ Career Path Mate is a comprehensive job application tracker that allows users to
 - 🔍 **Search & Filter**: Real-time search functionality and filter jobs by location and status
 - 📋 **Job Details View**: Detailed view for each job with its associated steps and timeline
 - ⚡ **Long-Press Actions**: Quick actions via long-press dialogs for managing jobs and steps
-- 💾 **Local Data Storage**: All your data is stored securely on your device using Room database
+- 💾 **Local-first Storage**: Guest data stays on the device in Room; signed-in account workspaces also sync through Supabase
+- 🔐 **Optional Accounts**: Email/password or Google sign-in, verification, recovery, conflict review, export and permanent account deletion
 - 📦 **Manual Local Backup**: Export or restore the active workspace as a JSON file through Android's document picker; see [docs/local-backup.md](docs/local-backup.md)
+- 🧪 **Release Verification**: Staging checklist for two accounts, two devices, offline sync, RLS, backup/restore and monitoring; see [docs/staging-verification.md](docs/staging-verification.md)
 - 🎨 **Modern UI**: Built with Material Design components for a clean and intuitive user experience
 
 ## Technology Stack
