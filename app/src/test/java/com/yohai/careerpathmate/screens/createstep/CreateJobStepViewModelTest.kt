@@ -1,8 +1,12 @@
 package com.yohai.careerpathmate.screens.createstep
 
+import com.yohai.careerpathmate.local.dao.JobsDao
 import com.yohai.careerpathmate.local.dao.StepsDao
+import com.yohai.careerpathmate.local.model.JobEntity
+import com.yohai.careerpathmate.local.model.JobStatus
 import com.yohai.careerpathmate.local.model.JobStepEntity
 import com.yohai.careerpathmate.local.model.StepStatus
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.uimodels.SaveState
 import com.yohai.careerpathmate.uimodels.StepLocationUi
 import com.yohai.careerpathmate.uimodels.StepStatusUi
@@ -28,13 +32,20 @@ import java.io.IOException
 class CreateJobStepViewModelTest {
 
     private lateinit var dao: FakeStepsDao
+    private lateinit var jobsDao: FakeJobsDao
+    private lateinit var workspaceManager: WorkspaceManager
     private lateinit var viewModel: CreateJobStepViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         dao = FakeStepsDao()
-        viewModel = CreateJobStepViewModel(CreateStepRepo(dao))
+        jobsDao = FakeJobsDao()
+        workspaceManager = WorkspaceManager()
+        viewModel = CreateJobStepViewModel(
+            CreateStepRepo(dao, jobsDao, workspaceManager),
+            workspaceManager
+        )
     }
 
     @After
@@ -125,13 +136,23 @@ class CreateJobStepViewModelTest {
         var failure: Throwable? = null
         var gate: CompletableDeferred<Unit>? = null
 
-        override fun getStepsForJobId(jobId: String): Flow<List<JobStepEntity>> =
-            flowOf(saved.filter { it.jobId == jobId })
+        override fun getStepsForJobId(
+            workspaceId: String,
+            jobId: String
+        ): Flow<List<JobStepEntity>> = flowOf(saved.filter { it.jobId == jobId })
 
-        override suspend fun updateStatus(id: String, newStatus: StepStatus) = Unit
+        override suspend fun updateStatus(
+            workspaceId: String,
+            id: String,
+            newStatus: StepStatus
+        ) = Unit
 
-        override suspend fun getStepById(id: String): JobStepEntity =
+        override suspend fun getStepById(workspaceId: String, id: String): JobStepEntity =
             saved.first { it.id == id }
+
+        override suspend fun deleteById(workspaceId: String, id: String) {
+            saved.removeAll { it.id == id }
+        }
 
         override suspend fun upsert(vararg obj: JobStepEntity) {
             saveCalls++
@@ -140,8 +161,24 @@ class CreateJobStepViewModelTest {
             saved.addAll(obj)
         }
 
-        override suspend fun delete(vararg obj: JobStepEntity) {
-            saved.removeAll(obj.toSet())
-        }
+    }
+
+    private class FakeJobsDao : JobsDao() {
+        override fun getAll(workspaceId: String): Flow<List<JobEntity>> = flowOf(emptyList())
+
+        override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
+            flowOf(JobEntity(id = id, companyName = "Acme", contactName = "", description = ""))
+
+        override suspend fun updateStatus(
+            workspaceId: String,
+            id: String,
+            newStatus: JobStatus
+        ) = Unit
+
+        override suspend fun upsert(vararg obj: JobEntity) = Unit
+
+        override suspend fun deleteById(workspaceId: String, id: String) = Unit
+
+        override suspend fun countById(workspaceId: String, id: String): Int = 1
     }
 }

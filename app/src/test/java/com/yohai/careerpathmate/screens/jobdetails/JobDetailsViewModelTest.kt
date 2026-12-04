@@ -7,6 +7,7 @@ import com.yohai.careerpathmate.local.model.JobStatus
 import com.yohai.careerpathmate.local.model.JobStepEntity
 import com.yohai.careerpathmate.local.model.StepLocation
 import com.yohai.careerpathmate.local.model.StepStatus
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.screens.createstep.CreateStepRepo
 import com.yohai.careerpathmate.uimodels.JobDetailsUiState
 import kotlinx.coroutines.CompletableDeferred
@@ -79,9 +80,12 @@ class JobDetailsViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val gate = CompletableDeferred<Unit>()
         val jobsDao = FakeJobsDao().apply { this.gate = gate }
+        val workspaceManager = WorkspaceManager()
+        val stepsDao = FakeStepsDao(emptyList())
         val viewModel = JobDetailsViewModel(
-            JobDetailsRepo(jobsDao, FakeStepsDao(emptyList())),
-            CreateStepRepo(FakeStepsDao(emptyList()))
+            JobDetailsRepo(jobsDao, stepsDao, workspaceManager),
+            CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
+            workspaceManager
         )
         viewModel.jobId = "job-1"
 
@@ -104,9 +108,12 @@ class JobDetailsViewModelTest {
         val jobsDao = FakeJobsDao().apply {
             failure = IOException("database unavailable")
         }
+        val workspaceManager = WorkspaceManager()
+        val stepsDao = FakeStepsDao(emptyList())
         val viewModel = JobDetailsViewModel(
-            JobDetailsRepo(jobsDao, FakeStepsDao(emptyList())),
-            CreateStepRepo(FakeStepsDao(emptyList()))
+            JobDetailsRepo(jobsDao, stepsDao, workspaceManager),
+            CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
+            workspaceManager
         )
         viewModel.jobId = "job-1"
 
@@ -121,11 +128,15 @@ class JobDetailsViewModelTest {
         assertEquals("job-1", viewModel.awaitContent().job.id)
     }
 
-    private fun viewModel(stepsDao: FakeStepsDao) = JobDetailsViewModel(
-        JobDetailsRepo(FakeJobsDao(), stepsDao),
-        CreateStepRepo(stepsDao)
-    ).apply {
-        jobId = "job-1"
+    private fun viewModel(stepsDao: FakeStepsDao): JobDetailsViewModel {
+        val workspaceManager = WorkspaceManager()
+        return JobDetailsViewModel(
+            JobDetailsRepo(FakeJobsDao(), stepsDao, workspaceManager),
+            CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
+            workspaceManager
+        ).apply {
+            jobId = "job-1"
+        }
     }
 
     private suspend fun JobDetailsViewModel.awaitContent(): JobDetailsUiState.Content =
@@ -146,32 +157,46 @@ class JobDetailsViewModelTest {
         var failure: Throwable? = null
         var gate: CompletableDeferred<Unit>? = null
 
-        override fun getAll(): Flow<List<JobEntity>> = flow { emit(emptyList()) }
+        override fun getAll(workspaceId: String): Flow<List<JobEntity>> = flow { emit(emptyList()) }
 
-        override fun getById(id: String): Flow<JobEntity> = flow {
+        override fun getById(workspaceId: String, id: String): Flow<JobEntity> = flow {
             gate?.await()
             failure?.let { throw it }
             emit(JobEntity(id = id, companyName = "Acme", contactName = "", description = ""))
         }
 
-        override suspend fun updateStatus(id: String, newStatus: JobStatus) = Unit
+        override suspend fun updateStatus(
+            workspaceId: String,
+            id: String,
+            newStatus: JobStatus
+        ) = Unit
 
         override suspend fun upsert(vararg obj: JobEntity) = Unit
 
-        override suspend fun delete(vararg obj: JobEntity) = Unit
+        override suspend fun deleteById(workspaceId: String, id: String) = Unit
+
+        override suspend fun countById(workspaceId: String, id: String): Int = 1
     }
 
     private class FakeStepsDao(private val steps: List<JobStepEntity>) : StepsDao() {
-        override fun getStepsForJobId(jobId: String): Flow<List<JobStepEntity>> = flow {
+        override fun getStepsForJobId(
+            workspaceId: String,
+            jobId: String
+        ): Flow<List<JobStepEntity>> = flow {
             emit(steps.filter { it.jobId == jobId })
         }
 
-        override suspend fun updateStatus(id: String, newStatus: StepStatus) = Unit
+        override suspend fun updateStatus(
+            workspaceId: String,
+            id: String,
+            newStatus: StepStatus
+        ) = Unit
 
-        override suspend fun getStepById(id: String): JobStepEntity = steps.first { it.id == id }
+        override suspend fun getStepById(workspaceId: String, id: String): JobStepEntity =
+            steps.first { it.id == id }
 
         override suspend fun upsert(vararg obj: JobStepEntity) = Unit
 
-        override suspend fun delete(vararg obj: JobStepEntity) = Unit
+        override suspend fun deleteById(workspaceId: String, id: String) = Unit
     }
 }

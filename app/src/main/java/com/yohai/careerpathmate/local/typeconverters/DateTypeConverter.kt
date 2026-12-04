@@ -7,25 +7,31 @@ import java.util.Calendar
 import java.util.Locale
 
 class DateTypeConverter {
-    private val formatter = SimpleDateFormat(TIMESTAMP_FORMAT, Locale.getDefault())
     @TypeConverter
     fun stringToCalender(date: String?): Calendar? {
         if (date == null) return null
-        val cal = Calendar.getInstance()
-        try {
-            cal.time = formatter.parse(date) ?: cal.time
+        return try {
+            Calendar.getInstance().apply {
+                time = formatter().parse(date) ?: return null
+            }
         } catch (e: Exception) {
             // Do not include the stored date or the exception message, both may contain
             // personal job-search data. The exception type is safe and still useful in debug.
-            Timber.w("Can't parse stored date (${e.javaClass.simpleName}), using current time")
+            // Returning null keeps the stored value untouched and makes the unreadable date
+            // visible to the UI instead of silently replacing it with today's date.
+            Timber.w("Can't parse stored date (${e.javaClass.simpleName})")
+            null
         }
-        return cal
     }
 
     @TypeConverter
     fun calenderToString(date: Calendar?): String? {
         if (date == null) return null
-        return formatter.format(date.time)
+        return formatter().format(date.time)
+    }
+
+    private fun formatter() = SimpleDateFormat(TIMESTAMP_FORMAT, Locale.getDefault()).apply {
+        isLenient = false
     }
 
     companion object {

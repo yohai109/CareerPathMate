@@ -12,7 +12,11 @@ import java.util.UUID
 
 data class JobStepUiModel(
     val id: String = UUID.randomUUID().toString(),
-    val date: Calendar,
+    /**
+     * Null means the stored legacy date could not be read. The raw value is left untouched in
+     * Room and the UI asks the user to review it instead of presenting today's date as fact.
+     */
+    val date: Calendar?,
     val name: String,
     val status: StepStatusUi,
     val location: StepLocationUi,

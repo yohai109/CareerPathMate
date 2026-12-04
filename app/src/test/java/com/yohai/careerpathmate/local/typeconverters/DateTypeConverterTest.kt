@@ -64,16 +64,21 @@ class DateTypeConverterTest {
     }
     
     @Test
-    fun stringToCalendar_invalidString_returnsCurrentTime() {
+    fun stringToCalendar_invalidString_returnsNullWithoutInventingDate() {
         // Arrange
         val invalidString = "invalid-date"
-        
+
         // Act
         val result = converter.stringToCalender(invalidString)
-        
+
         // Assert
-        // When parsing fails, the converter returns current time
-        assertNotNull(result)
+        // Unreadable legacy dates stay unreadable in memory so the UI can surface them.
+        assertNull(result)
+    }
+
+    @Test
+    fun stringToCalendar_outOfRangeDate_returnsNull() {
+        assertNull(converter.stringToCalender("2024-13-45T10:30:45Z"))
     }
 
     @Test

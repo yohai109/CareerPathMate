@@ -37,6 +37,7 @@
     <string name="error_illegal_argument">ארגומנט לא חוקי</string>
     <string name="date_label">תאריך</string>
     <string name="date_placeholder">אנא בחר תאריך</string>
+    <string name="step_date_needs_review">יש לבדוק את התאריך</string>
     <string name="step_description_label">תיאור</string>
     <string name="step_description_placeholder">אנא הקלד תיאור שלב</string>
     <string name="step_status_label">סטטוס</string>

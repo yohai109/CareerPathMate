@@ -131,6 +131,10 @@ tasks.register('verifyReleaseSigningConfiguration') {
     }
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 kotlin {
     compilerOptions {
         languageVersion = KotlinVersion.KOTLIN_2_0

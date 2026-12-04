@@ -29,7 +29,8 @@ class JobStepViewHolder(
             currStep = jobStepUiModel
             stepName.text = jobStepUiModel.name
             val formatter = SimpleDateFormat("EEE, MMM d, ''yy", Locale.getDefault())
-            val formattedDate = formatter.format(jobStepUiModel.date.time)
+            val formattedDate = jobStepUiModel.date?.let { formatter.format(it.time) }
+                ?: root.context.getString(R.string.step_date_needs_review)
             date.text = formattedDate
 
             indicator.setBackgroundResource(jobStepUiModel.status.indicatorColor)

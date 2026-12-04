@@ -43,6 +43,7 @@
     <string name="error_illegal_argument">Illegal argument</string>
     <string name="date_label">Date</string>
     <string name="date_placeholder">Please choose date</string>
+    <string name="step_date_needs_review">Date needs review</string>
     <string name="step_description_label">Description</string>
     <string name="step_description_placeholder">Please enter step description</string>
     <string name="step_status_label">Status</string>
