@@ -8,12 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class StepsDao : BaseDao<JobStepEntity> {
-    @Query("SELECT * FROM JobSteps WHERE jobId==:jobId")
-    abstract fun getStepsForJobId(jobId: String): Flow<List<JobStepEntity>>
+    @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND jobId = :jobId ORDER BY rowid")
+    abstract fun getStepsForJobId(workspaceId: String, jobId: String): Flow<List<JobStepEntity>>
 
-    @Query("UPDATE jobsteps SET status=:newStatus WHERE id==:id")
-    abstract suspend fun updateStatus(id: String, newStatus: StepStatus)
+    @Query("UPDATE JobSteps SET status = :newStatus WHERE workspaceId = :workspaceId AND id = :id")
+    abstract suspend fun updateStatus(workspaceId: String, id: String, newStatus: StepStatus)
 
-    @Query("SELECT * FROM JobSteps WHERE id==:id")
-    abstract suspend fun getStepById(id: String): JobStepEntity
+    @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
+    abstract suspend fun getStepById(workspaceId: String, id: String): JobStepEntity
+
+    @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
+    abstract suspend fun deleteById(workspaceId: String, id: String)
 }

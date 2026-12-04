@@ -3,6 +3,7 @@ package com.yohai.careerpathmate.hilt
 import android.app.Application
 import androidx.room.Room
 import com.yohai.careerpathmate.local.MainDatabase
+import com.yohai.careerpathmate.local.migrations.MainDatabaseMigrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,7 +19,9 @@ class AppModule {
         application,
         MainDatabase::class.java,
         "main_database"
-    ).build()
+    )
+        .addMigrations(*MainDatabaseMigrations.ALL)
+        .build()
 
     @Provides
     @Singleton

@@ -57,7 +57,7 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
         }
 
         dateTextView.setOnClickListener {
-            val c = viewModel.newStep.date
+            val c = viewModel.newStep.date ?: Calendar.getInstance()
 
             val year = c.get(Calendar.YEAR)
             val month = c.get(Calendar.MONTH)
@@ -77,6 +77,7 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
                             R.string.date_picker_content_description,
                             dat
                         )
+                        updateSaveEnabled()
                     },
 
                     year,
@@ -138,13 +139,13 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
                 stepDescriptionInput.input.setText(viewModel.newStep.name)
                 stepLocationSpinner.setSelection(viewModel.newStep.location)
                 stepStatusSpinner.setSelection(viewModel.newStep.status)
-                val formattedDate = viewModel.newStep.date.let {
+                val formattedDate = viewModel.newStep.date?.let {
                     val year = it.get(Calendar.YEAR)
                     val month = it.get(Calendar.MONTH)
                     val day = it.get(Calendar.DAY_OF_MONTH)
 
                     getString(R.string.date_format, day, month + 1, year)
-                }
+                } ?: getString(R.string.step_date_needs_review)
                 dateTextView.text = formattedDate
                 dateTextView.contentDescription = getString(
                     R.string.date_picker_content_description,
@@ -166,6 +167,15 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
         val binding = binding ?: return
         val state = viewModel.saveState.value
         if (state == SaveState.Saving || state == SaveState.Success) return
+
+        if (viewModel.newStep.date == null) {
+            Snackbar.make(
+                binding.root,
+                R.string.step_date_needs_review,
+                Snackbar.LENGTH_LONG
+            ).show()
+            return
+        }
 
         val validation = currentValidation()
         showStepDescriptionError(validation.description.error)
@@ -191,7 +201,8 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
         val binding = binding ?: return
         val state = viewModel.saveState.value
         val canStartSave = state == SaveState.Idle || state is SaveState.Failure
-        binding.createStepFab.isEnabled = canStartSave && currentValidation().isValid
+        binding.createStepFab.isEnabled =
+            canStartSave && viewModel.newStep.date != null && currentValidation().isValid
     }
 
     private fun renderSaveState(

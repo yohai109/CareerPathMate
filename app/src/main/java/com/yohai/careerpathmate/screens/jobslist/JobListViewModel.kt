@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.screens.jobslist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.screens.common.DeleteWithUndo
 import com.yohai.careerpathmate.screens.common.PendingDeletion
 import com.yohai.careerpathmate.uimodels.JobListUiState
@@ -9,20 +10,25 @@ import com.yohai.careerpathmate.uimodels.JobLocationUi
 import com.yohai.careerpathmate.uimodels.JobUiModel
 import com.yohai.careerpathmate.uimodels.JobUiStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class JobListViewModel @Inject constructor(private val repo: JobListRepo) : ViewModel() {
+class JobListViewModel @Inject constructor(
+    private val repo: JobListRepo,
+    workspaceManager: WorkspaceManager
+) : ViewModel() {
 
     private data class Filters(
         val statuses: Set<JobUiStatus> = emptySet(),
@@ -49,6 +55,19 @@ class JobListViewModel @Inject constructor(private val repo: JobListRepo) : View
     }
 
     val pendingDeletion: StateFlow<PendingDeletion?> = deleteWithUndo.pending
+
+    init {
+        viewModelScope.launch {
+            workspaceManager.active.drop(1).collect {
+                // Never carry a pending delete, filter or search term into another account.
+                deleteWithUndo.undo()
+                statusFilter.clear()
+                locationFilter.clear()
+                filtersFlow.value = Filters()
+                retryTrigger.update { value -> value + 1 }
+            }
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<JobListUiState> = combine(

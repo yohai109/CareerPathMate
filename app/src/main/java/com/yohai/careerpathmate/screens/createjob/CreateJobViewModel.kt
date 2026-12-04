@@ -3,27 +3,47 @@ package com.yohai.careerpathmate.screens.createjob
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yohai.careerpathmate.local.model.JobEntity
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
+import com.yohai.careerpathmate.local.workspace.WorkspaceToken
 import com.yohai.careerpathmate.uimodels.JobUiModel
 import com.yohai.careerpathmate.uimodels.SaveState
 import com.yohai.careerpathmate.validation.FormValidation
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class CreateJobViewModel @Inject constructor(private val repo: CreateJobRepo) : ViewModel() {
+class CreateJobViewModel @Inject constructor(
+    private val repo: CreateJobRepo,
+    private val workspaceManager: WorkspaceManager
+) : ViewModel() {
     var jobToCreate = JobUiModel(
         companyName = "",
         description = "",
         contactName = ""
     )
 
+    private var formWorkspace: WorkspaceToken? = null
+
     private val _saveState = MutableStateFlow<SaveState>(SaveState.Idle)
     val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            workspaceManager.active.drop(1).collect {
+                // The form belonged to the previous workspace; do not let it be submitted
+                // against the newly active one.
+                formWorkspace = workspaceManager.current()
+                jobToCreate = JobUiModel(companyName = "", description = "", contactName = "")
+                _saveState.value = SaveState.Idle
+            }
+        }
+    }
 
     /**
      * Saves the current job, trimming optional and required text fields.
@@ -49,26 +69,35 @@ class CreateJobViewModel @Inject constructor(private val repo: CreateJobRepo) : 
             description = validation.description.value
         )
         val entity = JobEntity(jobToCreate)
+        val token = formWorkspace ?: workspaceManager.current()
 
         _saveState.value = SaveState.Saving
         viewModelScope.launch {
-            _saveState.value = try {
-                repo.save(entity)
+            val newState = try {
+                repo.save(entity, token)
                 SaveState.Success
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Throwable) {
                 SaveState.Failure(error)
             }
+            // A response that arrives after a workspace switch must not update the new form.
+            if (workspaceManager.isActive(token)) {
+                _saveState.value = newState
+            }
         }
     }
 
     fun setJobId(jobId: String?, callback: () -> Unit) {
+        val token = workspaceManager.current()
+        formWorkspace = token
         jobId?.let {
             viewModelScope.launch {
-                repo.getById(it).collect { collectedJob ->
-                    jobToCreate = JobUiModel(collectedJob)
-                    callback()
+                repo.getById(it, token).collect { collectedJob ->
+                    if (workspaceManager.isActive(token)) {
+                        jobToCreate = JobUiModel(collectedJob)
+                        callback()
+                    }
                 }
             }
         }

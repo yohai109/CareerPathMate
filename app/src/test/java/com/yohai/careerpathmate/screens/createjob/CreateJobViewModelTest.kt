@@ -3,6 +3,7 @@ package com.yohai.careerpathmate.screens.createjob
 import com.yohai.careerpathmate.local.dao.JobsDao
 import com.yohai.careerpathmate.local.model.JobEntity
 import com.yohai.careerpathmate.local.model.JobStatus
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.uimodels.SaveState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -26,13 +27,15 @@ import java.io.IOException
 class CreateJobViewModelTest {
 
     private lateinit var dao: FakeJobsDao
+    private lateinit var workspaceManager: WorkspaceManager
     private lateinit var viewModel: CreateJobViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         dao = FakeJobsDao()
-        viewModel = CreateJobViewModel(CreateJobRepo(dao))
+        workspaceManager = WorkspaceManager()
+        viewModel = CreateJobViewModel(CreateJobRepo(dao, workspaceManager), workspaceManager)
     }
 
     @After
@@ -131,21 +134,29 @@ class CreateJobViewModelTest {
         var failure: Throwable? = null
         var gate: CompletableDeferred<Unit>? = null
 
-        override fun getAll(): Flow<List<JobEntity>> = flowOf(saved.toList())
+        override fun getAll(workspaceId: String): Flow<List<JobEntity>> = flowOf(saved.toList())
 
-        override fun getById(id: String): Flow<JobEntity> = flowOf(saved.first { it.id == id })
+        override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
+            flowOf(saved.first { it.id == id })
 
-        override suspend fun updateStatus(id: String, newStatus: JobStatus) = Unit
+        override suspend fun updateStatus(
+            workspaceId: String,
+            id: String,
+            newStatus: JobStatus
+        ) = Unit
+
+        override suspend fun deleteById(workspaceId: String, id: String) {
+            saved.removeAll { it.id == id }
+        }
+
+        override suspend fun countById(workspaceId: String, id: String): Int =
+            saved.count { it.id == id }
 
         override suspend fun upsert(vararg obj: JobEntity) {
             saveCalls++
             gate?.await()
             failure?.let { throw it }
             saved.addAll(obj)
-        }
-
-        override suspend fun delete(vararg obj: JobEntity) {
-            saved.removeAll(obj.toSet())
         }
     }
 }

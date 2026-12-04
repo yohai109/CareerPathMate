@@ -10,7 +10,7 @@ import com.yohai.careerpathmate.local.model.JobStepEntity
 import com.yohai.careerpathmate.local.typeconverters.DateTypeConverter
 
 @Database(
-    version = 1,
+    version = 2,
     entities = [JobEntity::class, JobStepEntity::class],
     autoMigrations = [
     ]

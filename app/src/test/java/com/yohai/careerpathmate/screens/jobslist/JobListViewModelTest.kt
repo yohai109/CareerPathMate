@@ -3,6 +3,8 @@ package com.yohai.careerpathmate.screens.jobslist
 import com.yohai.careerpathmate.local.dao.JobsDao
 import com.yohai.careerpathmate.local.model.JobEntity
 import com.yohai.careerpathmate.local.model.JobStatus
+import com.yohai.careerpathmate.local.workspace.Workspace
+import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.uimodels.JobListUiState
 import com.yohai.careerpathmate.uimodels.JobUiStatus
 import kotlinx.coroutines.CompletableDeferred
@@ -36,7 +38,7 @@ class JobListViewModelTest {
     fun deleteJobWithUndo_hidesJobAndUndoRestoresIt() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val job = job("job-1")
-        val viewModel = JobListViewModel(JobListRepo(FakeJobsDao(listOf(job))))
+        val viewModel = viewModel(FakeJobsDao(listOf(job)))
 
         assertEquals(listOf("job-1"), viewModel.awaitContent().jobs.map { it.id })
 
@@ -55,9 +57,34 @@ class JobListViewModelTest {
     }
 
     @Test
+    fun workspaceSwitch_showsOnlyTheNewWorkspaceAndDropsPendingDelete() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val workspaceManager = WorkspaceManager()
+        val guestJob = job("guest-job")
+        val accountJob = job(
+            "account-job",
+            Workspace.account("account-a").id
+        )
+        val dao = FakeJobsDao(listOf(guestJob, accountJob))
+        val viewModel = JobListViewModel(
+            JobListRepo(dao, workspaceManager),
+            workspaceManager
+        )
+
+        assertEquals(listOf("guest-job"), viewModel.awaitContent().jobs.map { it.id })
+        viewModel.deleteJobWithUndo(guestJob.id, guestJob.companyName)
+        assertEquals(guestJob.id, viewModel.pendingDeletion.value?.id)
+
+        workspaceManager.openAccount("account-a")
+
+        assertEquals(listOf("account-job"), viewModel.awaitContent().jobs.map { it.id })
+        assertEquals(null, viewModel.pendingDeletion.value)
+    }
+
+    @Test
     fun noJobs_showsEmptyState() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val viewModel = JobListViewModel(JobListRepo(FakeJobsDao(emptyList())))
+        val viewModel = viewModel(FakeJobsDao(emptyList()))
 
         assertEquals(
             JobListUiState.Empty,
@@ -68,7 +95,7 @@ class JobListViewModelTest {
     @Test
     fun filtersWithNoMatches_showFilteredEmptyAndClearFiltersRestoresJobs() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val viewModel = JobListViewModel(JobListRepo(FakeJobsDao(listOf(job("job-1")))))
+        val viewModel = viewModel(FakeJobsDao(listOf(job("job-1"))))
         assertEquals(listOf("job-1"), viewModel.awaitContent().jobs.map { it.id })
 
         viewModel.setSearchTerm("does not exist")
@@ -88,7 +115,7 @@ class JobListViewModelTest {
     @Test
     fun statusFilterWithNoMatches_showsFilteredEmptyAndClearFiltersRestoresJobs() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val viewModel = JobListViewModel(JobListRepo(FakeJobsDao(listOf(job("job-1")))))
+        val viewModel = viewModel(FakeJobsDao(listOf(job("job-1"))))
         assertEquals(listOf("job-1"), viewModel.awaitContent().jobs.map { it.id })
 
         viewModel.toggleStatusFilter(JobUiStatus.Old)
@@ -111,7 +138,7 @@ class JobListViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val gate = CompletableDeferred<Unit>()
         val dao = FakeJobsDao(listOf(job("job-1"))).apply { this.gate = gate }
-        val viewModel = JobListViewModel(JobListRepo(dao))
+        val viewModel = viewModel(dao)
 
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect {}
@@ -132,7 +159,7 @@ class JobListViewModelTest {
         val dao = FakeJobsDao(listOf(job("job-1"))).apply {
             failure = IOException("database unavailable")
         }
-        val viewModel = JobListViewModel(JobListRepo(dao))
+        val viewModel = viewModel(dao)
 
         assertEquals(
             JobListUiState.Error,
@@ -145,39 +172,53 @@ class JobListViewModelTest {
         assertEquals(listOf("job-1"), viewModel.awaitContent().jobs.map { it.id })
     }
 
+    private fun viewModel(dao: JobsDao): JobListViewModel {
+        val workspaceManager = WorkspaceManager()
+        return JobListViewModel(JobListRepo(dao, workspaceManager), workspaceManager)
+    }
+
     private suspend fun JobListViewModel.awaitContent(): JobListUiState.Content =
         withTimeout(5_000) {
             uiState.first { it is JobListUiState.Content } as JobListUiState.Content
         }
 
-    private fun job(id: String) = JobEntity(
+    private fun job(id: String, workspaceId: String = Workspace.GUEST_ID) = JobEntity(
         id = id,
         companyName = "Acme",
         contactName = "",
-        description = ""
+        description = "",
+        workspaceId = workspaceId
     )
 
     private class FakeJobsDao(private val jobs: List<JobEntity>) : JobsDao() {
         var failure: Throwable? = null
         var gate: CompletableDeferred<Unit>? = null
 
-        override fun getAll(): Flow<List<JobEntity>> = flow {
+        override fun getAll(workspaceId: String): Flow<List<JobEntity>> = flow {
             gate?.await()
             failure?.let { throw it }
-            emit(jobs)
+            emit(jobs.filter { it.workspaceId == workspaceId })
         }
 
-        override fun getById(id: String): Flow<JobEntity> = flowOfJob(id)
+        override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
+            flowOfJob(workspaceId, id)
 
-        private fun flowOfJob(id: String): Flow<JobEntity> = flow {
+        private fun flowOfJob(workspaceId: String, id: String): Flow<JobEntity> = flow {
             failure?.let { throw it }
-            emit(jobs.first { it.id == id })
+            emit(jobs.first { it.id == id && it.workspaceId == workspaceId })
         }
 
-        override suspend fun updateStatus(id: String, newStatus: JobStatus) = Unit
+        override suspend fun updateStatus(
+            workspaceId: String,
+            id: String,
+            newStatus: JobStatus
+        ) = Unit
 
         override suspend fun upsert(vararg obj: JobEntity) = Unit
 
-        override suspend fun delete(vararg obj: JobEntity) = Unit
+        override suspend fun deleteById(workspaceId: String, id: String) = Unit
+
+        override suspend fun countById(workspaceId: String, id: String): Int =
+            jobs.count { it.id == id && it.workspaceId == workspaceId }
     }
 }
