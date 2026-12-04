@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.auth
 
 import android.app.Application
 import com.yohai.careerpathmate.BuildConfig
+import com.yohai.careerpathmate.sync.SyncSessionProvider
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -16,6 +17,12 @@ abstract class AuthModule {
     @Binds
     @Singleton
     abstract fun bindAuthService(repository: AuthRepository): AuthService
+
+    @Binds
+    @Singleton
+    abstract fun bindSyncSessionProvider(
+        provider: AuthSyncSessionProvider
+    ): SyncSessionProvider
 
     companion object {
         @Provides

@@ -30,6 +30,10 @@ class AuthRepository @Inject constructor(
     override val isConfigured: Boolean
         get() = config.isConfigured
 
+    /** The verified session currently exposed to the app, without any token refresh side effect. */
+    fun currentSession(): AuthSession? =
+        (_sessionState.value as? AuthSessionState.SignedIn)?.session
+
     private var restoreAttempted = false
 
     @Volatile
