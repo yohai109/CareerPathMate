@@ -110,6 +110,17 @@ android {
         }
     }
 
+    // PR and release CI treat lint errors as build failures. Warnings remain
+    // visible in the uploaded reports without blocking an otherwise valid build.
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        warningsAsErrors false
+        htmlReport true
+        xmlReport true
+        sarifReport true
+    }
+
 }
 
 tasks.register('verifyReleaseSigningConfiguration') {

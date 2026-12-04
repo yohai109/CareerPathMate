@@ -43,7 +43,10 @@ Career Path Mate is a comprehensive job application tracker that allows users to
 Release signing is opt-in and uses `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`,
 `KEY_ALIAS`, and `KEY_PASSWORD` from the environment or CI secrets. Without
 those values, release builds remain unsigned so R8 validation can still run in
-CI. See [docs/RELEASING.md](docs/RELEASING.md) for signed builds, the
+CI. Pull requests and `main` run `lintDebug` and `testDebugUnitTest` and upload
+their reports; `main` and `v*` tags build an unsigned AAB, R8 mapping, and
+reports as the `release-bundle` workflow artifact. See
+[docs/RELEASING.md](docs/RELEASING.md) for signed builds, the
 `versionCode`/`versionName` bump process, and external Play Console steps.
 
 ## Setup Instructions

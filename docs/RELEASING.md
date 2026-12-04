@@ -66,6 +66,59 @@ workflow never uploads the keystore itself, only the signed build artifacts and
 the R8 mapping. If signing is requested while secrets are missing, the job fails
 with a clear error.
 
+## Continuous integration
+
+The `CI` workflow in `.github/workflows/ci.yml` has two release-related paths.
+
+### Pull requests and main pushes
+
+The `test` job sets up JDK 17 and Android SDK 36, then runs:
+
+```bash
+./gradlew lintDebug testDebugUnitTest
+```
+
+Lint is configured with `abortOnError true` and `checkReleaseBuilds true` in
+`app/build.gradle`, so error-severity findings fail the job. The job uploads the
+lint HTML/XML/SARIF reports and the unit-test reports as the
+`lint-test-reports` workflow artifact, including when the checks fail.
+
+The same job validates the release version before building. On pull requests,
+`versionCode` may not decrease and `versionCode`/`versionName` must be bumped
+together relative to the merge base. If neither value changes, the check still
+passes, so ordinary PRs do not need a release bump.
+
+### Main and tag release builds
+
+`release-r8` runs after the checks on `main`/`master` and on tags matching
+`v*`. It runs full release lint and builds the unsigned R8 validation artifacts:
+
+```bash
+./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease
+```
+
+It verifies `app/build/outputs/bundle/release/app-release.aab` and
+`app/build/outputs/mapping/release/mapping.txt`, downloads the lint/test
+reports from the `test` job, and uploads everything as `release-bundle`: the
+APK, AAB, R8 mapping, and lint/test reports.
+
+On a tag build the tag must match the repository version. For example, tag
+`v1.1` requires `versionName "1.1"` in `app/build.gradle`.
+
+### Manually triggered signed build
+
+Run the `CI` workflow with `sign_release` enabled to use the `release-signed`
+job. It waits for the `test` job, requires the signing secrets documented
+below, verifies the signed APK, and uploads the signed AAB, APK, mapping, and
+reports as `release-signed-artifacts`. Ordinary pushes, pull requests, and
+manual runs with `sign_release` disabled never require signing secrets.
+
+The workflow does not upload to Google Play. Adding `r0adkll/upload-google-play`
+or equivalent requires Play Console access and a GitHub Environment with
+authorized service-account credentials, which are not stored in this
+repository; keep that as an explicit maintainer step until those credentials
+exist.
+
 ## Version bumps
 
 `versionCode` and `versionName` live in `app/build.gradle` under
@@ -74,11 +127,16 @@ with a clear error.
 - Increment `versionCode` by **1 for every upload to Play Console**. It must
   never be reused or decreased, even if an upload is rejected.
 - Use a human-readable `versionName` (for example `1.0`, `1.1`, `1.2.3`).
-- Bump both values in the same pull request that prepares the release.
+- Bump both values in the same pull request that prepares the release. CI
+  rejects a `versionName` change without a `versionCode` bump, a decreased
+  `versionCode`, and a `versionCode` bump that leaves `versionName` unchanged.
 - After the signed AAB is produced, confirm the version reported by
   `bundletool`/Play Console matches the values in the repository.
 - Tag the released commit (for example `v1.1`) only after the AAB has been
-  verified.
+  verified. The tag must be `v` followed by the exact `versionName`; CI runs
+  `scripts/check-release-version.sh` and fails a mismatched release tag.
+- Run the check locally with `bash scripts/check-release-version.sh`. To
+  compare against a base branch, pass it as `BASE_REF=origin/main`.
 
 Example:
 
@@ -91,10 +149,10 @@ defaultConfig {
 
 ## Pre-upload checklist
 
-1. Run the full test suite:
+1. Run the full lint and test suite:
 
    ```bash
-   ./gradlew test
+   ./gradlew lintDebug testDebugUnitTest
    ```
 
 2. Run the release-signing configuration checks without secrets:
