@@ -1,21 +1,35 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# Project-specific R8 rules.
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Most of this project's runtime dependencies ship their own consumer ProGuard
+# rules, so they do not need to be repeated here:
+#   * Hilt keeps its reflective entry points (hilt-android proguard.txt).
+#   * Room keeps RoomDatabase constructors (room-runtime proguard.txt); DAOs,
+#     entities and type converters are referenced statically from generated code.
+#   * Navigation Safe Args keeps the reflective NavArgs.fromBundle method
+#     (navigation-common proguard.txt); argument classes are resolved through a
+#     reified KClass by navArgs().
+#   * ViewBinding classes are referenced statically from app code.
+# The Android default rules also keep enum values()/valueOf(), which Room and
+# Safe Args use when persisting enum names.
+#
+# The rules below cover the references R8 cannot see from bytecode alone.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Custom views are inflated from layout XML by fully qualified class name, so
+# their names and XML constructors must survive shrinking and obfuscation.
+-keep public class com.yohai.careerpathmate.customviews.** {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Fragment and dialog destinations are instantiated by name from the navigation
+# graph XML, and the Navigation component requires a public no-arg constructor.
+# DialogFragment destinations inherit from Fragment, so this covers them too.
+-keep class com.yohai.careerpathmate.screens.** extends androidx.fragment.app.Fragment {
+    public <init>();
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep line information so Play Console can deobfuscate release stack traces with
+# the mapping file produced by R8.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
