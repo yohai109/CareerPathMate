@@ -1,6 +1,7 @@
 package com.yohai.careerpathmate.screens.jobdetails
 
 import androidx.recyclerview.widget.RecyclerView
+import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.databinding.ItemJobStepBinding
 import com.yohai.careerpathmate.uimodels.JobStepUiModel
 import java.text.SimpleDateFormat
@@ -28,7 +29,8 @@ class JobStepViewHolder(
             currStep = jobStepUiModel
             stepName.text = jobStepUiModel.name
             val formatter = SimpleDateFormat("EEE, MMM d, ''yy", Locale.getDefault())
-            date.text = formatter.format(jobStepUiModel.date.time)
+            val formattedDate = formatter.format(jobStepUiModel.date.time)
+            date.text = formattedDate
 
             indicator.setBackgroundResource(jobStepUiModel.status.indicatorColor)
             status.setText(jobStepUiModel.status.title)
@@ -36,6 +38,14 @@ class JobStepViewHolder(
 
             location.setText(jobStepUiModel.location.title)
             locationIcon.setImageResource(jobStepUiModel.location.icon)
+
+            root.contentDescription = root.context.getString(
+                R.string.job_step_content_description,
+                jobStepUiModel.name,
+                formattedDate,
+                root.context.getString(jobStepUiModel.status.title),
+                root.context.getString(jobStepUiModel.location.title)
+            )
         }
     }
 }

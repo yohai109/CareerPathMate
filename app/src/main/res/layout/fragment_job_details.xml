@@ -16,6 +16,26 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView
+            android:id="@+id/contact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textSize="@dimen/commonTextSize"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="contact" />
+
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textSize="@dimen/commonTextSize"
+            app:layout_constraintStart_toStartOf="@+id/contact"
+            app:layout_constraintTop_toBottomOf="@+id/contact"
+            tools:text="description" />
+
+        <TextView
             android:id="@+id/status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -30,6 +50,8 @@
             android:id="@+id/statusIcon"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
             app:layout_constraintBottom_toBottomOf="@+id/status"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
@@ -51,31 +73,13 @@
             android:id="@+id/locationIcon"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
             app:layout_constraintBottom_toBottomOf="@+id/location"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/location"
             tools:src="@drawable/ic_checkmark" />
-
-        <TextView
-            android:id="@+id/contact"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textSize="@dimen/commonTextSize"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="contact" />
-
-        <TextView
-            android:id="@+id/description"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textSize="@dimen/commonTextSize"
-            app:layout_constraintStart_toStartOf="@+id/contact"
-            app:layout_constraintTop_toBottomOf="@+id/contact"
-            tools:text="description" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/stepsRV"
@@ -124,6 +128,7 @@
             android:id="@+id/jobDetailsFAB"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/job_details_fab_content_description"
             android:src="@drawable/ic_plus" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

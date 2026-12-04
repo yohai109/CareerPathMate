@@ -73,6 +73,10 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
                         viewModel.setStepDate(cal)
                         val dat = getString(R.string.date_format, dayOfMonth, monthOfYear + 1, year)
                         dateTextView.text = dat
+                        dateTextView.contentDescription = getString(
+                            R.string.date_picker_content_description,
+                            dat
+                        )
                     },
 
                     year,
@@ -134,13 +138,18 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
                 stepDescriptionInput.input.setText(viewModel.newStep.name)
                 stepLocationSpinner.setSelection(viewModel.newStep.location)
                 stepStatusSpinner.setSelection(viewModel.newStep.status)
-                dateTextView.text = viewModel.newStep.date.let {
+                val formattedDate = viewModel.newStep.date.let {
                     val year = it.get(Calendar.YEAR)
                     val month = it.get(Calendar.MONTH)
                     val day = it.get(Calendar.DAY_OF_MONTH)
 
                     getString(R.string.date_format, day, month + 1, year)
                 }
+                dateTextView.text = formattedDate
+                dateTextView.contentDescription = getString(
+                    R.string.date_picker_content_description,
+                    formattedDate
+                )
                 updateSaveEnabled()
             }
         }

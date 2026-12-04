@@ -25,6 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/formItemsSpacing"
+            android:labelFor="@id/dateTextView"
             android:text="@string/date_label" />
 
         <TextView
@@ -32,6 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/background_text_box"
+            android:contentDescription="@string/date_placeholder"
             android:padding="@dimen/exitTextPadding"
             android:text="@string/date_placeholder" />
 

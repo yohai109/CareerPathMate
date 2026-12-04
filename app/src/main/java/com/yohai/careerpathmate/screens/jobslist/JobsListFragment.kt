@@ -111,7 +111,16 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
         })
 
         filterBtn.setOnClickListener {
-            filterMenu.root.isVisible = !filterMenu.root.isVisible
+            val filtersVisible = !filterMenu.root.isVisible
+            filterMenu.root.isVisible = filtersVisible
+            filterBtn.isSelected = filtersVisible
+            filterBtn.contentDescription = getString(
+                if (filtersVisible) {
+                    R.string.hide_filters_content_description
+                } else {
+                    R.string.filter_jobs_content_description
+                }
+            )
         }
 
         JobUiStatus.values().forEach { currStatus ->
