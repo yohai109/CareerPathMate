@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,6 +66,20 @@ class JobDetailsViewModelTest {
     }
 
     @Test
+    fun createStep_usesTheLocalizedDefaultName() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val stepsDao = FakeStepsDao(emptyList())
+        val viewModel = viewModel(stepsDao)
+
+        viewModel.createStep()
+
+        val created = withContext(Dispatchers.Default) {
+            withTimeout(5_000) { stepsDao.lastUpsert.await() }
+        }
+        assertEquals(AUTO_CREATED_STEP_NAME, created.name)
+    }
+
+    @Test
     fun jobWithoutSteps_isContentWithEmptySteps() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val viewModel = viewModel(FakeStepsDao(emptyList()))
@@ -84,7 +99,8 @@ class JobDetailsViewModelTest {
         val viewModel = JobDetailsViewModel(
             JobDetailsRepo(jobsDao, stepsDao, workspaceManager),
             CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
-            workspaceManager
+            workspaceManager,
+            AUTO_CREATED_STEP_NAME
         )
         viewModel.jobId = "job-1"
 
@@ -106,7 +122,8 @@ class JobDetailsViewModelTest {
         val viewModel = JobDetailsViewModel(
             JobDetailsRepo(jobsDao, stepsDao, workspaceManager),
             CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
-            workspaceManager
+            workspaceManager,
+            AUTO_CREATED_STEP_NAME
         )
         viewModel.jobId = "job-1"
 
@@ -134,7 +151,8 @@ class JobDetailsViewModelTest {
         val viewModel = JobDetailsViewModel(
             JobDetailsRepo(jobsDao, stepsDao, workspaceManager),
             CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
-            workspaceManager
+            workspaceManager,
+            AUTO_CREATED_STEP_NAME
         )
         viewModel.jobId = "job-1"
 
@@ -154,7 +172,8 @@ class JobDetailsViewModelTest {
         return JobDetailsViewModel(
             JobDetailsRepo(FakeJobsDao(), stepsDao, workspaceManager),
             CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
-            workspaceManager
+            workspaceManager,
+            AUTO_CREATED_STEP_NAME
         ).apply {
             jobId = "job-1"
         }
@@ -223,6 +242,8 @@ class JobDetailsViewModelTest {
     }
 
     private class FakeStepsDao(private val steps: List<JobStepEntity>) : StepsDao() {
+        val lastUpsert = CompletableDeferred<JobStepEntity>()
+
         override fun getStepsForJobId(
             workspaceId: String,
             jobId: String
@@ -242,10 +263,16 @@ class JobDetailsViewModelTest {
         override fun observeStepById(workspaceId: String, id: String): Flow<JobStepEntity?> =
             flow { emit(steps.firstOrNull { it.id == id }) }
 
-        override suspend fun upsert(vararg obj: JobStepEntity) = Unit
+        override suspend fun upsert(vararg obj: JobStepEntity) {
+            if (!lastUpsert.isCompleted) lastUpsert.complete(obj.first())
+        }
 
         override suspend fun deleteById(workspaceId: String, id: String) = Unit
 
         override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
+    }
+
+    private companion object {
+        const val AUTO_CREATED_STEP_NAME = "Auto-created step"
     }
 }

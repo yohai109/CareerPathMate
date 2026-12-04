@@ -10,6 +10,7 @@ import com.yohai.careerpathmate.MainActivity
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentGuestImportBinding
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -62,7 +63,10 @@ class GuestImportFragment :
         val label = state.targetLabel.ifBlank {
             getString(R.string.guest_import_target_unknown)
         }
-        targetAccountText.text = getString(R.string.guest_import_target_account, label)
+        targetAccountText.text = getString(
+            R.string.guest_import_target_account,
+            root.context.bidiIsolated(label)
+        )
         countsText.text = getString(
             R.string.guest_import_counts,
             state.guestJobCount,

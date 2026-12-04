@@ -16,6 +16,7 @@ import com.yohai.careerpathmate.uimodels.JobUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Calendar
 import javax.inject.Inject
+import javax.inject.Named
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +36,8 @@ import kotlinx.coroutines.launch
 class JobDetailsViewModel @Inject constructor(
     private val repo: JobDetailsRepo,
     private val createStepRepo: CreateStepRepo,
-    private val workspaceManager: WorkspaceManager
+    private val workspaceManager: WorkspaceManager,
+    @Named(JobDetailsModule.AUTO_CREATED_STEP_NAME) private val autoCreatedStepName: String
 ) : ViewModel() {
 
     private val jobIdFlow = MutableStateFlow<String?>(null)
@@ -118,7 +120,7 @@ class JobDetailsViewModel @Inject constructor(
                     date = Calendar.getInstance(),
                     jobId = jobId,
                     status = StepStatus.Current,
-                    name = "auto created",
+                    name = autoCreatedStepName,
                     location = StepLocation.Remote
                 ),
                 token

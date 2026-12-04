@@ -12,6 +12,7 @@ import com.yohai.careerpathmate.MainActivity
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentVerifyEmailBinding
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -37,7 +38,7 @@ class VerifyEmailFragment :
             } else {
                 R.string.verify_email_signup_message
             },
-            navArgs.email
+            root.context.bidiIsolated(navArgs.email)
         )
 
         resendButton.setOnClickListener {

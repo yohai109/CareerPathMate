@@ -20,6 +20,7 @@ import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.DialogDeleteAccountBinding
 import com.yohai.careerpathmate.databinding.FragmentAccountBinding
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -217,7 +218,7 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
         if (!pendingEmail.isNullOrBlank()) {
             pendingEmailChangeMessage.text = getString(
                 R.string.account_email_verification_required,
-                pendingEmail
+                root.context.bidiIsolated(pendingEmail)
             )
         }
 
@@ -247,7 +248,10 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
             accountMessage.text = if (message == AccountMessage.EmailVerificationSent &&
                 !pendingEmail.isNullOrBlank()
             ) {
-                getString(R.string.account_email_verification_required, pendingEmail)
+                getString(
+                    R.string.account_email_verification_required,
+                    root.context.bidiIsolated(pendingEmail)
+                )
             } else {
                 message.toUserMessage(root.context)
             }

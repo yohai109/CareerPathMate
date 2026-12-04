@@ -3,6 +3,7 @@ package com.yohai.careerpathmate.screens.jobslist
 import androidx.recyclerview.widget.RecyclerView
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.databinding.ItemJobBinding
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import com.yohai.careerpathmate.uimodels.JobUiModel
 
 class JobItemViewHolder(
@@ -32,7 +33,7 @@ class JobItemViewHolder(
             indicator.setBackgroundResource(currJob.status.indicatorColor)
             root.contentDescription = root.context.getString(
                 R.string.job_item_content_description,
-                currJob.companyName,
+                root.context.bidiIsolated(currJob.companyName),
                 root.context.getString(currJob.status.title)
             )
         }

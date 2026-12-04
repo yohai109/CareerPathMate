@@ -3,9 +3,9 @@ package com.yohai.careerpathmate.screens.jobdetails
 import androidx.recyclerview.widget.RecyclerView
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.databinding.ItemJobStepBinding
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
+import com.yohai.careerpathmate.uiformatting.formatLocalizedDate
 import com.yohai.careerpathmate.uimodels.JobStepUiModel
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 class JobStepViewHolder(
     private val binding: ItemJobStepBinding,
@@ -28,8 +28,8 @@ class JobStepViewHolder(
         binding.apply {
             currStep = jobStepUiModel
             stepName.text = jobStepUiModel.name
-            val formatter = SimpleDateFormat("EEE, MMM d, ''yy", Locale.getDefault())
-            val formattedDate = jobStepUiModel.date?.let { formatter.format(it.time) }
+            val formattedDate = jobStepUiModel.date
+                ?.let { root.context.formatLocalizedDate(it) }
                 ?: root.context.getString(R.string.step_date_needs_review)
             date.text = formattedDate
 
@@ -42,8 +42,8 @@ class JobStepViewHolder(
 
             root.contentDescription = root.context.getString(
                 R.string.job_step_content_description,
-                jobStepUiModel.name,
-                formattedDate,
+                root.context.bidiIsolated(jobStepUiModel.name),
+                root.context.bidiIsolated(formattedDate),
                 root.context.getString(jobStepUiModel.status.title),
                 root.context.getString(jobStepUiModel.location.title)
             )

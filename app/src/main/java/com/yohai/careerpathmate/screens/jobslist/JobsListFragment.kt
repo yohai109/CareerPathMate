@@ -37,6 +37,7 @@ import com.yohai.careerpathmate.screens.sync.SyncStatusViewModel
 import com.yohai.careerpathmate.screens.sync.labelRes
 import com.yohai.careerpathmate.sync.SyncOverallStatus
 import com.yohai.careerpathmate.sync.SyncStatusUiState
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import com.yohai.careerpathmate.uimodels.JobListUiState
 import com.yohai.careerpathmate.uimodels.JobLocationUi
 import com.yohai.careerpathmate.uimodels.JobUiStatus
@@ -286,7 +287,10 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                     deleteSnackbar?.dismiss()
                     deleteSnackbar = Snackbar.make(
                         root,
-                        getString(R.string.job_deleted_with_undo, pending.name),
+                        getString(
+                            R.string.job_deleted_with_undo,
+                            root.context.bidiIsolated(pending.name)
+                        ),
                         Snackbar.LENGTH_INDEFINITE
                     ).setAction(R.string.undo_action) {
                         viewModel.undoPendingDeletion()

@@ -19,6 +19,7 @@ import com.yohai.careerpathmate.sync.SyncConflictSummary
 import com.yohai.careerpathmate.sync.SyncOverallStatus
 import com.yohai.careerpathmate.sync.SyncQueueItem
 import com.yohai.careerpathmate.sync.SyncStatusUiState
+import com.yohai.careerpathmate.uiformatting.bidiIsolated
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.DateFormat
 import java.util.Date
@@ -169,10 +170,10 @@ class SyncStatusDialogFragment : DialogFragment() {
 
     private fun queueText(item: SyncQueueItem): String = when (item.entityType) {
         com.yohai.careerpathmate.local.model.SyncEntityType.Job ->
-            getString(R.string.sync_item_job, item.label)
+            getString(R.string.sync_item_job, requireContext().bidiIsolated(item.label))
 
         com.yohai.careerpathmate.local.model.SyncEntityType.Step ->
-            getString(R.string.sync_item_step, item.label)
+            getString(R.string.sync_item_step, requireContext().bidiIsolated(item.label))
     }
 
     private fun failureText(item: SyncQueueItem): String {
@@ -188,10 +189,16 @@ class SyncStatusDialogFragment : DialogFragment() {
             minHeight = resources.getDimensionPixelSize(R.dimen.minTouchTargetSize)
             val item = when (conflict.entityType) {
                 com.yohai.careerpathmate.local.model.SyncEntityType.Job ->
-                    getString(R.string.sync_item_job, conflict.label)
+                    getString(
+                        R.string.sync_item_job,
+                        requireContext().bidiIsolated(conflict.label)
+                    )
 
                 com.yohai.careerpathmate.local.model.SyncEntityType.Step ->
-                    getString(R.string.sync_item_step, conflict.label)
+                    getString(
+                        R.string.sync_item_step,
+                        requireContext().bidiIsolated(conflict.label)
+                    )
             }
             text = if (conflict.serverDeleted) {
                 getString(R.string.sync_conflict_row_deleted, item)
