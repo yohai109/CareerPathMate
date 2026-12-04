@@ -196,3 +196,6 @@ supabase/auth/*.local.jsonc
 
 # Python bytecode from the static Auth configuration checks
 __pycache__/
+
+# dev-3.0 local config
+.dev3/config.local.json
