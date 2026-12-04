@@ -79,6 +79,30 @@ abstract class SyncDao {
     ): Int
 
     @Query(
+        "SELECT * FROM sync_outbox " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
+            "AND entityId = :entityId ORDER BY sequence"
+    )
+    abstract suspend fun getOutboxForEntity(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): List<SyncOutboxEntity>
+
+    @Query(
+        "UPDATE sync_outbox SET status = :pending, attempts = 0, lastError = NULL " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
+            "AND entityId = :entityId AND status = :failed"
+    )
+    abstract suspend fun retryFailedOutbox(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        pending: SyncOutboxStatus = SyncOutboxStatus.Pending,
+        failed: SyncOutboxStatus = SyncOutboxStatus.Failed
+    )
+
+    @Query(
         "SELECT COUNT(*) FROM sync_outbox " +
             "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
             "AND parentId = :parentId"
@@ -277,6 +301,9 @@ abstract class SyncDao {
 
     @Query("SELECT * FROM jobs WHERE workspaceId = :workspaceId ORDER BY rowid")
     abstract suspend fun getJobs(workspaceId: String): List<JobEntity>
+
+    @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId ORDER BY rowid")
+    abstract suspend fun getSteps(workspaceId: String): List<JobStepEntity>
 
     @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
     abstract suspend fun findStep(workspaceId: String, id: String): JobStepEntity?

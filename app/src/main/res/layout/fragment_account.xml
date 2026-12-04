@@ -251,6 +251,15 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="@string/account_method_email" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/guestImportButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/formItemsSpacing"
+                android:minHeight="@dimen/minTouchTargetSize"
+                android:text="@string/account_guest_import_action" />
+
             <TextView
                 android:id="@+id/pendingEmailChangeMessage"
                 android:layout_width="match_parent"

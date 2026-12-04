@@ -118,7 +118,7 @@ class AuthCallbackFragment :
         when (state) {
             AuthCallbackUiState.SignedIn -> {
                 navigationHandled = true
-                returnToTracker()
+                openGuestImport()
             }
 
             is AuthCallbackUiState.Recovery -> {
@@ -170,5 +170,16 @@ class AuthCallbackFragment :
         ) {
             controller.navigate(R.id.jobsListFragment)
         }
+    }
+
+    private fun openGuestImport() {
+        if (!isAdded) return
+        findNavController().navigate(
+            R.id.guestImportFragment,
+            null,
+            NavOptions.Builder()
+                .setPopUpTo(R.id.jobsListFragment, false)
+                .build()
+        )
     }
 }

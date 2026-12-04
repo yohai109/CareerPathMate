@@ -35,7 +35,16 @@
         <action
             android:id="@+id/action_accountFragment_to_signUpFragment"
             app:destination="@id/signUpFragment" />
+        <action
+            android:id="@+id/action_accountFragment_to_guestImportFragment"
+            app:destination="@id/guestImportFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/guestImportFragment"
+        android:name="com.yohai.careerpathmate.screens.account.GuestImportFragment"
+        android:label="@string/guest_import_title"
+        tools:layout="@layout/fragment_guest_import" />
 
     <fragment
         android:id="@+id/signInFragment"
