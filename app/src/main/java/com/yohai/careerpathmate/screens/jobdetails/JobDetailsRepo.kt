@@ -43,7 +43,7 @@ class JobDetailsRepo @Inject constructor(
     fun currJob(
         id: String,
         token: WorkspaceToken = workspaceManager.current()
-    ): Flow<JobEntity> = jobsDao.getById(token.workspace.id, id)
+    ): Flow<JobEntity?> = jobsDao.observeById(token.workspace.id, id)
 
     fun steps(id: String, token: WorkspaceToken = workspaceManager.current()) =
         stepsDao.getStepsForJobId(token.workspace.id, id)

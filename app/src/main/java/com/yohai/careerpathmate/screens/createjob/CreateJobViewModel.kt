@@ -33,6 +33,9 @@ class CreateJobViewModel @Inject constructor(
     private val _saveState = MutableStateFlow<SaveState>(SaveState.Idle)
     val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
 
+    private val _recordGone = MutableStateFlow(false)
+    val recordGone: StateFlow<Boolean> = _recordGone.asStateFlow()
+
     init {
         viewModelScope.launch {
             workspaceManager.active.drop(1).collect {
@@ -41,6 +44,7 @@ class CreateJobViewModel @Inject constructor(
                 formWorkspace = workspaceManager.current()
                 jobToCreate = JobUiModel(companyName = "", description = "", contactName = "")
                 _saveState.value = SaveState.Idle
+                _recordGone.value = false
             }
         }
     }
@@ -53,6 +57,7 @@ class CreateJobViewModel @Inject constructor(
      * same row rather than creating a duplicate.
      */
     fun save() {
+        if (_recordGone.value) return
         val currentState = _saveState.value
         if (currentState == SaveState.Saving || currentState == SaveState.Success) return
 
@@ -88,15 +93,21 @@ class CreateJobViewModel @Inject constructor(
         }
     }
 
-    fun setJobId(jobId: String?, callback: () -> Unit) {
+    fun setJobId(jobId: String?, onRecordGone: () -> Unit = {}, callback: () -> Unit) {
         val token = workspaceManager.current()
         formWorkspace = token
         jobId?.let {
             viewModelScope.launch {
                 repo.getById(it, token).collect { collectedJob ->
                     if (workspaceManager.isActive(token)) {
-                        jobToCreate = JobUiModel(collectedJob)
-                        callback()
+                        if (collectedJob == null) {
+                            _recordGone.value = true
+                            onRecordGone()
+                        } else {
+                            _recordGone.value = false
+                            jobToCreate = JobUiModel(collectedJob)
+                            callback()
+                        }
                     }
                 }
             }

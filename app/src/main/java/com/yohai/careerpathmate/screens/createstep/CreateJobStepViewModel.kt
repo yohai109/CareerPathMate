@@ -38,6 +38,9 @@ class CreateJobStepViewModel @Inject constructor(
     private val _saveState = MutableStateFlow<SaveState>(SaveState.Idle)
     val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
 
+    private val _recordGone = MutableStateFlow(false)
+    val recordGone: StateFlow<Boolean> = _recordGone.asStateFlow()
+
     init {
         viewModelScope.launch {
             workspaceManager.active.drop(1).collect {
@@ -50,6 +53,7 @@ class CreateJobStepViewModel @Inject constructor(
                     jobId = ""
                 )
                 _saveState.value = SaveState.Idle
+                _recordGone.value = false
             }
         }
     }
@@ -67,14 +71,20 @@ class CreateJobStepViewModel @Inject constructor(
         )
     }
 
-    fun setStepId(id: String?, callback: () -> Unit) {
+    fun setStepId(id: String?, onRecordGone: () -> Unit = {}, callback: () -> Unit) {
         if (id != null) {
             val token = formWorkspace ?: workspaceManager.current()
             viewModelScope.launch {
-                createStepRepo.getStepById(id, token)?.let { step ->
+                createStepRepo.observeStepById(id, token).collect { step ->
                     if (workspaceManager.isActive(token)) {
-                        newStep = JobStepUiModel(step)
-                        callback()
+                        if (step == null) {
+                            _recordGone.value = true
+                            onRecordGone()
+                        } else {
+                            _recordGone.value = false
+                            newStep = JobStepUiModel(step)
+                            callback()
+                        }
                     }
                 }
             }
@@ -86,6 +96,7 @@ class CreateJobStepViewModel @Inject constructor(
      * successful save) are ignored; a stable step id makes retries replace the same row.
      */
     fun saveStep() {
+        if (_recordGone.value) return
         val currentState = _saveState.value
         if (currentState == SaveState.Saving || currentState == SaveState.Success) return
 

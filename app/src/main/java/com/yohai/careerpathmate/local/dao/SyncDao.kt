@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.yohai.careerpathmate.local.model.JobEntity
 import com.yohai.careerpathmate.local.model.JobStepEntity
+import com.yohai.careerpathmate.local.model.SyncConflictEntity
 import com.yohai.careerpathmate.local.model.SyncCursorEntity
 import com.yohai.careerpathmate.local.model.SyncEntityType
 import com.yohai.careerpathmate.local.model.SyncOperation
@@ -13,6 +14,7 @@ import com.yohai.careerpathmate.local.model.SyncOutboxEntity
 import com.yohai.careerpathmate.local.model.SyncOutboxStatus
 import com.yohai.careerpathmate.local.model.SyncRecordEntity
 import com.yohai.careerpathmate.local.model.SyncTombstoneEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class SyncDao {
@@ -33,6 +35,9 @@ abstract class SyncDao {
         workspaceId: String,
         status: SyncOutboxStatus = SyncOutboxStatus.Pending
     ): List<SyncOutboxEntity>
+
+    @Query("SELECT * FROM sync_outbox WHERE workspaceId = :workspaceId ORDER BY sequence")
+    abstract fun observeOutbox(workspaceId: String): Flow<List<SyncOutboxEntity>>
 
     @Query(
         "SELECT * FROM sync_outbox " +
@@ -167,6 +172,73 @@ abstract class SyncDao {
 
     @Query("SELECT * FROM sync_cursors WHERE workspaceId = :workspaceId")
     abstract suspend fun getCursor(workspaceId: String): SyncCursorEntity?
+
+    @Query("SELECT * FROM sync_cursors WHERE workspaceId = :workspaceId")
+    abstract fun observeCursor(workspaceId: String): Flow<SyncCursorEntity?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertConflict(conflict: SyncConflictEntity)
+
+    @Query(
+        "SELECT * FROM sync_conflicts WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun getConflict(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): SyncConflictEntity?
+
+    @Query("SELECT * FROM sync_conflicts WHERE workspaceId = :workspaceId ORDER BY updatedAt DESC")
+    abstract fun observeConflicts(workspaceId: String): Flow<List<SyncConflictEntity>>
+
+    @Query(
+        "SELECT * FROM sync_conflicts WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract fun observeConflict(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): Flow<SyncConflictEntity?>
+
+    @Query(
+        "UPDATE sync_conflicts SET localPayload = :localPayload, updatedAt = :updatedAt " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun updateConflictLocalPayload(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        localPayload: String,
+        updatedAt: Long
+    )
+
+    @Query(
+        "UPDATE sync_conflicts SET serverPayload = :serverPayload, " +
+            "serverRevision = :serverRevision, serverDeleted = :serverDeleted, " +
+            "updatedAt = :updatedAt WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun updateConflictServerSnapshot(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        serverPayload: String?,
+        serverRevision: Long,
+        serverDeleted: Boolean,
+        updatedAt: Long
+    )
+
+    @Query(
+        "DELETE FROM sync_conflicts WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun deleteConflict(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    )
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun upsertRecord(record: SyncRecordEntity)

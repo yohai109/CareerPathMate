@@ -17,6 +17,10 @@ abstract class StepsDao : BaseDao<JobStepEntity> {
     @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
     abstract suspend fun getStepById(workspaceId: String, id: String): JobStepEntity
 
+    /** Nullable so an editor can react when the step disappears remotely. */
+    @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
+    abstract fun observeStepById(workspaceId: String, id: String): Flow<JobStepEntity?>
+
     @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
     abstract suspend fun deleteById(workspaceId: String, id: String)
 }

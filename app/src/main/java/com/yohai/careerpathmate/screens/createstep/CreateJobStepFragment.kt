@@ -39,6 +39,7 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
     private val viewModel: CreateJobStepViewModel by viewModels()
     private var navigationHandled = false
     private var shownFailure: SaveState.Failure? = null
+    private var recordGoneSnackbar: Snackbar? = null
 
     override fun FragmentCreateJobStepBinding.initUI() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
@@ -115,6 +116,17 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.saveState.collect { state ->
                     binding?.let { renderSaveState(it, state) }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.recordGone.collect { gone ->
+                    binding?.let {
+                        it.createStepFab.isEnabled = false
+                        if (gone) showRecordGone(it)
+                    }
                 }
             }
         }
@@ -201,8 +213,21 @@ class CreateJobStepFragment : BaseFragment<FragmentCreateJobStepBinding>(
         val binding = binding ?: return
         val state = viewModel.saveState.value
         val canStartSave = state == SaveState.Idle || state is SaveState.Failure
-        binding.createStepFab.isEnabled =
-            canStartSave && viewModel.newStep.date != null && currentValidation().isValid
+        binding.createStepFab.isEnabled = !viewModel.recordGone.value &&
+            canStartSave &&
+            viewModel.newStep.date != null &&
+            currentValidation().isValid
+    }
+
+    private fun showRecordGone(binding: FragmentCreateJobStepBinding) {
+        if (recordGoneSnackbar?.isShown == true) return
+        recordGoneSnackbar = Snackbar.make(
+            binding.root,
+            R.string.step_record_gone_message,
+            Snackbar.LENGTH_INDEFINITE
+        ).setAction(R.string.back_to_jobs_action) {
+            navigateUpOnce()
+        }.also { it.show() }
     }
 
     private fun renderSaveState(

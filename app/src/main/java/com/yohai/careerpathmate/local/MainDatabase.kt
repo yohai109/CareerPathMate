@@ -8,6 +8,7 @@ import com.yohai.careerpathmate.local.dao.StepsDao
 import com.yohai.careerpathmate.local.dao.SyncDao
 import com.yohai.careerpathmate.local.model.JobEntity
 import com.yohai.careerpathmate.local.model.JobStepEntity
+import com.yohai.careerpathmate.local.model.SyncConflictEntity
 import com.yohai.careerpathmate.local.model.SyncCursorEntity
 import com.yohai.careerpathmate.local.model.SyncOutboxEntity
 import com.yohai.careerpathmate.local.model.SyncRecordEntity
@@ -16,14 +17,15 @@ import com.yohai.careerpathmate.local.typeconverters.DateTypeConverter
 import com.yohai.careerpathmate.local.typeconverters.SyncTypeConverters
 
 @Database(
-    version = 3,
+    version = 4,
     entities = [
         JobEntity::class,
         JobStepEntity::class,
         SyncOutboxEntity::class,
         SyncRecordEntity::class,
         SyncTombstoneEntity::class,
-        SyncCursorEntity::class
+        SyncCursorEntity::class,
+        SyncConflictEntity::class
     ],
     autoMigrations = [
     ]

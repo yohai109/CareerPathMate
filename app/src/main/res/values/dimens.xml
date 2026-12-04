@@ -20,4 +20,8 @@
     <dimen name="screenStateIconSize">48dp</dimen>
     <dimen name="screenStateSpacing">16dp</dimen>
     <dimen name="screenStatePadding">24dp</dimen>
+
+    <dimen name="syncSpacing">16dp</dimen>
+    <dimen name="syncSpacingSmall">8dp</dimen>
+    <dimen name="syncIndicatorMinHeight">48dp</dimen>
 </resources>

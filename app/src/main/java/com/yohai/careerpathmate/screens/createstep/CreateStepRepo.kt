@@ -8,6 +8,7 @@ import com.yohai.careerpathmate.local.workspace.WorkspaceToken
 import com.yohai.careerpathmate.sync.DirectTrackerWriter
 import com.yohai.careerpathmate.sync.TrackerWriter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -51,4 +52,9 @@ class CreateStepRepo @Inject constructor(
         if (!workspaceManager.isActive(token)) return@withContext null
         stepsDao.getStepById(token.workspace.id, id)
     }
+
+    fun observeStepById(
+        id: String,
+        token: WorkspaceToken = workspaceManager.current()
+    ): Flow<JobStepEntity?> = stepsDao.observeStepById(token.workspace.id, id)
 }
