@@ -31,8 +31,10 @@ values
         to_regclass('app_private.account_sync_state') is not null
         and to_regclass('app_private.sync_changes') is not null
         and to_regclass('app_private.deletion_markers') is not null
-        and to_regclass('app_private.processed_mutations') is not null,
-        'account_sync_state, sync_changes, deletion_markers, processed_mutations'
+        and to_regclass('app_private.processed_mutations') is not null
+        and to_regclass('app_private.account_deletion_state') is not null
+        and to_regclass('app_private.account_deletion_requests') is not null,
+        'account_sync_state, sync_changes, deletion_markers, processed_mutations, deletion state/requests'
     ),
     (
         'RLS enabled on client tables',
@@ -49,17 +51,18 @@ values
     (
         'RLS enabled on private tables',
         (
-            select count(*) = 4
+            select count(*) = 6
               from pg_class c
               join pg_namespace n on n.oid = c.relnamespace
              where n.nspname = 'app_private'
                and c.relname in (
                    'account_sync_state', 'sync_changes',
-                   'deletion_markers', 'processed_mutations'
+                   'deletion_markers', 'processed_mutations',
+                   'account_deletion_state', 'account_deletion_requests'
                )
                and c.relrowsecurity
         ),
-        'all private sync tables'
+        'all private sync and deletion tables'
     ),
     (
         'own-row select policies exist',
@@ -140,6 +143,33 @@ values
                and column_name = 'step_date'
         ),
         'public.steps.step_date'
+    ),
+    (
+        'trusted deletion RPCs are service-role only',
+        (
+            select count(*) = 4
+              from pg_proc p
+              join pg_namespace n on n.oid = p.pronamespace
+             where n.nspname = 'public'
+               and p.proname in (
+                   'service_begin_account_deletion',
+                   'service_purge_account_data',
+                   'service_finish_account_deletion',
+                   'service_get_account_deletion_status'
+               )
+               and p.prosecdef
+        )
+        and not has_function_privilege(
+            'authenticated',
+            'public.service_begin_account_deletion(uuid, uuid)',
+            'EXECUTE'
+        )
+        and has_function_privilege(
+            'service_role',
+            'public.service_begin_account_deletion(uuid, uuid)',
+            'EXECUTE'
+        ),
+        'service_begin/purge/finish/status'
     ),
     (
         'step parent ownership is composite',

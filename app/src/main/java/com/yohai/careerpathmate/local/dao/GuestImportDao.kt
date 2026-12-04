@@ -34,4 +34,15 @@ abstract class GuestImportDao {
         "DELETE FROM guest_import_items WHERE sessionId = :sessionId"
     )
     abstract suspend fun deleteItems(sessionId: String)
+
+    @Query(
+        "DELETE FROM guest_import_items WHERE sessionId IN (" +
+            "SELECT id FROM guest_import_sessions WHERE accountWorkspaceId = :workspaceId)"
+    )
+    abstract suspend fun deleteItemsForWorkspace(workspaceId: String)
+
+    @Query(
+        "DELETE FROM guest_import_sessions WHERE accountWorkspaceId = :workspaceId"
+    )
+    abstract suspend fun deleteSessionsForWorkspace(workspaceId: String)
 }

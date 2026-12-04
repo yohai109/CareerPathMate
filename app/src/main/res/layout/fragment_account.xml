@@ -260,6 +260,24 @@
                 android:minHeight="@dimen/minTouchTargetSize"
                 android:text="@string/account_guest_import_action" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/exportAccountButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/commonLargeMargin"
+                android:minHeight="@dimen/minTouchTargetSize"
+                android:text="@string/account_export_action" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/deleteAccountButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/minTouchTargetSize"
+                android:text="@string/account_delete_action"
+                android:textColor="?attr/colorError" />
+
             <TextView
                 android:id="@+id/pendingEmailChangeMessage"
                 android:layout_width="match_parent"

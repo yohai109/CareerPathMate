@@ -139,6 +139,22 @@
     <string name="account_sign_out_message">Any edits still waiting to sync stay saved privately on this device for this account. They will not be uploaded or shown to another account. Signing out stops sync immediately. Sign in again to resume them.</string>
     <string name="account_sign_out_confirm">Sign out</string>
     <string name="account_guest_import_action">Copy guest data…</string>
+    <string name="account_export_action">Export account data…</string>
+    <string name="account_export_disclosure_title">Export synced account data</string>
+    <string name="account_export_disclosure_message">This exports only jobs and steps that have already synced to this signed-in account. Pending or conflicting local edits are not included. Guest data, sign-in tokens and sync details are never included. Choose a JSON file destination next.</string>
+    <string name="account_export_saved">Account data exported.</string>
+    <string name="account_export_failed">Couldn\'t create the export. Check the destination and try again.</string>
+    <string name="account_delete_action">Delete account permanently…</string>
+    <string name="account_delete_title">Delete this account permanently?</string>
+    <string name="account_delete_message">This permanently deletes the synced jobs and steps for this account and removes the sign-in identity. Guest data and other accounts are not affected. This cannot be undone.</string>
+    <string name="account_delete_continue">Continue</string>
+    <string name="account_delete_verify_title">Verify it\'s you</string>
+    <string name="account_delete_verify_message">Enter your current password to confirm permanent deletion. This fresh sign-in is required by the server.</string>
+    <string name="account_delete_confirm">Delete permanently</string>
+    <string name="account_delete_in_progress">Account deletion is still in progress. Try again in a moment; your request is safe to retry.</string>
+    <string name="account_delete_failed">Account deletion didn\'t finish cleanly. The request is safe to retry. Check your connection and try again.</string>
+    <string name="account_delete_google_only_title">Add a password to delete this account</string>
+    <string name="account_delete_google_only_message">For your security, permanent deletion needs a fresh password check. Add a password to this Google account first, then return to delete it.</string>
 
     <string name="guest_import_title">Copy guest data</string>
     <string name="guest_import_loading">Loading guest data…</string>

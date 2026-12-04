@@ -15,6 +15,10 @@ fun AccountMessage.toUserMessage(context: Context): String = context.getString(
         AccountMessage.RateLimited -> R.string.auth_error_rate_limited
         AccountMessage.WeakPassword -> R.string.auth_error_weak_password
         AccountMessage.NotConfigured -> R.string.auth_error_not_configured
+        AccountMessage.ExportSaved -> R.string.account_export_saved
+        AccountMessage.ExportFailed -> R.string.account_export_failed
+        AccountMessage.DeletionInProgress -> R.string.account_delete_in_progress
+        AccountMessage.DeletionFailed -> R.string.account_delete_failed
         AccountMessage.Generic -> R.string.auth_error_generic
     }
 )
