@@ -172,5 +172,65 @@ object MainDatabaseMigrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /**
+     * Adds the explicit guest-import snapshot and resumable progress metadata. It never
+     * copies a guest row into an account workspace; only a confirmed import does that.
+     */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `guest_import_sessions` (
+                    `id` TEXT NOT NULL,
+                    `accountWorkspaceId` TEXT NOT NULL,
+                    `sourceWorkspaceId` TEXT NOT NULL,
+                    `status` TEXT NOT NULL,
+                    `totalJobs` INTEGER NOT NULL,
+                    `totalSteps` INTEGER NOT NULL,
+                    `copiedJobs` INTEGER NOT NULL,
+                    `copiedSteps` INTEGER NOT NULL,
+                    `syncedJobs` INTEGER NOT NULL,
+                    `syncedSteps` INTEGER NOT NULL,
+                    `lastError` TEXT,
+                    `createdAt` INTEGER NOT NULL,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_guest_import_sessions_accountWorkspaceId` " +
+                    "ON `guest_import_sessions` (`accountWorkspaceId`)"
+            )
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `guest_import_items` (
+                    `sessionId` TEXT NOT NULL,
+                    `entityType` TEXT NOT NULL,
+                    `sourceId` TEXT NOT NULL,
+                    `targetId` TEXT NOT NULL,
+                    `parentSourceId` TEXT,
+                    `parentTargetId` TEXT,
+                    `payload` TEXT NOT NULL,
+                    `position` INTEGER NOT NULL,
+                    `status` TEXT NOT NULL,
+                    `lastError` TEXT,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`sessionId`, `entityType`, `sourceId`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_guest_import_items_sessionId_status` " +
+                    "ON `guest_import_items` (`sessionId`, `status`)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_guest_import_items_sessionId_entityType_sourceId` " +
+                    "ON `guest_import_items` (`sessionId`, `entityType`, `sourceId`)"
+            )
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

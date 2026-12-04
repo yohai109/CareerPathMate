@@ -131,6 +131,27 @@
     <string name="account_sign_out_title">לצאת מהחשבון הזה?</string>
     <string name="account_sign_out_message">עריכות שעדיין ממתינות לסנכרון נשמרות באופן פרטי במכשיר הזה עבור החשבון. הן לא יועלו ולא יוצגו לחשבון אחר. היציאה עוצרת את הסנכרון מיד. התחברו שוב כדי להמשיך.</string>
     <string name="account_sign_out_confirm">יציאה</string>
+    <string name="account_guest_import_action">העתקת נתוני אורח…</string>
+
+    <string name="guest_import_title">העתקת נתוני אורח</string>
+    <string name="guest_import_loading">טוענים נתוני אורח…</string>
+    <string name="guest_import_target_account">חשבון יעד: %1$s</string>
+    <string name="guest_import_target_unknown">החשבון שאליו התחברתם</string>
+    <string name="guest_import_counts">%1$d משרות אורח ו-%2$d שלבי אורח</string>
+    <string name="guest_import_ready_message">אפשר להעתיק לחשבון הזה את המשרות והשלבים שיצרתם כאורח. שום דבר לא יועלה עד שתבחרו העתקה לחשבון.</string>
+    <string name="guest_import_queued_message">נתוני האורח הועתקו מקומית וממתינים להעלאה. סביבת האורח נשארת ללא שינוי.</string>
+    <string name="guest_import_in_progress_message">נתוני האורח מועתקים ומסתנכרנים לחשבון הזה.</string>
+    <string name="guest_import_completed_message">כל משרות ושלבי האורח הועתקו לחשבון הזה וסונכרנו.</string>
+    <string name="guest_import_failed_message">חלק מנתוני האורח לא הועתקו או לא סונכרנו. נתוני האורח לא השתנו. נסו שוב כשמוכנים.</string>
+    <string name="guest_import_empty_message">אין משרות אורח להעתקה. אפשר להמשיך למעקב.</string>
+    <string name="guest_import_not_signed_in">התחברו כדי להעתיק משרות אורח לחשבון.</string>
+    <string name="guest_import_progress_format">%1$d מתוך %2$d רשומות סונכרנו · %3$d הועתקו מקומית</string>
+    <string name="guest_import_progress">התקדמות ההעתקה</string>
+    <string name="guest_import_copy_action">העתקה לחשבון</string>
+    <string name="guest_import_not_now_action">לא עכשיו</string>
+    <string name="guest_import_retry_action">ניסיון העתקה נוסף</string>
+    <string name="guest_import_continue_action">המשך למעקב</string>
+    <string name="guest_import_guest_preserved_note">משרות האורח נשארות במכשיר ולא נמחקות. עריכות אורח מאוחרות לא יסונכרנו אוטומטית. יציאה מהחשבון לא הופכת נתוני חשבון לנתוני אורח.</string>
 
     <string name="sign_in_title">התחברות</string>
     <string name="sign_in_subtitle">השתמשו ב-Google או באימייל ובסיסמה של חשבון CareerPathMate.</string>

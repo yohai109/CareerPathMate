@@ -250,6 +250,7 @@ class AccessibilityLayoutTest {
             R.id.submitPasswordButton,
             R.id.retryProfileButton,
             R.id.signOutButton,
+            R.id.guestImportButton,
             R.id.returnToTrackerButton
         ).forEach { assertMinTouchTarget(account.findViewById(it)) }
 
@@ -258,6 +259,33 @@ class AccessibilityLayoutTest {
         callback.findViewById<View>(R.id.continueAsGuestButton).visibility = View.VISIBLE
         assertMinTouchTarget(callback.findViewById(R.id.newLinkButton))
         assertMinTouchTarget(callback.findViewById(R.id.continueAsGuestButton))
+    }
+
+    @Test
+    fun guestImportActionsStayLargeAndLabelled() {
+        val context = themedContext()
+        val root = inflate(R.layout.fragment_guest_import, context)
+        listOf(
+            R.id.copyButton,
+            R.id.retryButton,
+            R.id.notNowButton,
+            R.id.continueButton
+        ).forEach { id ->
+            val view = root.findViewById<View>(id)
+            view.visibility = View.VISIBLE
+            assertEquals(
+                context.getString(
+                    when (id) {
+                        R.id.copyButton -> R.string.guest_import_copy_action
+                        R.id.retryButton -> R.string.guest_import_retry_action
+                        R.id.notNowButton -> R.string.guest_import_not_now_action
+                        else -> R.string.guest_import_continue_action
+                    }
+                ),
+                (view as com.google.android.material.button.MaterialButton).text.toString()
+            )
+            assertMinTouchTarget(view)
+        }
     }
 
     @Test

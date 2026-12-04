@@ -138,6 +138,27 @@
     <string name="account_sign_out_title">Sign out of this account?</string>
     <string name="account_sign_out_message">Any edits still waiting to sync stay saved privately on this device for this account. They will not be uploaded or shown to another account. Signing out stops sync immediately. Sign in again to resume them.</string>
     <string name="account_sign_out_confirm">Sign out</string>
+    <string name="account_guest_import_action">Copy guest data…</string>
+
+    <string name="guest_import_title">Copy guest data</string>
+    <string name="guest_import_loading">Loading guest data…</string>
+    <string name="guest_import_target_account">Target account: %1$s</string>
+    <string name="guest_import_target_unknown">your signed-in account</string>
+    <string name="guest_import_counts">%1$d guest jobs and %2$d guest steps</string>
+    <string name="guest_import_ready_message">Copy the jobs and steps you created as a guest into this account. Nothing is uploaded until you choose Copy to account.</string>
+    <string name="guest_import_queued_message">Your guest records are copied locally and queued for upload. Your guest workspace is unchanged.</string>
+    <string name="guest_import_in_progress_message">Your guest records are being copied and synced to this account.</string>
+    <string name="guest_import_completed_message">All guest jobs and steps were copied to this account and synced.</string>
+    <string name="guest_import_failed_message">Some guest records could not be copied or synced. Your guest data is unchanged. Retry when you\'re ready.</string>
+    <string name="guest_import_empty_message">There are no guest jobs to copy. You can continue to the tracker.</string>
+    <string name="guest_import_not_signed_in">Sign in to copy guest jobs into an account.</string>
+    <string name="guest_import_progress_format">%1$d of %2$d records synced · %3$d copied locally</string>
+    <string name="guest_import_progress">Import progress</string>
+    <string name="guest_import_copy_action">Copy to account</string>
+    <string name="guest_import_not_now_action">Not now</string>
+    <string name="guest_import_retry_action">Retry import</string>
+    <string name="guest_import_continue_action">Continue to tracker</string>
+    <string name="guest_import_guest_preserved_note">Your guest jobs stay on this device and are not deleted. Later guest edits never sync automatically. Signing out does not turn account data into guest data.</string>
 
     <string name="sign_in_title">Sign in</string>
     <string name="sign_in_subtitle">Use Google or the email and password for your CareerPathMate account.</string>

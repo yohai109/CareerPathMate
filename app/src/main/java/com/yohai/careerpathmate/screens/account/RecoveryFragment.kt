@@ -120,11 +120,13 @@ class RecoveryFragment :
     private fun openTracker() {
         if (!isAdded) return
         val controller = findNavController()
-        if (!controller.popBackStack(R.id.jobsListFragment, false) &&
-            controller.currentDestination?.id != R.id.jobsListFragment
-        ) {
-            controller.navigate(R.id.jobsListFragment)
-        }
+        controller.navigate(
+            R.id.guestImportFragment,
+            null,
+            NavOptions.Builder()
+                .setPopUpTo(R.id.jobsListFragment, false)
+                .build()
+        )
     }
 
     private fun openSignIn() {

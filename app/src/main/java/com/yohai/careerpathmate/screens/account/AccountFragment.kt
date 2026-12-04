@@ -78,6 +78,11 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
         }
         retryProfileButton.setOnClickListener { viewModel.retryProfile() }
         signOutButton.setOnClickListener { confirmSignOut() }
+        guestImportButton.setOnClickListener {
+            findNavController().navigate(
+                AccountFragmentDirections.actionAccountFragmentToGuestImportFragment()
+            )
+        }
 
         listOf(
             newEmailInput,
@@ -200,6 +205,7 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
         retryProfileButton.isEnabled = enabled
         signOutButton.isEnabled = enabled
         returnToTrackerButton.isEnabled = enabled
+        guestImportButton.isEnabled = enabled
 
         val message = state.message
         accountMessage.isVisible = message != null

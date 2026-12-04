@@ -42,13 +42,13 @@ class MainDatabaseMigrationTest {
     }
 
     @Test
-    fun emptyV1Database_migratesToV4WithoutRows() = runBlocking {
+    fun emptyV1Database_migratesToV5WithoutRows() = runBlocking {
         val name = newDatabaseName()
         createV1Database(name)
 
         val database = openMigrated(name)
         try {
-            assertEquals(4, database.openHelper.readableDatabase.version)
+            assertEquals(5, database.openHelper.readableDatabase.version)
             assertEquals(
                 emptyList<String>(),
                 database.jobsDao().getAll(Workspace.GUEST_ID).first().map { it.id }
@@ -64,13 +64,17 @@ class MainDatabaseMigrationTest {
             database.openHelper.readableDatabase.query(
                 "SELECT * FROM sync_conflicts LIMIT 1"
             ).use { cursor -> assertEquals(0, cursor.count) }
+            assertNull(
+                database.guestImportDao()
+                    .getLatestSession(Workspace.account("account-a").id)
+            )
         } finally {
             database.close()
         }
     }
 
     @Test
-    fun populatedV1Database_preservesIdsLinksEnumsAndCalendarDaysInGuestWorkspaceAfterV3Migration() =
+    fun populatedV1Database_preservesIdsLinksEnumsAndCalendarDaysInGuestWorkspaceAfterV5Migration() =
         runBlocking {
             val name = newDatabaseName()
             createV1Database(name) {

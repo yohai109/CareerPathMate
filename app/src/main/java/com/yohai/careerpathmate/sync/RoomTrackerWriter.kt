@@ -46,6 +46,20 @@ interface TrackerWriter {
     suspend fun deleteJobs(ids: List<String>, token: WorkspaceToken)
 
     suspend fun deleteStep(id: String, token: WorkspaceToken)
+
+    /**
+     * Copies one complete guest job group into an account workspace and enqueues its creates.
+     *
+     * The whole group commits in one transaction. The method is idempotent for a retried
+     * import: a record that already has a local row, outbox mutation or server snapshot is
+     * left untouched, so a process death between the copy and progress bookkeeping cannot
+     * duplicate or overwrite it. It never writes guest rows.
+     */
+    suspend fun importJobGroup(
+        job: JobEntity,
+        steps: List<JobStepEntity>,
+        token: WorkspaceToken
+    )
 }
 
 /**
@@ -99,6 +113,21 @@ class DirectTrackerWriter(
     override suspend fun deleteStep(id: String, token: WorkspaceToken) {
         workspaceManager.requireActive(token)
         stepsDao?.deleteById(token.workspace.id, id)
+    }
+
+    override suspend fun importJobGroup(
+        job: JobEntity,
+        steps: List<JobStepEntity>,
+        token: WorkspaceToken
+    ) {
+        workspaceManager.requireActive(token)
+        val workspaceId = token.workspace.id
+        if (jobsDao?.countById(workspaceId, job.id) == 0) {
+            jobsDao?.upsert(job.copy(workspaceId = workspaceId))
+        }
+        steps.forEach { step ->
+            stepsDao?.upsert(step.copy(workspaceId = workspaceId))
+        }
     }
 }
 
@@ -244,6 +273,95 @@ class RoomTrackerWriter @Inject constructor(
         }
         if (!workspace.isGuest) trigger.onLocalMutation(workspace.id)
     }
+
+    override suspend fun importJobGroup(
+        job: JobEntity,
+        steps: List<JobStepEntity>,
+        token: WorkspaceToken
+    ) {
+        workspaceManager.requireActive(token)
+        val workspace = token.workspace
+        require(!workspace.isGuest) { "Guest import requires an account workspace" }
+        val workspaceId = workspace.id
+        val entity = job.copy(workspaceId = workspaceId)
+        var wrote = false
+
+        database.withTransaction {
+            if (isKnownRecord(workspaceId, SyncEntityType.Job, entity.id)) {
+                val tombstone = syncDao.getTombstone(workspaceId, SyncEntityType.Job, entity.id)
+                if (tombstone != null) {
+                    throw IllegalArgumentException("A deleted job cannot be imported")
+                }
+                if (!isAlreadyCopied(workspaceId, SyncEntityType.Job, entity.id)) {
+                    throw IllegalArgumentException("The target job id is already in use")
+                }
+            } else {
+                jobsDao.upsert(entity)
+                enqueueUpsert(
+                    workspaceId = workspaceId,
+                    entityType = SyncEntityType.Job,
+                    entityId = entity.id,
+                    parentId = null,
+                    payload = SyncPayloadCodec.encodeJob(entity)
+                )
+                wrote = true
+            }
+
+            steps.forEach { step ->
+                val stepEntity = step.copy(workspaceId = workspaceId)
+                val parent = syncDao.findJob(workspaceId, stepEntity.jobId)
+                    ?: throw IllegalArgumentException(
+                        "A step requires its imported parent job in the account workspace"
+                    )
+                if (isKnownRecord(workspaceId, SyncEntityType.Step, stepEntity.id)) {
+                    val tombstone = syncDao.getTombstone(
+                        workspaceId,
+                        SyncEntityType.Step,
+                        stepEntity.id
+                    )
+                    if (tombstone != null) {
+                        throw IllegalArgumentException("A deleted step cannot be imported")
+                    }
+                    if (!isAlreadyCopied(workspaceId, SyncEntityType.Step, stepEntity.id)) {
+                        throw IllegalArgumentException("The target step id is already in use")
+                    }
+                } else {
+                    stepsDao.upsert(stepEntity)
+                    enqueueUpsert(
+                        workspaceId = workspaceId,
+                        entityType = SyncEntityType.Step,
+                        entityId = stepEntity.id,
+                        parentId = parent.id,
+                        payload = SyncPayloadCodec.encodeStep(stepEntity)
+                    )
+                    wrote = true
+                }
+            }
+        }
+
+        if (wrote) trigger.onLocalMutation(workspaceId)
+    }
+
+    private suspend fun isKnownRecord(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): Boolean = when (entityType) {
+        SyncEntityType.Job -> syncDao.findJob(workspaceId, entityId) != null
+        SyncEntityType.Step -> syncDao.findStep(workspaceId, entityId) != null
+    } || syncDao.getRecord(workspaceId, entityType, entityId) != null ||
+        syncDao.getTombstone(workspaceId, entityType, entityId) != null ||
+        syncDao.countForEntity(workspaceId, entityType, entityId) > 0
+
+    private suspend fun isAlreadyCopied(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): Boolean = when (entityType) {
+        SyncEntityType.Job -> syncDao.findJob(workspaceId, entityId) != null
+        SyncEntityType.Step -> syncDao.findStep(workspaceId, entityId) != null
+    } || syncDao.getRecord(workspaceId, entityType, entityId) != null ||
+        syncDao.countForEntity(workspaceId, entityType, entityId) > 0
 
     private suspend fun enqueueUpsert(
         workspaceId: String,

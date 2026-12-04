@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.yohai.careerpathmate.MainActivity
 import com.yohai.careerpathmate.R
@@ -148,10 +149,12 @@ class SignInFragment : BaseFragment<FragmentSignInBinding>(FragmentSignInBinding
     private fun openTracker() {
         if (!isAdded) return
         val controller = findNavController()
-        if (!controller.popBackStack(R.id.jobsListFragment, false) &&
-            controller.currentDestination?.id != R.id.jobsListFragment
-        ) {
-            controller.navigate(R.id.jobsListFragment)
-        }
+        controller.navigate(
+            R.id.guestImportFragment,
+            null,
+            NavOptions.Builder()
+                .setPopUpTo(R.id.jobsListFragment, false)
+                .build()
+        )
     }
 }
