@@ -1,6 +1,7 @@
 package com.yohai.careerpathmate.screens.account
 
 import android.view.inputmethod.EditorInfo
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
@@ -13,6 +14,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yohai.careerpathmate.MainActivity
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
+import com.yohai.careerpathmate.databinding.DialogDeleteAccountBinding
 import com.yohai.careerpathmate.databinding.FragmentAccountBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -21,6 +23,16 @@ import kotlinx.coroutines.launch
 class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBinding::inflate) {
 
     private val viewModel: AccountViewModel by viewModels()
+
+    private val createExportDocument = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) {
+            viewModel.cancelExport()
+        } else {
+            viewModel.writeExport(uri)
+        }
+    }
 
     override fun initArguments() {
         (activity as? MainActivity)?.setToolbarTitle(R.string.account_title)
@@ -78,6 +90,8 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
         }
         retryProfileButton.setOnClickListener { viewModel.retryProfile() }
         signOutButton.setOnClickListener { confirmSignOut() }
+        exportAccountButton.setOnClickListener { confirmExport() }
+        deleteAccountButton.setOnClickListener { confirmDeleteAccount() }
         guestImportButton.setOnClickListener {
             findNavController().navigate(
                 AccountFragmentDirections.actionAccountFragmentToGuestImportFragment()
@@ -100,6 +114,18 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
                     binding?.render(state)
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.events.collect { event ->
+                    when (event) {
+                        is AccountEvent.LaunchExportPicker ->
+                            createExportDocument.launch(event.suggestedFileName)
+
+                        AccountEvent.AccountDeleted -> returnToTracker()
+                    }
                 }
             }
         }
@@ -190,8 +216,9 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
             )
         }
 
-        accountActionProgress.isVisible = state.submitting
-        val enabled = !state.submitting
+        accountActionProgress.isVisible = state.submitting || state.exporting ||
+            state.deletingAccount
+        val enabled = !state.submitting && !state.exporting && !state.deletingAccount
         editDisplayNameButton.isEnabled = enabled
         saveDisplayNameButton.isEnabled = enabled
         cancelDisplayNameButton.isEnabled = enabled
@@ -204,6 +231,8 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
         cancelPasswordButton.isEnabled = enabled
         retryProfileButton.isEnabled = enabled
         signOutButton.isEnabled = enabled
+        exportAccountButton.isEnabled = enabled
+        deleteAccountButton.isEnabled = enabled
         returnToTrackerButton.isEnabled = enabled
         guestImportButton.isEnabled = enabled
 
@@ -253,6 +282,72 @@ class AccountFragment : BaseFragment<FragmentAccountBinding>(FragmentAccountBind
                 viewModel.signOut()
             }
             .show()
+    }
+
+    private fun confirmExport() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.account_export_disclosure_title)
+            .setMessage(R.string.account_export_disclosure_message)
+            .setNegativeButton(R.string.cancel_action, null)
+            .setPositiveButton(R.string.account_export_action) { _, _ ->
+                viewModel.requestExport()
+            }
+            .show()
+    }
+
+    private fun confirmDeleteAccount() {
+        val state = viewModel.state.value
+        if (!state.signedIn) return
+        if (state.canAddPassword) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.account_delete_google_only_title)
+                .setMessage(R.string.account_delete_google_only_message)
+                .setNegativeButton(R.string.cancel_action, null)
+                .setPositiveButton(R.string.account_add_password_action) { _, _ ->
+                    viewModel.beginPasswordChange()
+                }
+                .show()
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.account_delete_title)
+            .setMessage(R.string.account_delete_message)
+            .setNegativeButton(R.string.cancel_action, null)
+            .setPositiveButton(R.string.account_delete_continue) { _, _ ->
+                promptDeletePassword()
+            }
+            .show()
+    }
+
+    private fun promptDeletePassword() {
+        val dialogBinding = DialogDeleteAccountBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.account_delete_verify_title)
+            .setMessage(R.string.account_delete_verify_message)
+            .setView(dialogBinding.root)
+            .setNegativeButton(R.string.cancel_action, null)
+            .setPositiveButton(R.string.account_delete_confirm, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    val password = dialogBinding.deletePasswordInput.text?.toString().orEmpty()
+                    if (password.isEmpty()) {
+                        dialogBinding.deletePasswordInputLayout.error =
+                            getString(R.string.error_field_required)
+                    } else {
+                        dialogBinding.deletePasswordInputLayout.error = null
+                        dialogBinding.deletePasswordInput.text?.clear()
+                        dialog.dismiss()
+                        viewModel.deleteAccount(password)
+                    }
+                }
+        }
+        dialog.setOnDismissListener {
+            dialogBinding.deletePasswordInput.text?.clear()
+        }
+        dialog.show()
     }
 
     private fun returnToTracker() {

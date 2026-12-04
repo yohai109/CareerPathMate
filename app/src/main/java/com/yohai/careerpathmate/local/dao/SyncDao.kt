@@ -40,6 +40,16 @@ abstract class SyncDao {
     abstract fun observeOutbox(workspaceId: String): Flow<List<SyncOutboxEntity>>
 
     @Query(
+        "SELECT * FROM sync_outbox WHERE workspaceId = :workspaceId " +
+            "AND status IN (:pending, :failed) ORDER BY sequence"
+    )
+    abstract suspend fun getUnsyncedOutbox(
+        workspaceId: String,
+        pending: SyncOutboxStatus = SyncOutboxStatus.Pending,
+        failed: SyncOutboxStatus = SyncOutboxStatus.Failed
+    ): List<SyncOutboxEntity>
+
+    @Query(
         "SELECT * FROM sync_outbox " +
             "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
             "AND entityId = :entityId AND status = :status " +
@@ -216,6 +226,9 @@ abstract class SyncDao {
     @Query("SELECT * FROM sync_conflicts WHERE workspaceId = :workspaceId ORDER BY updatedAt DESC")
     abstract fun observeConflicts(workspaceId: String): Flow<List<SyncConflictEntity>>
 
+    @Query("SELECT * FROM sync_conflicts WHERE workspaceId = :workspaceId ORDER BY updatedAt DESC")
+    abstract suspend fun getConflicts(workspaceId: String): List<SyncConflictEntity>
+
     @Query(
         "SELECT * FROM sync_conflicts WHERE workspaceId = :workspaceId " +
             "AND entityType = :entityType AND entityId = :entityId"
@@ -352,4 +365,27 @@ abstract class SyncDao {
         entityType: SyncEntityType,
         entityIds: List<String>
     ): List<String>
+
+    // Account deletion cleanup. Every query names the workspace so guest and other
+    // account workspaces are never touched.
+    @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteAllStepsForWorkspace(workspaceId: String)
+
+    @Query("DELETE FROM jobs WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteAllJobsForWorkspace(workspaceId: String)
+
+    @Query("DELETE FROM sync_outbox WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteOutboxForWorkspace(workspaceId: String)
+
+    @Query("DELETE FROM sync_records WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteRecordsForWorkspace(workspaceId: String)
+
+    @Query("DELETE FROM sync_tombstones WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteTombstonesForWorkspace(workspaceId: String)
+
+    @Query("DELETE FROM sync_cursors WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteCursorForWorkspace(workspaceId: String)
+
+    @Query("DELETE FROM sync_conflicts WHERE workspaceId = :workspaceId")
+    abstract suspend fun deleteConflictsForWorkspace(workspaceId: String)
 }

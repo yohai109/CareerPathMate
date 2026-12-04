@@ -42,6 +42,14 @@ interface AuthService {
      */
     suspend fun signOut(): AuthActionResult
 
+    /**
+     * Proves user presence immediately before destructive account deletion. Email/password
+     * identities must supply the current password; Google-only identities must add a password
+     * first (or use the normal password flow) so the same proof exists.
+     */
+    suspend fun reauthenticateForDeletion(currentPassword: String?): AuthActionResult =
+        AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+
     fun pendingEmail(): String?
     fun pendingRecoveryEmail(): String?
     fun pendingPurpose(): PendingAuthFlow?

@@ -119,6 +119,9 @@ jobs:
         DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/careerpathmate_test
       run: ./scripts/test-supabase-sql.sh
 
+    - name: Run account-deletion edge-function contract tests
+      run: ./scripts/test-supabase-functions.sh
+
   release-r8:
     # Unsigned release validation for main and release tags. A manual signed
     # dispatch uses release-signed instead so the two release jobs never build

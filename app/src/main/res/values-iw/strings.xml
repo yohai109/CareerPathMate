@@ -132,6 +132,22 @@
     <string name="account_sign_out_message">עריכות שעדיין ממתינות לסנכרון נשמרות באופן פרטי במכשיר הזה עבור החשבון. הן לא יועלו ולא יוצגו לחשבון אחר. היציאה עוצרת את הסנכרון מיד. התחברו שוב כדי להמשיך.</string>
     <string name="account_sign_out_confirm">יציאה</string>
     <string name="account_guest_import_action">העתקת נתוני אורח…</string>
+    <string name="account_export_action">ייצוא נתוני החשבון…</string>
+    <string name="account_export_disclosure_title">ייצוא נתונים מסונכרנים של החשבון</string>
+    <string name="account_export_disclosure_message">הייצוא כולל רק משרות ושלבים שכבר סונכרנו לחשבון המחובר. עריכות מקומיות שממתינות או נמצאות בקונפליקט אינן נכללות. נתוני אורח, אסימוני התחברות ופרטי סנכרון אינם נכללים לעולם. בשלב הבא בחרו יעד לקובץ JSON.</string>
+    <string name="account_export_saved">נתוני החשבון יוצאו.</string>
+    <string name="account_export_failed">לא ניתן ליצור את הייצוא. בדקו את היעד ונסו שוב.</string>
+    <string name="account_delete_action">מחיקת החשבון לצמיתות…</string>
+    <string name="account_delete_title">למחוק את החשבון הזה לצמיתות?</string>
+    <string name="account_delete_message">הפעולה תמחק לצמיתות את המשרות והשלבים המסונכרנים של החשבון ותסיר את זהות ההתחברות. נתוני אורח וחשבונות אחרים לא ייפגעו. לא ניתן לבטל את הפעולה.</string>
+    <string name="account_delete_continue">המשך</string>
+    <string name="account_delete_verify_title">אימות זהות</string>
+    <string name="account_delete_verify_message">הזינו את הסיסמה הנוכחית כדי לאשר מחיקה לצמיתות. השרת דורש התחברות טרייה.</string>
+    <string name="account_delete_confirm">מחיקה לצמיתות</string>
+    <string name="account_delete_in_progress">מחיקת החשבון עדיין מתבצעת. נסו שוב בעוד רגע; בטוח לחזור על הבקשה.</string>
+    <string name="account_delete_failed">מחיקת החשבון לא הושלמה באופן מלא. בטוח לחזור על הבקשה. בדקו את החיבור ונסו שוב.</string>
+    <string name="account_delete_google_only_title">הוסיפו סיסמה כדי למחוק את החשבון</string>
+    <string name="account_delete_google_only_message">מטעמי אבטחה, מחיקה לצמיתות דורשת אימות סיסמה טרי. הוסיפו סיסמה לחשבון Google הזה, ואז חזרו למחוק אותו.</string>
 
     <string name="guest_import_title">העתקת נתוני אורח</string>
     <string name="guest_import_loading">טוענים נתוני אורח…</string>

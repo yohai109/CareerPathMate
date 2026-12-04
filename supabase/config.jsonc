@@ -36,6 +36,15 @@
     "port": 54323
   },
 
+  "functions": {
+    // The deletion function verifies the caller JWT itself for delete/status.
+    // Its capability-style status action must work after the Auth identity has
+    // been removed, so the platform JWT gate cannot be the only check.
+    "delete-account": {
+      "verify_jwt": false
+    }
+  },
+
   "auth": {
     "enabled": true,
     "site_url": "http://127.0.0.1:3000",

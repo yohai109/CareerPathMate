@@ -82,9 +82,23 @@ under `app/src`.
 
    `verify.sql` is read-only apart from a session-local temporary table. It
    checks tables, RLS, policies, grants, mutation RPCs, the composite step
-   parent key and the new-user profile trigger.
+   parent key, deletion protection and the new-user profile trigger.
 
-6. Configure Auth URL settings for staging (see below), then create two test
+6. Deploy the trusted account-deletion function with its service-role secret
+   supplied only by the function environment:
+
+   ```bash
+   # supabase/.env.production is ignored and lives only on the operator machine.
+   supabase secrets set --env-file supabase/.env.production
+   supabase functions deploy delete-account
+   ```
+
+   The Android app never sees `SUPABASE_SERVICE_ROLE_KEY`. Function secrets are
+   environment-specific and must not be printed in CI logs or committed. See
+   [../../docs/account-data.md](../../docs/account-data.md) for the deletion
+   contract and retry semantics.
+
+7. Configure Auth URL settings for staging (see below), then create two test
    accounts and run the two-account isolation checks from the implementation
    plan. Do not upload real user data to staging.
 
@@ -160,3 +174,19 @@ Issue #64 can only be fully closed after an authorized operator:
 
 Until those actions are done, the repository foundation and Auth configuration
 templates are complete but the hosted acceptance criteria are not.
+
+## What remains external for #70
+
+Account export is device-side and covered by Android tests. Permanent deletion
+additionally requires an authorized operator to:
+
+1. Set the `delete-account` function environment (`SUPABASE_URL`,
+   `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) without committing it.
+2. Deploy `supabase/functions/delete-account` and apply the new migration.
+3. Verify old-session write blocking, fresh-auth rejection, purge, Auth identity
+   removal, lost-response retry and second-device cleanup against staging.
+4. Publish an actual privacy policy (#43) and Play Console Data safety
+   declaration (#44) that match the shipped behavior.
+
+No hosted deployment, policy acceptance or Play declaration is claimed by the
+repository change.

@@ -1,5 +1,6 @@
 package com.yohai.careerpathmate.auth
 
+import com.yohai.careerpathmate.accountdata.DeletedAccountReconciler
 import com.yohai.careerpathmate.local.workspace.Workspace
 import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.sync.OfflineSyncScheduler
@@ -23,8 +24,31 @@ class AuthRepository @Inject constructor(
     private val store: AuthSessionStore,
     private val config: AuthConfig,
     private val workspaceManager: WorkspaceManager,
-    private val syncScheduler: OfflineSyncScheduler
+    private val syncScheduler: OfflineSyncScheduler,
+    private val deletedAccountReconciler: DeletedAccountReconciler
 ) : AuthService {
+
+    /**
+     * Source-compatible constructor for tests and lightweight callers that do not need
+     * deleted-account reconciliation. Production Hilt injection always uses the primary
+     * constructor above.
+     */
+    constructor(
+        api: AuthApi,
+        store: AuthSessionStore,
+        config: AuthConfig,
+        workspaceManager: WorkspaceManager,
+        syncScheduler: OfflineSyncScheduler
+    ) : this(
+        api,
+        store,
+        config,
+        workspaceManager,
+        syncScheduler,
+        object : DeletedAccountReconciler {
+            override suspend fun purgeIfVerifiedDeleted(accountId: String): Boolean = false
+        }
+    )
 
     private val mutex = Mutex()
     private val _sessionState = MutableStateFlow<AuthSessionState>(AuthSessionState.Loading)
@@ -89,6 +113,12 @@ class AuthRepository @Inject constructor(
                     if (refreshed.failure !is AuthFailure.Offline &&
                         refreshed.failure !is AuthFailure.Server
                     ) {
+                        // Another device may have permanently deleted this account. Only a
+                        // trusted status receipt for the deterministic request id authorizes
+                        // clearing the matching local workspace.
+                        runCatching {
+                            deletedAccountReconciler.purgeIfVerifiedDeleted(stored.userId)
+                        }
                         clearStoredSession()
                     }
                     _sessionState.value = AuthSessionState.Guest
@@ -494,6 +524,40 @@ class AuthRepository @Inject constructor(
         workspaceManager.signOut()
         _sessionState.value = AuthSessionState.Guest
         AuthActionResult.Success
+    }
+
+    override suspend fun reauthenticateForDeletion(
+        currentPassword: String?
+    ): AuthActionResult = mutex.withLock {
+        if (!config.isConfigured) return AuthActionResult.Failure(AuthFailure.NotConfigured)
+        val session = currentSession()
+            ?: return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        if (!session.user.hasEmailPasswordIdentity) {
+            // A Google-only identity must add a password first; the settings screen offers
+            // that action. This keeps the same strong user-presence proof for deletion.
+            return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        }
+        val email = session.user.email
+            ?: return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        if (currentPassword.isNullOrEmpty()) {
+            return AuthActionResult.Failure(AuthFailure.ReauthenticationRequired)
+        }
+        return when (val result = api.signIn(email, currentPassword)) {
+            is AuthOutcome.Success -> {
+                if (result.value.user.id != session.user.id) {
+                    // Never let a deletion reauthentication switch the active account.
+                    AuthActionResult.Failure(AuthFailure.InvalidCredentials)
+                } else {
+                    val fresh = result.value.copy(
+                        user = mergeUser(session.user, result.value.user)
+                    )
+                    publishUser(fresh, fresh.user)
+                    AuthActionResult.Success
+                }
+            }
+
+            is AuthOutcome.Failure -> AuthActionResult.Failure(result.failure)
+        }
     }
 
     override fun pendingEmail(): String? =

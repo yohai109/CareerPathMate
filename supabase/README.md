@@ -22,6 +22,8 @@ for the operator steps and outstanding external actions.
 | `migrations/` | Versioned schema, RLS, privileges and mutation functions. Apply in filename order. |
 | `tests/bootstrap.sql` | Test-only auth/role/assertion harness; never applied to production. |
 | `tests/foundation.sql` | Acceptance checks for ownership, RLS, revisions, idempotency, deletion markers and private sync state. |
+| `tests/zz_account_deletion.sql` | #70 old-session blocking, trusted purge, cross-account isolation and deletion-receipt retries. |
+| `functions/delete-account/` | Trusted edge function that owns the service-role environment; client calls only with its own JWT. |
 | `verify.sql` | Read-only deployment check to run against staging/production after `db push`. |
 | `config.jsonc` | Local Supabase CLI configuration, including Auth confirmations, templates and rate limits. Hosted project refs/secrets live outside the repo. |
 | `auth/config.staging.example.jsonc` | Staging-only Auth reference fragment with placeholders and `env(...)` secret names. |
@@ -40,15 +42,20 @@ the foundation tables already exist, so it cannot overwrite a real project.
 
 ```bash
 ./scripts/test-supabase-auth-config.sh
+./scripts/test-supabase-functions.sh
 DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/careerpathmate_test \
   ./scripts/test-supabase-sql.sh
 ```
 
 CI runs the SQL suite against a `postgres:17` service container (see
 `.github/workflows/ci.yml`); that runner invokes the Auth configuration checks
-first. The suites also check that no service-role reference exists under
-`app/src`, that no real `.env` file is tracked, and that the Auth templates and
-environment references contain placeholders only.
+first and the deletion edge-function contract tests after the SQL suite. The
+suites also check that no service-role reference exists under `app/src`, that no
+real `.env` file is tracked, and that the Auth templates and environment
+references contain placeholders only.
+
+Account export and deletion behavior, exclusions and the remaining hosted
+operator gates are documented in [../docs/account-data.md](../docs/account-data.md).
 
 ## Apply to a hosted project
 

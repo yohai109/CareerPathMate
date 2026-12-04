@@ -40,6 +40,17 @@ harness in `app_test`. It is not a production migration.
   markers/events, and rejects edits, new children and ID resurrection.
 - Step dates remain `date` values and keep the selected calendar day.
 - `app_private` sync tables are inaccessible to client roles.
+- A closing account cannot write or sync even with an already-issued JWT.
+- The trusted service-role path purges only that account, leaves another
+  account intact, and keeps a completed deletion receipt after Auth deletion.
+- Retrying the same deletion request after the Auth identity is gone is
+  idempotent, and the old JWT is rejected.
+
+The deletion edge-function contract is checked separately:
+
+```bash
+./scripts/test-supabase-functions.sh
+```
 
 ## Run
 

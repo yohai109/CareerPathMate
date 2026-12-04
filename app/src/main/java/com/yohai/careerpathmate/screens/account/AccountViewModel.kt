@@ -1,7 +1,15 @@
 package com.yohai.careerpathmate.screens.account
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yohai.careerpathmate.accountdata.AccountDeletionOutcome
+import com.yohai.careerpathmate.accountdata.AccountDeletionService
+import com.yohai.careerpathmate.accountdata.AccountExportOutcome
+import com.yohai.careerpathmate.accountdata.AccountExportSnapshot
+import com.yohai.careerpathmate.accountdata.AccountExportWriteResult
+import com.yohai.careerpathmate.accountdata.AccountExportWriter
+import com.yohai.careerpathmate.accountdata.AccountExporter
 import com.yohai.careerpathmate.auth.AuthActionResult
 import com.yohai.careerpathmate.auth.AuthFailure
 import com.yohai.careerpathmate.auth.AuthService
@@ -13,8 +21,10 @@ import com.yohai.careerpathmate.validation.AuthValidation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -37,7 +47,16 @@ enum class AccountMessage {
     RateLimited,
     WeakPassword,
     NotConfigured,
+    ExportSaved,
+    ExportFailed,
+    DeletionInProgress,
+    DeletionFailed,
     Generic
+}
+
+sealed interface AccountEvent {
+    data class LaunchExportPicker(val suggestedFileName: String) : AccountEvent
+    data object AccountDeleted : AccountEvent
 }
 
 data class AccountUiState(
@@ -59,6 +78,8 @@ data class AccountUiState(
     val currentPasswordError: AuthFieldError? = null,
     val errors: AuthFieldErrors = AuthFieldErrors(),
     val submitting: Boolean = false,
+    val exporting: Boolean = false,
+    val deletingAccount: Boolean = false,
     val message: AccountMessage? = null,
     val messageIsError: Boolean = true,
     val showProfileRetry: Boolean = false,
@@ -67,8 +88,19 @@ data class AccountUiState(
 
 @HiltViewModel
 class AccountViewModel @Inject constructor(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val exporter: AccountExporter,
+    private val exportWriter: AccountExportWriter,
+    private val deletionService: AccountDeletionService
 ) : ViewModel() {
+
+    /** Test/lightweight constructor; production Hilt always injects the full lifecycle. */
+    constructor(authService: AuthService) : this(
+        authService,
+        UnavailableExporter,
+        UnavailableExportWriter,
+        UnavailableDeletionService
+    )
 
     private data class LocalState(
         val userId: String? = null,
@@ -81,13 +113,18 @@ class AccountViewModel @Inject constructor(
         val currentPasswordError: AuthFieldError? = null,
         val errors: AuthFieldErrors = AuthFieldErrors(),
         val submitting: Boolean = false,
+        val exporting: Boolean = false,
+        val deletingAccount: Boolean = false,
         val message: AccountMessage? = null,
         val messageIsError: Boolean = true,
         val pendingEmailChange: String? = null
     )
 
     private val local = MutableStateFlow(LocalState())
+    private val _events = MutableSharedFlow<AccountEvent>(extraBufferCapacity = 2)
+    val events = _events.asSharedFlow()
     private var observedUserId: String? = null
+    private var preparedExport: AccountExportSnapshot? = null
 
     val state: StateFlow<AccountUiState> = combine(
         authService.sessionState,
@@ -341,6 +378,168 @@ class AccountViewModel @Inject constructor(
         }
     }
 
+    fun requestExport() {
+        val current = state.value
+        if (!current.signedIn || current.submitting || current.exporting) return
+        preparedExport = null
+        local.update {
+            it.copy(exporting = true, message = null, showProfileRetry = false)
+        }
+        viewModelScope.launch {
+            val outcome = try {
+                exporter.prepare()
+            } catch (_: Exception) {
+                AccountExportOutcome.Failed("export_failed")
+            }
+            when (outcome) {
+                is AccountExportOutcome.Ready -> {
+                    preparedExport = outcome.snapshot
+                    local.update { it.copy(exporting = false) }
+                    _events.emit(
+                        AccountEvent.LaunchExportPicker(outcome.snapshot.fileName)
+                    )
+                }
+
+                AccountExportOutcome.NotSignedIn,
+                AccountExportOutcome.WorkspaceChanged -> {
+                    local.update {
+                        it.copy(
+                            exporting = false,
+                            message = AccountMessage.ExportFailed,
+                            messageIsError = true
+                        )
+                    }
+                }
+
+                is AccountExportOutcome.Failed -> {
+                    local.update {
+                        it.copy(
+                            exporting = false,
+                            message = AccountMessage.ExportFailed,
+                            messageIsError = true
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun writeExport(uri: Uri) {
+        val snapshot = preparedExport
+        if (snapshot == null) {
+            local.update {
+                it.copy(
+                    exporting = false,
+                    message = AccountMessage.ExportFailed,
+                    messageIsError = true
+                )
+            }
+            return
+        }
+        preparedExport = null
+        local.update {
+            it.copy(exporting = true, message = null, showProfileRetry = false)
+        }
+        viewModelScope.launch {
+            val outcome = try {
+                exportWriter.write(uri, snapshot.json)
+            } catch (_: Exception) {
+                AccountExportWriteResult.Failed("write_failed")
+            }
+            local.update {
+                it.copy(
+                    exporting = false,
+                    message = when (outcome) {
+                        AccountExportWriteResult.Success -> AccountMessage.ExportSaved
+                        AccountExportWriteResult.Cancelled -> null
+                        is AccountExportWriteResult.Failed -> AccountMessage.ExportFailed
+                    },
+                    messageIsError = outcome !is AccountExportWriteResult.Success
+                )
+            }
+        }
+    }
+
+    fun cancelExport() {
+        preparedExport = null
+        local.update { it.copy(exporting = false) }
+    }
+
+    fun deleteAccount(currentPassword: String?) {
+        val current = state.value
+        if (!current.signedIn || current.submitting || current.deletingAccount) return
+        local.update {
+            it.copy(
+                submitting = true,
+                deletingAccount = true,
+                message = null,
+                showProfileRetry = false
+            )
+        }
+        viewModelScope.launch {
+            val outcome = try {
+                deletionService.deleteAccount(currentPassword)
+            } catch (_: Exception) {
+                AccountDeletionOutcome.Failed("delete_failed")
+            }
+            when (outcome) {
+                AccountDeletionOutcome.Completed -> {
+                    preparedExport = null
+                    local.value = LocalState()
+                    _events.emit(AccountEvent.AccountDeleted)
+                }
+
+                AccountDeletionOutcome.NeedsFreshAuthentication -> {
+                    local.update {
+                        it.copy(
+                            submitting = false,
+                            deletingAccount = false,
+                            message = AccountMessage.ReauthenticationRequired,
+                            messageIsError = true
+                        )
+                    }
+                }
+
+                AccountDeletionOutcome.InProgress -> {
+                    local.update {
+                        it.copy(
+                            submitting = false,
+                            deletingAccount = false,
+                            message = AccountMessage.DeletionInProgress,
+                            messageIsError = false
+                        )
+                    }
+                }
+
+                AccountDeletionOutcome.Offline -> {
+                    local.update {
+                        it.copy(
+                            submitting = false,
+                            deletingAccount = false,
+                            message = AccountMessage.Offline,
+                            messageIsError = true
+                        )
+                    }
+                }
+
+                AccountDeletionOutcome.NotSignedIn -> {
+                    local.value = LocalState()
+                }
+
+                is AccountDeletionOutcome.Failed -> {
+                    local.update {
+                        it.copy(
+                            submitting = false,
+                            deletingAccount = false,
+                            message = AccountMessage.DeletionFailed,
+                            messageIsError = true
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     private fun loadProfile() {
         val loadingUserId = observedUserId ?: return
         local.update {
@@ -475,6 +674,8 @@ class AccountViewModel @Inject constructor(
                         AuthFieldErrors()
                     },
                     submitting = localBelongsToUser && localState.submitting,
+                    exporting = localBelongsToUser && localState.exporting,
+                    deletingAccount = localBelongsToUser && localState.deletingAccount,
                     message = if (localBelongsToUser) localState.message else null,
                     messageIsError = localState.messageIsError,
                     showProfileRetry = localBelongsToUser && localState.showProfileRetry,
@@ -511,4 +712,19 @@ internal fun AuthFailure.toAccountMessage(): AccountMessage = when (this) {
     AuthFailure.WeakPassword -> AccountMessage.WeakPassword
     AuthFailure.NotConfigured -> AccountMessage.NotConfigured
     else -> AccountMessage.Generic
+}
+
+private object UnavailableExporter : AccountExporter {
+    override suspend fun prepare(): AccountExportOutcome =
+        AccountExportOutcome.Failed("not_available")
+}
+
+private object UnavailableExportWriter : AccountExportWriter {
+    override suspend fun write(uri: Uri, content: String): AccountExportWriteResult =
+        AccountExportWriteResult.Failed("not_available")
+}
+
+private object UnavailableDeletionService : AccountDeletionService {
+    override suspend fun deleteAccount(currentPassword: String?): AccountDeletionOutcome =
+        AccountDeletionOutcome.Failed("not_available")
 }
