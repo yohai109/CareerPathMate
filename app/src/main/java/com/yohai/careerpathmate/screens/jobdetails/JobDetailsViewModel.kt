@@ -79,12 +79,16 @@ class JobDetailsViewModel @Inject constructor(
                 repo.steps(jobId, token),
                 pendingStepDeletion
             ) { job, steps, pending ->
-                JobDetailsUiState.Content(
-                    job = JobUiModel(job),
-                    steps = steps
-                        .filter { it.id != pending?.id }
-                        .map(::JobStepUiModel)
-                )
+                if (job == null) {
+                    JobDetailsUiState.RecordGone
+                } else {
+                    JobDetailsUiState.Content(
+                        job = JobUiModel(job),
+                        steps = steps
+                            .filter { it.id != pending?.id }
+                            .map(::JobStepUiModel)
+                    )
+                }
             }
             contentFlow.catch { emit(JobDetailsUiState.Error) }
         }

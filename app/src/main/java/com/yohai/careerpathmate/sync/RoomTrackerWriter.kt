@@ -252,6 +252,20 @@ class RoomTrackerWriter @Inject constructor(
         parentId: String?,
         payload: String
     ) {
+        val conflict = syncDao.getConflict(workspaceId, entityType, entityId)
+        if (conflict != null) {
+            // The local row already holds the edit; keep the unresolved cloud snapshot and
+            // update only the local side so the conflict still needs an explicit choice.
+            syncDao.updateConflictLocalPayload(
+                workspaceId,
+                entityType,
+                entityId,
+                payload,
+                clock.now()
+            )
+            return
+        }
+
         // A new local edit supersedes an earlier permanently rejected draft for this record.
         syncDao.deleteOutboxWithStatus(
             workspaceId,
@@ -340,6 +354,7 @@ class RoomTrackerWriter @Inject constructor(
     private suspend fun deleteJobLocked(workspaceId: String, guest: Boolean, id: String) {
         val childSteps = syncDao.getStepsForJob(workspaceId, id)
         if (!guest) {
+            syncDao.deleteConflict(workspaceId, SyncEntityType.Job, id)
             // A job delete is authoritative for its children on the server too.
             syncDao.deleteOutboxForParent(workspaceId, SyncEntityType.Step, id)
             syncDao.deleteOutboxForEntity(
@@ -401,6 +416,7 @@ class RoomTrackerWriter @Inject constructor(
             return
         }
 
+        syncDao.deleteConflict(workspaceId, SyncEntityType.Step, id)
         val step = syncDao.findStep(workspaceId, id)
         syncDao.deleteOutboxForEntity(
             workspaceId,

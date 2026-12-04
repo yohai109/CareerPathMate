@@ -53,5 +53,7 @@ data class SyncCursorEntity(
     val bootstrapCompleted: Boolean = false,
     val needsReauthentication: Boolean = false,
     val lastError: String? = null,
+    /** Wall-clock time of the last fully successful push and pull. Null means never synced. */
+    val lastSuccessAt: Long? = null,
     val updatedAt: Long
 )

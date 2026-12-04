@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screenPadding">
+
+        <TextView
+            android:id="@+id/syncTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sync_status_title"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+        <TextView
+            android:id="@+id/syncSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            tools:text="2 edits waiting to sync" />
+
+        <TextView
+            android:id="@+id/syncLastSuccess"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacingSmall"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            tools:text="Last successful sync: 4 Dec 2026, 10:30" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/syncProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:contentDescription="@string/sync_status_syncing"
+            android:visibility="gone"
+            android:indeterminate="true" />
+
+        <TextView
+            android:id="@+id/syncPendingLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:text="@string/sync_pending_label"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/syncPendingList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone"
+            tools:text="Job: Acme\nStep: Phone screen" />
+
+        <TextView
+            android:id="@+id/syncFailuresLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:text="@string/sync_failures_label"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/syncFailuresList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone"
+            tools:text="Job: Acme — invalid_status" />
+
+        <TextView
+            android:id="@+id/syncConflictsLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:text="@string/sync_conflicts_label"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/syncConflictsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/syncReauthMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:text="@string/sync_reauthentication_explanation"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/syncMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/syncNowButton"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacing"
+            android:minHeight="@dimen/minTouchTargetSize"
+            android:text="@string/sync_now_action" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/syncCloseButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/syncSpacingSmall"
+            android:minHeight="@dimen/minTouchTargetSize"
+            android:text="@string/close_action" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

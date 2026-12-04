@@ -38,6 +38,7 @@ class CreateJobFragment : BaseFragment<FragmentCreateJobBinding>(
     private var jobId: String? = null
     private var navigationHandled = false
     private var shownFailure: SaveState.Failure? = null
+    private var recordGoneSnackbar: Snackbar? = null
 
     override fun FragmentCreateJobBinding.initUI() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
@@ -112,6 +113,17 @@ class CreateJobFragment : BaseFragment<FragmentCreateJobBinding>(
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.saveState.collect { state ->
                     binding?.let { renderSaveState(it, state) }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.recordGone.collect { gone ->
+                    binding?.let {
+                        it.createJobFAB.isEnabled = false
+                        if (gone) showRecordGone(it)
+                    }
                 }
             }
         }
@@ -217,7 +229,20 @@ class CreateJobFragment : BaseFragment<FragmentCreateJobBinding>(
         val binding = binding ?: return
         val state = viewModel.saveState.value
         val canStartSave = state == SaveState.Idle || state is SaveState.Failure
-        binding.createJobFAB.isEnabled = canStartSave && currentValidation().isValid
+        binding.createJobFAB.isEnabled = !viewModel.recordGone.value &&
+            canStartSave &&
+            currentValidation().isValid
+    }
+
+    private fun showRecordGone(binding: FragmentCreateJobBinding) {
+        if (recordGoneSnackbar?.isShown == true) return
+        recordGoneSnackbar = Snackbar.make(
+            binding.root,
+            R.string.job_record_gone_message,
+            Snackbar.LENGTH_INDEFINITE
+        ).setAction(R.string.back_to_jobs_action) {
+            navigateUpOnce()
+        }.also { it.show() }
     }
 
     private fun renderSaveState(

@@ -122,6 +122,18 @@ class CreateJobViewModelTest {
         assertEquals("Acme", dao.saved.single().companyName)
     }
 
+    @Test
+    fun jobDisappearingWhileEditorIsOpen_marksRecordGoneAndBlocksSaving() = runBlocking {
+        viewModel.setJobId("missing") {}
+        assertTrue(withTimeout(5_000) { viewModel.recordGone.first { it } })
+
+        viewModel.jobToCreate = viewModel.jobToCreate.copy(companyName = "Local draft")
+        viewModel.save()
+
+        assertEquals(SaveState.Idle, viewModel.saveState.value)
+        assertEquals(0, dao.saveCalls)
+    }
+
     private suspend fun awaitState(expected: SaveState): SaveState =
         withTimeout(5_000) { viewModel.saveState.first { it == expected } }
 
@@ -138,6 +150,9 @@ class CreateJobViewModelTest {
 
         override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
             flowOf(saved.first { it.id == id })
+
+        override fun observeById(workspaceId: String, id: String): Flow<JobEntity?> =
+            flowOf(saved.firstOrNull { it.id == id })
 
         override suspend fun updateStatus(
             workspaceId: String,

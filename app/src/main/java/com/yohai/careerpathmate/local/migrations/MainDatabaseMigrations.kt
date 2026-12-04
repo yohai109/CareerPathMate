@@ -140,5 +140,37 @@ object MainDatabaseMigrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * Adds retained conflict snapshots and the last-success timestamp used by the sync
+     * status screen. Existing queued work and server snapshots stay exactly as they were.
+     */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `sync_cursors` ADD COLUMN `lastSuccessAt` INTEGER")
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `sync_conflicts` (
+                    `workspaceId` TEXT NOT NULL,
+                    `entityType` TEXT NOT NULL,
+                    `entityId` TEXT NOT NULL,
+                    `parentId` TEXT,
+                    `localPayload` TEXT NOT NULL,
+                    `serverPayload` TEXT,
+                    `basePayload` TEXT,
+                    `serverRevision` INTEGER NOT NULL,
+                    `serverDeleted` INTEGER NOT NULL,
+                    `createdAt` INTEGER NOT NULL,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`workspaceId`, `entityType`, `entityId`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_conflicts_workspaceId_entityType` " +
+                    "ON `sync_conflicts` (`workspaceId`, `entityType`)"
+            )
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 }

@@ -18,6 +18,7 @@ import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import java.util.Calendar
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -284,7 +285,48 @@ class OfflineSyncEngineTest {
     }
 
     @Test
-    fun conflict_keepsServerSnapshotSeparateFromLocalEditThenRebases(): Unit = runBlocking {
+    fun independentFieldEdits_mergeAutomaticallyWithoutAConflict(): Unit = runBlocking {
+        val job = job("job-1")
+        writer.saveJob(job, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.updateJobExternally(job.id, "Server value")
+        writer.saveJob(
+            job.copy(description = "Local description"),
+            token
+        )
+
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        val merged = server.currentJob(job.id)!!
+        assertEquals("Server value", merged.companyName)
+        assertEquals("Local description", merged.description)
+        assertNull(
+            syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)
+        )
+        assertTrue(pendingOutbox().isEmpty())
+    }
+
+    @Test
+    fun identicalFieldValues_areTreatedAsAlreadyApplied(): Unit = runBlocking {
+        val job = job("job-1")
+        writer.saveJob(job, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.updateJobExternally(job.id, "Same value")
+        writer.saveJob(job.copy(companyName = "Same value"), token)
+
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        assertEquals("Same value", server.currentJob(job.id)!!.companyName)
+        assertNull(
+            syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)
+        )
+        assertTrue(pendingOutbox().isEmpty())
+    }
+
+    @Test
+    fun sameFieldConflict_keepsBothValuesUntilExplicitChoice(): Unit = runBlocking {
         val job = job("job-1")
         writer.saveJob(job, token)
         assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
@@ -292,30 +334,25 @@ class OfflineSyncEngineTest {
         server.updateJobExternally(job.id, "Server value")
         writer.saveJob(job.copy(companyName = "Local value"), token)
 
-        var updateAttempt = 0
-        server.pushInterceptor = { mutation, apply ->
-            if (mutation.entityId == job.id && mutation.operation == SyncOperation.Update) {
-                updateAttempt += 1
-                if (updateAttempt == 2) throw SyncTransientException("stop after conflict")
-            }
-            apply()
-        }
-
-        assertTrue(engine.syncActiveAccount() is SyncRunResult.RetryableFailure)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
 
         val local = syncDao.findJob(token.workspace.id, job.id)
-        val serverSnapshot = syncDao.getRecord(
-            token.workspace.id,
-            SyncEntityType.Job,
-            job.id
-        )
+        val conflict = syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)
         assertEquals("Local value", local!!.companyName)
-        assertEquals(2L, serverSnapshot!!.serverRevision)
-        assertTrue(serverSnapshot.payload!!.contains("Server value"))
+        assertNotNull(conflict)
+        assertEquals("Local value", SyncPayloadMerger.value(conflict!!.localPayload, "company_name"))
+        assertEquals("Server value", SyncPayloadMerger.value(conflict.serverPayload, "company_name"))
+        assertEquals(2L, conflict.serverRevision)
         assertEquals("Server value", server.currentJob(job.id)!!.companyName)
-        assertEquals(1, pendingOutbox().size)
+        assertTrue(pendingOutbox().isEmpty())
 
-        server.pushInterceptor = null
+        val resolution = statusRepository().resolveConflict(
+            SyncEntityType.Job,
+            job.id,
+            conflict.serverRevision,
+            mapOf("company_name" to SyncConflictChoice.Local)
+        )
+        assertEquals(ConflictResolutionResult.Applied, resolution)
         assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
 
         assertEquals("Local value", server.currentJob(job.id)!!.companyName)
@@ -324,6 +361,197 @@ class OfflineSyncEngineTest {
             SyncEntityType.Job,
             job.id
         )!!.serverRevision)
+    }
+
+    @Test
+    fun stepConflictStaysLinkedToItsJobAndResolvesPerField(): Unit = runBlocking {
+        val job = job("job-1")
+        val step = step("step-1", job.id, day(2026, Calendar.MARCH, 1))
+        writer.saveJob(job, token)
+        writer.createStep(step, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.updateStepExternally(step.id, "Cloud step")
+        writer.createStep(step.copy(name = "Local step"), token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        val conflict = syncDao.getConflict(token.workspace.id, SyncEntityType.Step, step.id)
+        assertNotNull(conflict)
+        assertEquals(job.id, conflict!!.parentId)
+        assertEquals("Local step", SyncPayloadMerger.value(conflict.localPayload, "name"))
+        assertEquals("Cloud step", SyncPayloadMerger.value(conflict.serverPayload, "name"))
+
+        assertEquals(
+            ConflictResolutionResult.Applied,
+            statusRepository().resolveConflict(
+                SyncEntityType.Step,
+                step.id,
+                conflict.serverRevision,
+                mapOf("name" to SyncConflictChoice.Local)
+            )
+        )
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+        assertEquals("Local step", server.currentStep(step.id)!!.name)
+    }
+
+    @Test
+    fun choosingCloudValue_keepsCloudFieldAndLocalIndependentEdits(): Unit = runBlocking {
+        val job = job("job-1")
+        writer.saveJob(job, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.updateJobExternally(job.id, "Server value")
+        writer.saveJob(
+            job.copy(companyName = "Local value", description = "Local description"),
+            token
+        )
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+        val conflict = syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)!!
+
+        val resolution = statusRepository().resolveConflict(
+            SyncEntityType.Job,
+            job.id,
+            conflict.serverRevision,
+            mapOf("company_name" to SyncConflictChoice.Cloud)
+        )
+        assertEquals(ConflictResolutionResult.Applied, resolution)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        val resolved = server.currentJob(job.id)!!
+        assertEquals("Server value", resolved.companyName)
+        assertEquals("Local description", resolved.description)
+    }
+
+    @Test
+    fun staleResolutionRevision_requiresReviewAndKeepsBothSides(): Unit = runBlocking {
+        val job = job("job-1")
+        writer.saveJob(job, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.updateJobExternally(job.id, "Server value")
+        writer.saveJob(job.copy(companyName = "Local value"), token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+        val conflict = syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)!!
+
+        server.updateJobExternally(job.id, "Newer server value")
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        val resolution = statusRepository().resolveConflict(
+            SyncEntityType.Job,
+            job.id,
+            conflict.serverRevision,
+            mapOf("company_name" to SyncConflictChoice.Local)
+        )
+        assertEquals(ConflictResolutionResult.NeedsReview, resolution)
+        val updated = syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)!!
+        assertEquals(
+            "Newer server value",
+            SyncPayloadMerger.value(updated.serverPayload, "company_name")
+        )
+        assertEquals("Local value", SyncPayloadMerger.value(updated.localPayload, "company_name"))
+        assertTrue(pendingOutbox().isEmpty())
+    }
+
+    @Test
+    fun serverDeleteVsLocalEdit_keepsDeletionAndOffersDiscardOrRestore(): Unit = runBlocking {
+        val job = job("job-1")
+        writer.saveJob(job, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.deleteJobExternally(job.id)
+        writer.saveJob(job.copy(companyName = "Local draft"), token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        val conflict = syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id)
+        assertNotNull(conflict)
+        assertTrue(conflict!!.serverDeleted)
+        assertNull(syncDao.findJob(token.workspace.id, job.id))
+        assertNotNull(syncDao.getTombstone(token.workspace.id, SyncEntityType.Job, job.id))
+        assertEquals("Local draft", SyncPayloadMerger.value(conflict.localPayload, "company_name"))
+        assertTrue(pendingOutbox().isEmpty())
+
+        val repository = statusRepository()
+        assertEquals(
+            ConflictResolutionResult.Discarded,
+            repository.discardConflict(SyncEntityType.Job, job.id)
+        )
+        assertNull(syncDao.getConflict(token.workspace.id, SyncEntityType.Job, job.id))
+        assertNull(server.currentJob(job.id))
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+        assertNull(server.currentJob(job.id))
+    }
+
+    @Test
+    fun restoreAsNew_createsASeparateJobWithoutResurrectingTheOriginal(): Unit = runBlocking {
+        val job = job("job-1")
+        writer.saveJob(job, token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        server.deleteJobExternally(job.id)
+        writer.saveJob(job.copy(companyName = "Local draft"), token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        assertEquals(
+            ConflictResolutionResult.RestoredAsNew,
+            statusRepository().restoreAsNew(SyncEntityType.Job, job.id)
+        )
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+
+        val restored = database.jobsDao().getAll(token.workspace.id).first()
+        assertEquals(1, restored.size)
+        assertEquals("Local draft", restored.single().companyName)
+        assertTrue(restored.single().id != job.id)
+        assertNull(server.currentJob(job.id))
+        assertNotNull(server.currentJob(restored.single().id))
+    }
+
+    @Test
+    fun statusScreen_distinguishesPendingSyncedFailedReauthAndGuests(): Unit = runBlocking {
+        val repo = statusRepository()
+
+        workspaceManager.signOut()
+        assertFalse(repo.observeStatus().first().visible)
+
+        token = workspaceManager.openAccount(ACCOUNT_A)
+        writer.saveJob(job("job-1"), token)
+        val pending = withTimeout(5_000) {
+            repo.observeStatus().first { it.overall == SyncOverallStatus.Pending }
+        }
+        assertEquals(1, pending.pendingCount)
+
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+        val synced = withTimeout(5_000) {
+            repo.observeStatus().first { it.overall == SyncOverallStatus.Synced }
+        }
+        assertNotNull(synced.lastSuccessAt)
+
+        var rejected = false
+        server.pushInterceptor = { mutation, apply ->
+            if (!rejected) {
+                rejected = true
+                throw SyncPermanentException("invalid_status")
+            }
+            apply()
+        }
+        writer.saveJob(job("job-2"), token)
+        assertTrue(engine.syncActiveAccount() is SyncRunResult.Success)
+        val failed = withTimeout(5_000) {
+            repo.observeStatus().first { it.overall == SyncOverallStatus.Failed }
+        }
+        assertEquals(1, failed.failureCount)
+        assertEquals("invalid_status", failed.failures.single().failureCode)
+
+        sessions.session = null
+        writer.saveJob(job("job-3"), token)
+        val reauth = engine.syncActiveAccount()
+        assertTrue(reauth is SyncRunResult.NeedsReauthentication)
+        val reauthState = withTimeout(5_000) {
+            repo.observeStatus().first {
+                it.overall == SyncOverallStatus.NeedsReauthentication
+            }
+        }
+        assertTrue(reauthState.reauthenticationRequired)
+        assertEquals(1, reauthState.pendingCount)
     }
 
     @Test
@@ -424,6 +652,18 @@ class OfflineSyncEngineTest {
         ids
     )
 
+    private fun statusRepository() = RoomSyncStatusRepository(
+        database,
+        syncDao,
+        database.jobsDao(),
+        database.stepsDao(),
+        workspaceManager,
+        engine,
+        trigger,
+        SyncClock { 3_000L },
+        ids
+    )
+
     private fun job(id: String) = JobEntity(
         id = id,
         companyName = "Acme",
@@ -512,6 +752,29 @@ class OfflineSyncEngineTest {
                 SyncPayloadCodec.encodeJob(updated)
             )
         }
+
+        fun deleteJobExternally(id: String) {
+            val current = jobs[id] ?: error("missing job $id")
+            val revision = current.revision + 1
+            jobs[id] = current.copy(revision = revision, deleted = true)
+            append(SyncEntityType.Job, id, revision, true, null)
+        }
+
+        fun updateStepExternally(id: String, name: String) {
+            val current = steps[id] ?: error("missing step $id")
+            val updated = current.entity.copy(name = name)
+            val revision = current.revision + 1
+            steps[id] = current.copy(entity = updated, revision = revision)
+            append(
+                SyncEntityType.Step,
+                id,
+                revision,
+                false,
+                SyncPayloadCodec.encodeStep(updated)
+            )
+        }
+
+        fun currentStep(id: String): JobStepEntity? = steps[id]?.takeUnless { it.deleted }?.entity
 
         fun jobIds(): Set<String> = jobs.values.filterNot { it.deleted }.map { it.entity.id }.toSet()
 

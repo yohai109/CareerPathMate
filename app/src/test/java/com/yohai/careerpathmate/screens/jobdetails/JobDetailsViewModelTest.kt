@@ -76,6 +76,27 @@ class JobDetailsViewModelTest {
     }
 
     @Test
+    fun jobDisappearingWhileDetailsAreOpen_showsRecordGoneInsteadOfLoadingForever() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val workspaceManager = WorkspaceManager()
+        val jobsDao = FakeJobsDao().apply { jobMissing = true }
+        val stepsDao = FakeStepsDao(emptyList())
+        val viewModel = JobDetailsViewModel(
+            JobDetailsRepo(jobsDao, stepsDao, workspaceManager),
+            CreateStepRepo(stepsDao, FakeJobsDao(), workspaceManager),
+            workspaceManager
+        )
+        viewModel.jobId = "job-1"
+
+        assertEquals(
+            JobDetailsUiState.RecordGone,
+            withTimeout(5_000) {
+                viewModel.uiState.first { it == JobDetailsUiState.RecordGone }
+            }
+        )
+    }
+
+    @Test
     fun whileFirstRoomEmissionIsPending_showsLoading() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val gate = CompletableDeferred<Unit>()
@@ -165,6 +186,27 @@ class JobDetailsViewModelTest {
             emit(JobEntity(id = id, companyName = "Acme", contactName = "", description = ""))
         }
 
+        var observeGate: CompletableDeferred<Unit>? = null
+        var observeJob: JobEntity? = null
+        var jobMissing = false
+
+        override fun observeById(workspaceId: String, id: String): Flow<JobEntity?> = flow {
+            (observeGate ?: gate)?.await()
+            failure?.let { throw it }
+            emit(
+                if (jobMissing) {
+                    null
+                } else {
+                    observeJob ?: JobEntity(
+                        id = id,
+                        companyName = "Acme",
+                        contactName = "",
+                        description = ""
+                    )
+                }
+            )
+        }
+
         override suspend fun updateStatus(
             workspaceId: String,
             id: String,
@@ -194,6 +236,9 @@ class JobDetailsViewModelTest {
 
         override suspend fun getStepById(workspaceId: String, id: String): JobStepEntity =
             steps.first { it.id == id }
+
+        override fun observeStepById(workspaceId: String, id: String): Flow<JobStepEntity?> =
+            flow { emit(steps.firstOrNull { it.id == id }) }
 
         override suspend fun upsert(vararg obj: JobStepEntity) = Unit
 

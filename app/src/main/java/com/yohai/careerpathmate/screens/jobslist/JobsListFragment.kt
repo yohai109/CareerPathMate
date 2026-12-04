@@ -25,6 +25,11 @@ import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobsListBinding
 import com.yohai.careerpathmate.screens.jobslist.joblongclickdialog.JobLongClickDialog
+import com.yohai.careerpathmate.screens.sync.SyncStatusDialogFragment
+import com.yohai.careerpathmate.screens.sync.SyncStatusViewModel
+import com.yohai.careerpathmate.screens.sync.labelRes
+import com.yohai.careerpathmate.sync.SyncOverallStatus
+import com.yohai.careerpathmate.sync.SyncStatusUiState
 import com.yohai.careerpathmate.uimodels.JobListUiState
 import com.yohai.careerpathmate.uimodels.JobLocationUi
 import com.yohai.careerpathmate.uimodels.JobUiStatus
@@ -36,6 +41,7 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListBinding::inflate) {
     private val viewModel: JobListViewModel by viewModels()
+    private val syncViewModel: SyncStatusViewModel by viewModels()
     private var deleteSnackbar: Snackbar? = null
     private var shownDeletionId: String? = null
 
@@ -62,6 +68,13 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
         newJobFab.setOnClickListener {
             navigateToCreateJob()
+        }
+
+        syncIndicator.setOnClickListener {
+            if (parentFragmentManager.findFragmentByTag(SyncStatusDialogFragment.TAG) == null) {
+                SyncStatusDialogFragment.newInstance()
+                    .show(parentFragmentManager, SyncStatusDialogFragment.TAG)
+            }
         }
 
         jobsListRV.adapter = JobListAdapter(
@@ -161,6 +174,12 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
 
         lifecycleScope.launch(Dispatchers.Main) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                syncViewModel.state.collect { renderSyncIndicator(it) }
+            }
+        }
+
+        lifecycleScope.launch(Dispatchers.Main) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.pendingDeletion.collect { pending ->
                     if (pending == null) {
                         deleteSnackbar?.dismiss()
@@ -193,6 +212,43 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                 }
             }
         }
+    }
+
+    private fun renderSyncIndicator(state: SyncStatusUiState) {
+        val binding = binding ?: return
+        binding.syncIndicator.isVisible = state.visible
+        if (!state.visible) return
+
+        val summary = when (state.overall) {
+            SyncOverallStatus.Pending -> getString(
+                R.string.sync_summary_pending,
+                state.pendingCount
+            )
+
+            SyncOverallStatus.Failed -> getString(
+                R.string.sync_summary_failed,
+                state.failureCount
+            )
+
+            SyncOverallStatus.Conflict -> getString(
+                R.string.sync_summary_conflict,
+                state.conflictCount
+            )
+
+            else -> getString(state.overall.labelRes())
+        }
+        binding.syncIndicatorText.text = summary
+        binding.syncIndicatorAction.setText(
+            if (state.overall == SyncOverallStatus.NeedsReauthentication) {
+                R.string.sync_sign_in_again_action
+            } else {
+                R.string.sync_status_title
+            }
+        )
+        binding.syncIndicator.contentDescription = getString(
+            R.string.sync_indicator_content_description,
+            summary
+        )
     }
 
     private fun renderState(state: JobListUiState) {

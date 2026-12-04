@@ -42,13 +42,13 @@ class MainDatabaseMigrationTest {
     }
 
     @Test
-    fun emptyV1Database_migratesToV3WithoutRows() = runBlocking {
+    fun emptyV1Database_migratesToV4WithoutRows() = runBlocking {
         val name = newDatabaseName()
         createV1Database(name)
 
         val database = openMigrated(name)
         try {
-            assertEquals(3, database.openHelper.readableDatabase.version)
+            assertEquals(4, database.openHelper.readableDatabase.version)
             assertEquals(
                 emptyList<String>(),
                 database.jobsDao().getAll(Workspace.GUEST_ID).first().map { it.id }
@@ -58,6 +58,12 @@ class MainDatabaseMigrationTest {
                 database.stepsDao().getStepsForJobId(Workspace.GUEST_ID, "job-1").first()
                     .map { it.id }
             )
+            database.openHelper.readableDatabase.query(
+                "SELECT lastSuccessAt FROM sync_cursors LIMIT 1"
+            ).use { cursor -> assertEquals(0, cursor.count) }
+            database.openHelper.readableDatabase.query(
+                "SELECT * FROM sync_conflicts LIMIT 1"
+            ).use { cursor -> assertEquals(0, cursor.count) }
         } finally {
             database.close()
         }

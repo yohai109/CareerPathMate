@@ -29,6 +29,12 @@ abstract class SyncModule {
     @Singleton
     abstract fun mutationTrigger(implementation: OfflineSyncCoordinator): SyncMutationTrigger
 
+    @Binds
+    @Singleton
+    abstract fun syncStatusRepository(
+        implementation: RoomSyncStatusRepository
+    ): SyncStatusRepository
+
     companion object {
         @Provides
         @Singleton

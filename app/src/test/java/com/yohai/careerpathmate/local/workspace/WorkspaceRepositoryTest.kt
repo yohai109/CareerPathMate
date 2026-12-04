@@ -143,6 +143,9 @@ class WorkspaceRepositoryTest {
         override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
             flowOf(jobs.first { it.workspaceId == workspaceId && it.id == id })
 
+        override fun observeById(workspaceId: String, id: String): Flow<JobEntity?> =
+            flowOf(jobs.firstOrNull { it.workspaceId == workspaceId && it.id == id })
+
         override suspend fun updateStatus(
             workspaceId: String,
             id: String,
@@ -181,6 +184,9 @@ class WorkspaceRepositoryTest {
 
         override suspend fun getStepById(workspaceId: String, id: String): JobStepEntity =
             saved.first { it.workspaceId == workspaceId && it.id == id }
+
+        override fun observeStepById(workspaceId: String, id: String): Flow<JobStepEntity?> =
+            flowOf(saved.firstOrNull { it.workspaceId == workspaceId && it.id == id })
 
         override suspend fun upsert(vararg obj: JobStepEntity) {
             saved.addAll(obj)

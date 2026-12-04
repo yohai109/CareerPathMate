@@ -56,6 +56,8 @@
     <color name="dark_status_accepted">#66BB6A</color>
     <color name="dark_status_rejected">#EF5350</color>
 
+    <color name="sync_divider">#33000000</color>
+
     <!-- Legacy colors for backward compatibility -->
     <color name="green900">#1B5E1F</color>
     <color name="green600">#43A046</color>

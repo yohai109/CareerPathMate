@@ -297,6 +297,48 @@ class AccessibilityLayoutTest {
     }
 
     @Test
+    fun syncStatusAndConflictDialogsStayReadableAndActionableAtLargeTextAndRtl() {
+        val app = RuntimeEnvironment.getApplication()
+        val configuration = Configuration(app.resources.configuration).apply {
+            val locale = Locale.forLanguageTag("iw-IL")
+            setLocale(locale)
+            setLayoutDirection(locale)
+            fontScale = 2f
+            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                Configuration.UI_MODE_NIGHT_YES
+        }
+        val context = ContextThemeWrapper(
+            app.createConfigurationContext(configuration),
+            R.style.Theme_careerpathmate
+        )
+
+        val jobsList = inflate(R.layout.fragment_jobs_list, context)
+        val indicator = jobsList.findViewById<View>(R.id.syncIndicator)
+        indicator.visibility = View.VISIBLE
+        indicator.contentDescription = context.getString(
+            R.string.sync_indicator_content_description,
+            context.getString(R.string.sync_status_pending)
+        )
+        assertMinTouchTargetHeight(indicator)
+
+        val status = inflate(R.layout.dialog_sync_status, context)
+        assertEquals(
+            context.getString(R.string.sync_status_title),
+            status.findViewById<android.widget.TextView>(R.id.syncTitle).text.toString()
+        )
+        assertMinTouchTarget(status.findViewById(R.id.syncNowButton))
+        assertMinTouchTarget(status.findViewById(R.id.syncCloseButton))
+
+        val conflict = inflate(R.layout.dialog_sync_conflict, context)
+        assertMinTouchTarget(conflict.findViewById(R.id.conflictConfirmButton))
+        assertMinTouchTarget(conflict.findViewById(R.id.conflictCancelButton))
+        conflict.findViewById<View>(R.id.conflictEditVsDeleteActions)
+            .visibility = View.VISIBLE
+        assertMinTouchTarget(conflict.findViewById(R.id.conflictRestoreButton))
+        assertMinTouchTarget(conflict.findViewById(R.id.conflictDiscardButton))
+    }
+
+    @Test
     fun mainLayoutsKeepAccessibilityTargetsAtLargeFontAndRtl() {
         val app = RuntimeEnvironment.getApplication()
         val configuration = Configuration(app.resources.configuration).apply {

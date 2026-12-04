@@ -203,6 +203,11 @@ class JobListViewModelTest {
         override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
             flowOfJob(workspaceId, id)
 
+        override fun observeById(workspaceId: String, id: String): Flow<JobEntity?> = flow {
+            failure?.let { throw it }
+            emit(jobs.firstOrNull { it.id == id && it.workspaceId == workspaceId })
+        }
+
         private fun flowOfJob(workspaceId: String, id: String): Flow<JobEntity> = flow {
             failure?.let { throw it }
             emit(jobs.first { it.id == id && it.workspaceId == workspaceId })

@@ -151,6 +151,18 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
                 }
             }
 
+            JobDetailsUiState.RecordGone -> {
+                binding.jobContent.isVisible = false
+                binding.screenState.showMessage(
+                    iconRes = R.drawable.ic_red_x,
+                    titleRes = R.string.record_gone_title,
+                    messageRes = R.string.job_record_gone_message,
+                    actionLabelRes = R.string.back_to_jobs_action
+                ) {
+                    binding.root.findNavController().navigateUp()
+                }
+            }
+
             is JobDetailsUiState.Content -> {
                 binding.screenState.hide()
                 binding.jobContent.isVisible = true

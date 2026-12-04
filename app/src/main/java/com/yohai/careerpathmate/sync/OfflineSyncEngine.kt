@@ -5,6 +5,7 @@ import com.yohai.careerpathmate.local.MainDatabase
 import com.yohai.careerpathmate.local.dao.JobsDao
 import com.yohai.careerpathmate.local.dao.StepsDao
 import com.yohai.careerpathmate.local.dao.SyncDao
+import com.yohai.careerpathmate.local.model.SyncConflictEntity
 import com.yohai.careerpathmate.local.model.SyncCursorEntity
 import com.yohai.careerpathmate.local.model.SyncEntityType
 import com.yohai.careerpathmate.local.model.SyncOperation
@@ -112,13 +113,15 @@ class OfflineSyncEngine @Inject constructor(
             return SyncRunResult.RetryableFailure(error)
         }
 
+        val now = clock.now()
         val cursor = cursor(workspace.id)
         syncDao.upsertCursor(
             cursor.copy(
                 bootstrapCompleted = true,
                 needsReauthentication = false,
                 lastError = null,
-                updatedAt = clock.now()
+                lastSuccessAt = now,
+                updatedAt = now
             )
         )
         return SyncRunResult.Success(pushed = pushed, pulled = pulled, failed = failed)
@@ -217,7 +220,7 @@ class OfflineSyncEngine @Inject constructor(
         } catch (error: SyncTransientException) {
             PushOutcome.Retry(error)
         } catch (error: SyncConflictException) {
-            handleConflict(workspace, session, operation, error)
+            handleConflict(workspace, session, operation, error, record)
         } catch (_: SyncRecordExistsException) {
             handleAlreadyExists(workspace, session, operation)
         } catch (error: SyncPermanentException) {
@@ -240,21 +243,43 @@ class OfflineSyncEngine @Inject constructor(
                             syncDao.deleteOutbox(operation.mutationId)
                             PushOutcome.Advanced
                         } else {
-                            applyServerDeletion(
-                                workspaceId,
-                                operation.entityType,
-                                operation.entityId,
-                                syncDao.getRecord(
-                                    workspaceId,
-                                    operation.entityType,
-                                    operation.entityId
-                                )?.serverRevision ?: 0
-                            )
-                            syncDao.deleteOutboxForEntity(
+                            val latest = syncDao.getRecord(
                                 workspaceId,
                                 operation.entityType,
                                 operation.entityId
                             )
+                            if (operation.operation == SyncOperation.Delete) {
+                                applyServerDeletion(
+                                    workspaceId,
+                                    operation.entityType,
+                                    operation.entityId,
+                                    latest?.serverRevision ?: 0
+                                )
+                            } else {
+                                // The record was deleted remotely while this edit was
+                                // queued. Deletion wins, but keep the draft for a review.
+                                syncDao.deleteOutboxForEntity(
+                                    workspaceId,
+                                    operation.entityType,
+                                    operation.entityId
+                                )
+                                applyServerDeletion(
+                                    workspaceId,
+                                    operation.entityType,
+                                    operation.entityId,
+                                    latest?.serverRevision ?: 0
+                                )
+                                retainConflict(
+                                    workspaceId = workspaceId,
+                                    operation = operation,
+                                    baseRecord = record,
+                                    latest = latest,
+                                    error = SyncConflictException(
+                                        latest?.serverRevision ?: 0
+                                    ),
+                                    forceServerDeleted = true
+                                )
+                            }
                             PushOutcome.Advanced
                         }
                     } else {
@@ -286,11 +311,20 @@ class OfflineSyncEngine @Inject constructor(
         workspace: Workspace,
         session: SyncSession,
         operation: SyncOutboxEntity,
-        error: SyncConflictException
+        error: SyncConflictException,
+        baseRecord: SyncRecordEntity?
     ): PushOutcome {
         val retries = conflictRetries.getOrDefault(operation.mutationId, 0)
         if (retries >= MAX_CONFLICT_RETRIES) {
-            return PushOutcome.Retry(error)
+            // Repeated server races are still reviewable rather than an endless retry.
+            refresh(workspace.id, session)
+            val latest = syncDao.getRecord(
+                workspace.id,
+                operation.entityType,
+                operation.entityId
+            )
+            retainConflict(workspace.id, operation, baseRecord, latest, error)
+            return PushOutcome.Advanced
         }
         conflictRetries[operation.mutationId] = retries + 1
 
@@ -301,6 +335,12 @@ class OfflineSyncEngine @Inject constructor(
             operation.entityId
         )
         if (current == null || current.deleted) {
+            val revision = maxOf(
+                current?.serverRevision ?: 0,
+                error.currentRevision ?: 0
+            )
+            // Deletion remains effective, but the local draft is retained so the user can
+            // deliberately discard it or restore it as a new record.
             syncDao.deleteOutboxForEntity(
                 workspace.id,
                 operation.entityType,
@@ -310,20 +350,97 @@ class OfflineSyncEngine @Inject constructor(
                 workspace.id,
                 operation.entityType,
                 operation.entityId,
-                current?.serverRevision ?: error.currentRevision ?: 0
+                revision
+            )
+            retainConflict(
+                workspaceId = workspace.id,
+                operation = operation,
+                baseRecord = baseRecord,
+                latest = current,
+                error = error,
+                forceServerDeleted = true
             )
             return PushOutcome.Advanced
         }
 
-        // Keep the local payload and server snapshot separately, then retry against the
-        // current server revision. Same mutation id, new base: the earlier request failed,
-        // so the server ledger has not stored a result for it.
-        syncDao.updateOutboxPayload(
-            operation.mutationId,
+        val conflictFields = SyncPayloadMerger.conflictingFields(
+            operation.entityType,
+            baseRecord?.payload,
             operation.payload,
-            current.serverRevision
+            current.payload
         )
+        if (conflictFields.isEmpty()) {
+            val merged = SyncPayloadMerger.merge(
+                operation.entityType,
+                baseRecord?.payload,
+                operation.payload,
+                current.payload
+            )
+            val mergedEntity = when (operation.entityType) {
+                SyncEntityType.Job -> SyncPayloadCodec.decodeJob(merged, workspace.id)
+                SyncEntityType.Step -> SyncPayloadCodec.decodeStep(merged, workspace.id)
+            }
+            if (mergedEntity != null) {
+                database.withTransaction {
+                    when (mergedEntity) {
+                        is com.yohai.careerpathmate.local.model.JobEntity ->
+                            jobsDao.upsert(mergedEntity)
+
+                        is com.yohai.careerpathmate.local.model.JobStepEntity ->
+                            stepsDao.upsert(mergedEntity)
+                    }
+                    // Same mutation id, new base: the earlier request failed, so the server
+                    // ledger has not stored a result for it.
+                    syncDao.updateOutboxPayload(
+                        operation.mutationId,
+                        merged,
+                        current.serverRevision
+                    )
+                }
+                return PushOutcome.Advanced
+            }
+        }
+
+        retainConflict(workspace.id, operation, baseRecord, current, error)
         return PushOutcome.Advanced
+    }
+
+    private suspend fun retainConflict(
+        workspaceId: String,
+        operation: SyncOutboxEntity,
+        baseRecord: SyncRecordEntity?,
+        latest: SyncRecordEntity?,
+        error: SyncConflictException,
+        forceServerDeleted: Boolean = false
+    ) {
+        val now = clock.now()
+        val serverDeleted = forceServerDeleted || latest == null || latest.deleted
+        val existing = syncDao.getConflict(
+            workspaceId,
+            operation.entityType,
+            operation.entityId
+        )
+        syncDao.upsertConflict(
+            SyncConflictEntity(
+                workspaceId = workspaceId,
+                entityType = operation.entityType,
+                entityId = operation.entityId,
+                parentId = operation.parentId,
+                localPayload = operation.payload,
+                serverPayload = if (serverDeleted) null else latest?.payload,
+                basePayload = baseRecord?.payload ?: existing?.basePayload,
+                serverRevision = maxOf(
+                    latest?.serverRevision ?: 0,
+                    error.currentRevision ?: 0,
+                    existing?.serverRevision ?: 0
+                ),
+                serverDeleted = serverDeleted,
+                createdAt = existing?.createdAt ?: now,
+                updatedAt = now
+            )
+        )
+        // Conflicts are surfaced by the status screen, not retried as a pending mutation.
+        syncDao.deleteOutboxForEntity(workspaceId, operation.entityType, operation.entityId)
     }
 
     private suspend fun handleAlreadyExists(
@@ -528,6 +645,22 @@ class OfflineSyncEngine @Inject constructor(
 
         if (change.deleted) {
             val revision = maxOf(tombstone?.revision ?: 0, change.revision)
+            val conflict = syncDao.getConflict(
+                workspaceId,
+                change.entityType,
+                change.recordId
+            )
+            if (conflict != null) {
+                syncDao.updateConflictServerSnapshot(
+                    workspaceId = workspaceId,
+                    entityType = change.entityType,
+                    entityId = change.recordId,
+                    serverPayload = null,
+                    serverRevision = revision,
+                    serverDeleted = true,
+                    updatedAt = now
+                )
+            }
             applyServerDeletion(
                 workspaceId,
                 change.entityType,
@@ -535,6 +668,24 @@ class OfflineSyncEngine @Inject constructor(
                 revision
             )
             return
+        }
+
+        val conflict = syncDao.getConflict(
+            workspaceId,
+            change.entityType,
+            change.recordId
+        )
+        if (conflict != null) {
+            // A newer cloud snapshot may require a fresh review. Keep the local draft.
+            syncDao.updateConflictServerSnapshot(
+                workspaceId = workspaceId,
+                entityType = change.entityType,
+                entityId = change.recordId,
+                serverPayload = change.payload,
+                serverRevision = change.revision,
+                serverDeleted = false,
+                updatedAt = now
+            )
         }
 
         if (tombstone != null) {
@@ -554,7 +705,7 @@ class OfflineSyncEngine @Inject constructor(
             return
         }
 
-        val hasLocalWork = syncDao.countForEntity(
+        val hasLocalWork = conflict != null || syncDao.countForEntity(
             workspaceId,
             change.entityType,
             change.recordId

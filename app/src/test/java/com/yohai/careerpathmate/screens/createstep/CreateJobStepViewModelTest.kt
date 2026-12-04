@@ -124,6 +124,18 @@ class CreateJobStepViewModelTest {
         assertEquals("Applied", dao.saved.single().name)
     }
 
+    @Test
+    fun stepDisappearingWhileEditorIsOpen_marksRecordGoneAndBlocksSaving() = runBlocking {
+        viewModel.setStepId("missing") {}
+        assertTrue(withTimeout(5_000) { viewModel.recordGone.first { it } })
+
+        viewModel.newStep = viewModel.newStep.copy(name = "Local draft", jobId = "job-1")
+        viewModel.saveStep()
+
+        assertEquals(SaveState.Idle, viewModel.saveState.value)
+        assertEquals(0, dao.saveCalls)
+    }
+
     private suspend fun awaitState(expected: SaveState): SaveState =
         withTimeout(5_000) { viewModel.saveState.first { it == expected } }
 
@@ -150,6 +162,9 @@ class CreateJobStepViewModelTest {
         override suspend fun getStepById(workspaceId: String, id: String): JobStepEntity =
             saved.first { it.id == id }
 
+        override fun observeStepById(workspaceId: String, id: String): Flow<JobStepEntity?> =
+            flowOf(saved.firstOrNull { it.id == id })
+
         override suspend fun deleteById(workspaceId: String, id: String) {
             saved.removeAll { it.id == id }
         }
@@ -167,6 +182,9 @@ class CreateJobStepViewModelTest {
         override fun getAll(workspaceId: String): Flow<List<JobEntity>> = flowOf(emptyList())
 
         override fun getById(workspaceId: String, id: String): Flow<JobEntity> =
+            flowOf(JobEntity(id = id, companyName = "Acme", contactName = "", description = ""))
+
+        override fun observeById(workspaceId: String, id: String): Flow<JobEntity?> =
             flowOf(JobEntity(id = id, companyName = "Acme", contactName = "", description = ""))
 
         override suspend fun updateStatus(

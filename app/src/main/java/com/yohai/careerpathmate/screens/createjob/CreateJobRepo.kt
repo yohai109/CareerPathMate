@@ -37,11 +37,11 @@ class CreateJobRepo @Inject constructor(
     fun getById(
         id: String,
         token: WorkspaceToken = workspaceManager.current()
-    ): Flow<JobEntity> = workspaceManager.active.flatMapLatest { active ->
+    ): Flow<JobEntity?> = workspaceManager.active.flatMapLatest { active ->
         if (active != token) {
             emptyFlow()
         } else {
-            dao.getById(token.workspace.id, id)
+            dao.observeById(token.workspace.id, id)
         }
     }
 }
