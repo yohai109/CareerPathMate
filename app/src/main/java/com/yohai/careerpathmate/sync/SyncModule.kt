@@ -25,14 +25,6 @@ abstract class SyncModule {
     @Singleton
     abstract fun remote(implementation: SupabaseSyncRemote): SyncRemote
 
-    /**
-     * Issue #68 replaces this binding with a provider backed by the verified Supabase
-     * session. Until then sync pauses with a durable outbox instead of sending guest data.
-     */
-    @Binds
-    @Singleton
-    abstract fun sessionProvider(implementation: NoSessionProvider): SyncSessionProvider
-
     @Binds
     @Singleton
     abstract fun mutationTrigger(implementation: OfflineSyncCoordinator): SyncMutationTrigger
