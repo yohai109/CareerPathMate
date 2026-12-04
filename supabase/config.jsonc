@@ -1,0 +1,63 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local development only. Hosted staging/production projects are configured
+  // in the Supabase dashboard; project refs and secrets never live in this file.
+  "project_id": "careerpathmate",
+
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    "schemas": ["public", "graphql_public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000,
+    // The migrations grant exactly the privileges clients need. Keeping this
+    // false locally catches missing grants before they reach a hosted project.
+    "auto_expose_new_tables": false,
+    "tls": {
+      "enabled": false
+    }
+  },
+
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "health_timeout": "2m",
+    "major_version": 17,
+    "migrations": {
+      "enabled": true
+    },
+    "seed": {
+      "enabled": false
+    }
+  },
+
+  "studio": {
+    "enabled": true,
+    "port": 54323
+  },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    // The Android app owns the final redirect URLs. Keep local development and
+    // hosted allowlists explicit and separate; see supabase/docs/provisioning.md.
+    "additional_redirect_urls": [
+      "careerpathmate://auth-callback",
+      "http://127.0.0.1:3000"
+    ],
+    "jwt_expiry": 3600,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "enable_manual_linking": false,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      "enable_confirmations": false,
+      "secure_password_change": false,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 3600
+    }
+  }
+}
