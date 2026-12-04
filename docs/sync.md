@@ -44,12 +44,13 @@ deleted record/parent. Steps cannot be inserted or edited under a missing/delete
 
 ## Integration boundary for the account layer (#68)
 
-The sync layer intentionally has no UI. The account/session work only needs to:
+The sync layer intentionally has no UI. The account/session work supplies:
 
-1. Open the verified account workspace with the existing `WorkspaceManager.openAccount`.
-2. Provide a `SyncSessionProvider` implementation backed by the current Supabase session
-   (`accountId` + access token). Until then `NoSessionProvider` keeps all work queued.
-3. Supply `SUPABASE_URL` and `SUPABASE_ANON_KEY` as build properties/environment values.
+1. The verified account workspace through the existing `WorkspaceManager.openAccount`.
+2. `SyncSessionProvider` via `AuthSyncSessionProvider`, backed by the current verified
+   Supabase session (`accountId` + access token). It rejects a token whose user does not
+   match the active account workspace.
+3. Opt-in `SUPABASE_URL` and `SUPABASE_ANON_KEY` build properties/environment values.
    Never add a service-role key to the app.
 
 No owner/account id is sent to Supabase; the server derives it from the bearer token.

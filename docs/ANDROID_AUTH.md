@@ -90,8 +90,24 @@ previous account's rows; it keeps guest mode and retains the encrypted token for
 a later retry.
 
 Guest and account jobs remain isolated by the existing Room workspace IDs.
-Durable sync, conflict UI and guest import are owned by #67/#65 and are not part
-of this change.
+
+## Sync integration
+
+`AuthModule` binds `SyncSessionProvider` to `AuthSyncSessionProvider`. That provider exposes
+the current verified Supabase access token only when the active `WorkspaceManager` account
+matches the stored session user. The encrypted store is also used while `restoreSession()`
+is refreshing, so a sync scheduled immediately after `openAccount` cannot race the state
+publication.
+
+After a verified sign-in, signup, callback, recovery completion or successful session
+restore, the repository opens the account workspace. The sync process layer observes that
+switch and enqueues network-constrained work. Guest, unconfirmed, failed and signed-out
+states keep the guest workspace and never get a cloud token. If the access token expires,
+sync keeps the durable outbox queued and records that reauthentication is required rather
+than dropping local work.
+
+The opted-in `SUPABASE_URL` and `SUPABASE_ANON_KEY` values are shared by Auth and sync. They
+remain empty by default; no hosted project or credential is invented by this change.
 
 ## Accessibility and themes
 
