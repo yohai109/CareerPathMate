@@ -139,16 +139,96 @@ class SupabaseAuthApi(
         }
     }
 
+    override suspend fun requestEmailChange(
+        accessToken: String,
+        newEmail: String,
+        redirectUri: String,
+        codeChallenge: String
+    ): AuthOutcome<AuthUser> {
+        val body = JSONObject()
+            .put("email", newEmail)
+            .put("code_challenge", codeChallenge)
+            .put("code_challenge_method", "S256")
+        return request(
+            method = "PUT",
+            path = withQuery("user", mapOf("redirect_to" to redirectUri)),
+            body = body,
+            accessToken = accessToken
+        ).map { raw ->
+            parseUserJson(JSONObject(raw)) ?: throw InvalidResponse()
+        }
+    }
+
+    override suspend fun loadDisplayName(
+        accessToken: String,
+        userId: String
+    ): AuthOutcome<String> = requestRest(
+        method = "GET",
+        path = "profiles?select=display_name&user_id=eq.${urlEncode(userId)}",
+        accessToken = accessToken
+    ).map { raw ->
+        val rows = JSONArray(raw)
+        if (rows.length() == 0) {
+            ""
+        } else {
+            rows.optJSONObject(0)?.optString("display_name").orEmpty()
+        }
+    }
+
+    override suspend fun updateDisplayName(
+        accessToken: String,
+        userId: String,
+        displayName: String
+    ): AuthOutcome<Unit> {
+        val body = JSONObject()
+            .put("display_name", displayName)
+            .put("updated_at", java.time.Instant.now().toString())
+        return requestRest(
+            method = "PATCH",
+            path = "profiles?user_id=eq.${urlEncode(userId)}",
+            body = body,
+            accessToken = accessToken,
+            extraHeaders = mapOf("Prefer" to "return=minimal")
+        ).map { Unit }
+    }
+
     private suspend fun request(
         method: String,
         path: String,
         body: JSONObject? = null,
         accessToken: String? = null
+    ): AuthOutcome<String> = requestUrl(
+        method = method,
+        url = config.endpoint(path),
+        body = body,
+        accessToken = accessToken
+    )
+
+    private suspend fun requestRest(
+        method: String,
+        path: String,
+        body: JSONObject? = null,
+        accessToken: String? = null,
+        extraHeaders: Map<String, String> = emptyMap()
+    ): AuthOutcome<String> = requestUrl(
+        method = method,
+        url = config.restEndpoint(path),
+        body = body,
+        accessToken = accessToken,
+        extraHeaders = extraHeaders
+    )
+
+    private suspend fun requestUrl(
+        method: String,
+        url: String,
+        body: JSONObject? = null,
+        accessToken: String? = null,
+        extraHeaders: Map<String, String> = emptyMap()
     ): AuthOutcome<String> = withContext(Dispatchers.IO) {
         if (!config.isConfigured) return@withContext AuthOutcome.Failure(AuthFailure.NotConfigured)
 
         val connection = try {
-            connectionFactory(config.endpoint(path))
+            connectionFactory(url)
         } catch (exception: Exception) {
             return@withContext AuthOutcome.Failure(AuthFailure.NotConfigured)
         }
@@ -160,6 +240,9 @@ class SupabaseAuthApi(
             connection.useCaches = false
             connection.setRequestProperty("apikey", config.anonKey)
             connection.setRequestProperty("Accept", "application/json")
+            extraHeaders.forEach { (name, value) ->
+                connection.setRequestProperty(name, value)
+            }
             if (accessToken != null) {
                 connection.setRequestProperty("Authorization", "Bearer $accessToken")
             }
@@ -231,11 +314,19 @@ class SupabaseAuthApi(
             ?.takeIf { it.isNotBlank() }
             ?.let(providers::add)
 
+        val metadata = json.optJSONObject("user_metadata")
+        val displayName = metadata?.optString("display_name")
+            ?.takeIf { it.isNotBlank() }
+            ?: metadata?.optString("full_name")?.takeIf { it.isNotBlank() }
+            ?: metadata?.optString("name")?.takeIf { it.isNotBlank() }
+            ?: ""
+
         return AuthUser(
             id = id,
             email = json.optString("email").takeIf { it.isNotBlank() },
             emailVerified = confirmedAt.isNotBlank(),
-            providers = providers
+            providers = providers,
+            displayName = displayName
         )
     }
 
@@ -284,14 +375,28 @@ class SupabaseAuthApi(
             normalizedCode in setOf(
                 "identity_already_exists",
                 "manual_linking_disabled",
-                "email_conflict_identity_not_deletable"
-            ) || normalizedMessage.contains("identity already exists") ->
+                "email_conflict_identity_not_deletable",
+                "email_exists",
+                "user_already_exists"
+            ) || normalizedMessage.contains("identity already exists") ||
+                    normalizedMessage.contains("already registered") ->
                 AuthFailure.AccountLinkRequired
 
             normalizedCode == "weak_password" ||
                     normalizedMessage.contains("password should be") ||
                     normalizedMessage.contains("password is too short") ->
                 AuthFailure.WeakPassword
+
+            status == 401 ||
+                    status == 403 ||
+                    normalizedCode in setOf(
+                        "reauthentication_needed",
+                        "reauthentication_required",
+                        "session_expired",
+                        "session_not_found"
+                    ) ||
+                    normalizedMessage.contains("reauthentication") ->
+                AuthFailure.ReauthenticationRequired
 
             status >= 500 -> AuthFailure.Server(status)
             else -> AuthFailure.Server(status)

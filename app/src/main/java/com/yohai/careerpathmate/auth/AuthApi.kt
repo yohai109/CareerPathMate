@@ -38,4 +38,21 @@ interface AuthApi {
     suspend fun loadUser(accessToken: String): AuthOutcome<AuthUser>
 
     suspend fun updatePassword(accessToken: String, password: String): AuthOutcome<AuthUser>
+
+    /** Requests an email change. Auth sends confirmation links before the address changes. */
+    suspend fun requestEmailChange(
+        accessToken: String,
+        newEmail: String,
+        redirectUri: String,
+        codeChallenge: String
+    ): AuthOutcome<AuthUser>
+
+    /** Reads the signed-in user's own profile row. A missing row is treated as a blank name. */
+    suspend fun loadDisplayName(accessToken: String, userId: String): AuthOutcome<String>
+
+    suspend fun updateDisplayName(
+        accessToken: String,
+        userId: String,
+        displayName: String
+    ): AuthOutcome<Unit>
 }

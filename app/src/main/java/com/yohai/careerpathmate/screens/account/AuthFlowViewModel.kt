@@ -283,6 +283,7 @@ internal fun AuthFailure.toAuthMessage(): AuthMessage = when (this) {
     AuthFailure.NotConfigured -> AuthMessage.NotConfigured
     AuthFailure.WeakPassword -> AuthMessage.WeakPassword
     AuthFailure.OAuthCanceled -> AuthMessage.GoogleCanceled
+    AuthFailure.ReauthenticationRequired -> AuthMessage.InvalidCredentials
     is AuthFailure.Server -> AuthMessage.GenericError
     AuthFailure.Unknown -> AuthMessage.GenericError
 }

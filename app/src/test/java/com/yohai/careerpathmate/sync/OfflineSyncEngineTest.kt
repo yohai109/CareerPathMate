@@ -345,6 +345,10 @@ class OfflineSyncEngineTest {
         assertTrue(other is SyncRunResult.NeedsReauthentication)
         assertTrue(server.pushes.isEmpty())
         assertEquals(
+            0,
+            syncDao.getOutbox(Workspace.account(ACCOUNT_B).id, SyncOutboxStatus.Pending).size
+        )
+        assertEquals(
             1,
             syncDao.getOutbox(Workspace.account(ACCOUNT_A).id, SyncOutboxStatus.Pending).size
         )

@@ -1,6 +1,7 @@
 package com.yohai.careerpathmate.auth
 
 import com.yohai.careerpathmate.local.workspace.WorkspaceManager
+import com.yohai.careerpathmate.sync.OfflineSyncScheduler
 import com.yohai.careerpathmate.sync.SyncAuthExpiredException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -8,6 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AuthSyncSessionProviderTest {
+
+    private val scheduler = NoOpScheduler()
 
     private val config = AuthConfig(
         baseUrl = "https://project.supabase.co",
@@ -20,7 +23,7 @@ class AuthSyncSessionProviderTest {
         val api = FakeAuthApi()
         val store = InMemoryStore()
         val workspace = WorkspaceManager()
-        val repository = AuthRepository(api, store, config, workspace)
+        val repository = AuthRepository(api, store, config, workspace, scheduler)
         api.signInResult = AuthOutcome.Success(session("user-1", verified = true))
         repository.signIn("person@example.com", "password")
         val provider = AuthSyncSessionProvider(repository, store, workspace)
@@ -37,7 +40,7 @@ class AuthSyncSessionProviderTest {
         val workspace = WorkspaceManager()
         val token = workspace.openAccount("user-2")
         store.saveSession(StoredSession.from(session("user-2", verified = true)))
-        val repository = AuthRepository(FakeAuthApi(), store, config, workspace)
+        val repository = AuthRepository(FakeAuthApi(), store, config, workspace, scheduler)
         val provider = AuthSyncSessionProvider(repository, store, workspace)
 
         val syncSession = provider.session()
@@ -52,7 +55,7 @@ class AuthSyncSessionProviderTest {
         val workspace = WorkspaceManager()
         store.saveSession(StoredSession.from(session("user-3", verified = true)))
         val provider = AuthSyncSessionProvider(
-            AuthRepository(FakeAuthApi(), store, config, workspace),
+            AuthRepository(FakeAuthApi(), store, config, workspace, scheduler),
             store,
             workspace
         )
@@ -67,7 +70,7 @@ class AuthSyncSessionProviderTest {
         workspace.openAccount("user-other")
         store.saveSession(StoredSession.from(session("user-4", verified = true)))
         val provider = AuthSyncSessionProvider(
-            AuthRepository(FakeAuthApi(), store, config, workspace),
+            AuthRepository(FakeAuthApi(), store, config, workspace, scheduler),
             store,
             workspace
         )
@@ -82,7 +85,7 @@ class AuthSyncSessionProviderTest {
         workspace.openAccount("user-5")
         store.saveSession(StoredSession.from(session("user-5", verified = false)))
         val provider = AuthSyncSessionProvider(
-            AuthRepository(FakeAuthApi(), store, config, workspace),
+            AuthRepository(FakeAuthApi(), store, config, workspace, scheduler),
             store,
             workspace
         )
@@ -154,6 +157,29 @@ class AuthSyncSessionProviderTest {
             accessToken: String,
             password: String
         ): AuthOutcome<AuthUser> = AuthOutcome.Failure(AuthFailure.ExpiredLink)
+
+        override suspend fun requestEmailChange(
+            accessToken: String,
+            newEmail: String,
+            redirectUri: String,
+            codeChallenge: String
+        ): AuthOutcome<AuthUser> = AuthOutcome.Failure(AuthFailure.ExpiredLink)
+
+        override suspend fun loadDisplayName(
+            accessToken: String,
+            userId: String
+        ): AuthOutcome<String> = AuthOutcome.Success("")
+
+        override suspend fun updateDisplayName(
+            accessToken: String,
+            userId: String,
+            displayName: String
+        ): AuthOutcome<Unit> = AuthOutcome.Success(Unit)
+    }
+
+    private class NoOpScheduler : OfflineSyncScheduler {
+        override fun trigger(workspaceId: String) = Unit
+        override fun cancel(workspaceId: String) = Unit
     }
 
     private class InMemoryStore : AuthSessionStore {

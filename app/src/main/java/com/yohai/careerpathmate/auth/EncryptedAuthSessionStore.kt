@@ -93,6 +93,7 @@ class EncryptedAuthSessionStore(context: Context) : AuthSessionStore {
         .put("email", session.email ?: "")
         .put("emailVerified", session.emailVerified)
         .put("providers", JSONArray(session.providers.toList()))
+        .put("displayName", session.displayName)
 
     private fun parseSession(raw: String): StoredSession? = runCatching {
         val json = JSONObject(raw)
@@ -109,7 +110,8 @@ class EncryptedAuthSessionStore(context: Context) : AuthSessionStore {
             userId = json.getString("userId"),
             email = json.optString("email").takeIf { it.isNotBlank() },
             emailVerified = json.optBoolean("emailVerified"),
-            providers = providers
+            providers = providers,
+            displayName = json.optString("displayName")
         )
     }.getOrNull()
 

@@ -20,6 +20,28 @@ interface AuthService {
     suspend fun handleCallback(rawUri: String): AuthActionResult
     suspend fun completeRecovery(password: String): AuthActionResult
 
+    /** Reloads the profile row without changing the authenticated identity. */
+    suspend fun refreshProfile(): AuthActionResult
+    suspend fun updateDisplayName(displayName: String): AuthActionResult
+
+    /**
+     * Starts a verified email change. [currentPassword] is required for an email/password
+     * identity and is used only to obtain a fresh session before the request.
+     */
+    suspend fun requestEmailChange(newEmail: String, currentPassword: String?): AuthActionResult
+
+    /**
+     * Changes a password after fresh authentication, or adds a first password to a user who
+     * only signed in with Google. [currentPassword] is required only for an email identity.
+     */
+    suspend fun updatePassword(currentPassword: String?, newPassword: String): AuthActionResult
+
+    /**
+     * Ends the account session immediately. The account workspace and its private outbox stay
+     * on the device, but guest data becomes active and sync for that account is cancelled.
+     */
+    suspend fun signOut(): AuthActionResult
+
     fun pendingEmail(): String?
     fun pendingRecoveryEmail(): String?
     fun pendingPurpose(): PendingAuthFlow?
