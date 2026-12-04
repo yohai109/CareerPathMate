@@ -57,4 +57,13 @@
     <string name="create_job_fab_content_description">Save job</string>
     <string name="create_step_fab_content_description">Save step</string>
     <string name="date_format" translatable="false">%1$d-%2$d-%3$d</string>
+    <string name="delete_job_confirmation_title">Delete job?</string>
+    <string name="delete_job_confirmation_message">Delete job “%1$s”? All of its steps will also be deleted.</string>
+    <string name="delete_job_confirm_action">Delete</string>
+    <string name="cancel_action">Cancel</string>
+    <string name="archive_instead_action">Archive instead</string>
+    <string name="undo_action">Undo</string>
+    <string name="job_deleted_with_undo">Job “%1$s” deleted.</string>
+    <string name="step_deleted_with_undo">Step “%1$s” deleted.</string>
+    <string name="unnamed_job">this job</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog
 
 import android.os.Bundle
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.navArgs
@@ -39,12 +40,24 @@ class StepLongClickDialog : BaseBottomSheetDialogFragment<DialogStepLongClickBin
         }
 
         deleteAction.setOnClickListener {
-            viewModel.deleteStep()
+            parentFragmentManager.setFragmentResult(
+                REQUEST_KEY,
+                bundleOf(
+                    RESULT_STEP_ID to arg.stepId,
+                    RESULT_STEP_NAME to arg.stepName
+                )
+            )
             dismiss()
         }
     }
 
     override fun Bundle.initArguments() {
         viewModel.stepId = arg.stepId
+    }
+
+    companion object {
+        const val REQUEST_KEY = "delete_step_request"
+        const val RESULT_STEP_ID = "step_id"
+        const val RESULT_STEP_NAME = "step_name"
     }
 }
