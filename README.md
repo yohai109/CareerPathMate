@@ -44,8 +44,11 @@ Release signing is opt-in and uses `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`,
 `KEY_ALIAS`, and `KEY_PASSWORD` from the environment or CI secrets. Without
 those values, release builds remain unsigned so R8 validation can still run in
 CI. Pull requests and `main` run `lintDebug` and `testDebugUnitTest` and upload
-their reports; `main` and `v*` tags build an unsigned AAB, R8 mapping, and
-reports as the `release-bundle` workflow artifact. See
+their reports. The test job also writes a Markdown summary with pass/fail/skip
+totals, per-suite durations and failed-test names/messages to the workflow run,
+and adds check annotations for failures; the full HTML/XML reports remain in the
+`lint-test-reports` artifact. `main` and `v*` tags build an unsigned AAB, R8
+mapping, and reports as the `release-bundle` workflow artifact. See
 [docs/RELEASING.md](docs/RELEASING.md) for signed builds, the
 `versionCode`/`versionName` bump process, and external Play Console steps.
 

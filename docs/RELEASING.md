@@ -83,6 +83,17 @@ Lint is configured with `abortOnError true` and `checkReleaseBuilds true` in
 lint HTML/XML/SARIF reports and the unit-test reports as the
 `lint-test-reports` workflow artifact, including when the checks fail.
 
+The test job also renders a Markdown summary from the JUnit XML with
+pass/fail/skip totals, per-suite durations, failed-test names and messages, and
+check annotations. The summary step runs with `if: always()` so it appears even
+when Gradle fails; the Gradle step still determines whether tests failed. The
+summary parser and its own tests use only the Python standard library:
+
+```bash
+python3 -m unittest discover -s .github/scripts/tests -v
+python3 .github/scripts/junit_summary.py app/build/test-results
+```
+
 The same job validates the release version before building. On pull requests,
 `versionCode` may not decrease and `versionCode`/`versionName` must be bumped
 together relative to the merge base. If neither value changes, the check still
