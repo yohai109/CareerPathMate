@@ -54,6 +54,9 @@ jobs:
         RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
       run: bash scripts/check-release-version.sh
 
+    - name: Test release version checks
+      run: bash scripts/test-release-version.sh
+
     - name: Check release logging privacy
       run: bash .github/scripts/check-release-logging.sh
 
