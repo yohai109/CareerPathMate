@@ -280,6 +280,16 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                 R.id.searchItem -> binding?.apply {
                     searchContainer.isVisible = !searchContainer.isVisible
                 }
+
+                R.id.accountItem -> {
+                    val controller = binding?.root?.findNavController() ?: return false
+                    if (controller.currentDestination?.id == R.id.jobsListFragment) {
+                        controller.navigate(
+                            JobsListFragmentDirections
+                                .actionJobsListFragmentToAccountFragment()
+                        )
+                    }
+                }
             }
             return true
         }

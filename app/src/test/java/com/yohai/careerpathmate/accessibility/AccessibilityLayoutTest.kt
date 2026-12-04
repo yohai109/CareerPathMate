@@ -172,6 +172,78 @@ class AccessibilityLayoutTest {
             context.getString(R.string.search_jobs_action),
             searchItem.title.toString()
         )
+
+        val accountItem = inflated.findItem(R.id.accountItem)
+        assertNotNull(accountItem)
+        assertEquals(
+            context.getString(R.string.account_menu_action),
+            accountItem.title.toString()
+        )
+    }
+
+    @Test
+    fun authFormsExposeAutofillHintsAndMinimumTargetsAtLargeFont() {
+        val app = RuntimeEnvironment.getApplication()
+        val configuration = Configuration(app.resources.configuration).apply {
+            val locale = Locale.forLanguageTag("iw-IL")
+            setLocale(locale)
+            setLayoutDirection(locale)
+            fontScale = 2f
+        }
+        val context = ContextThemeWrapper(
+            app.createConfigurationContext(configuration),
+            R.style.Theme_careerpathmate
+        )
+
+        val signIn = inflate(R.layout.fragment_sign_in, context)
+        val emailInput = signIn.findViewById<com.google.android.material.textfield.TextInputEditText>(
+            R.id.emailInput
+        )
+        val passwordInput =
+            signIn.findViewById<com.google.android.material.textfield.TextInputEditText>(
+                R.id.passwordInput
+            )
+        assertEquals("emailAddress", emailInput.autofillHints?.first())
+        assertEquals("password", passwordInput.autofillHints?.first())
+        assertEquals(
+            context.getString(R.string.sign_in_action),
+            signIn.findViewById<com.google.android.material.button.MaterialButton>(
+                R.id.signInButton
+            ).text.toString()
+        )
+        assertMinTouchTarget(
+            signIn.findViewById(R.id.signInButton)
+        )
+        assertMinTouchTarget(
+            signIn.findViewById(R.id.forgotPasswordButton)
+        )
+
+        val signUp = inflate(R.layout.fragment_sign_up, context)
+        assertEquals(
+            "newPassword",
+            signUp.findViewById<com.google.android.material.textfield.TextInputEditText>(
+                R.id.confirmPasswordInput
+            ).autofillHints?.first()
+        )
+        assertMinTouchTarget(
+            signUp.findViewById(R.id.createAccountButton)
+        )
+
+        val account = inflate(R.layout.fragment_account, context)
+        assertEquals(
+            context.getString(R.string.account_sign_in_action),
+            account.findViewById<com.google.android.material.button.MaterialButton>(
+                R.id.signInButton
+            ).text.toString()
+        )
+        assertMinTouchTarget(account.findViewById(R.id.signInButton))
+        assertMinTouchTarget(account.findViewById(R.id.continueAsGuestButton))
+
+        val callback = inflate(R.layout.fragment_auth_callback, context)
+        callback.findViewById<View>(R.id.newLinkButton).visibility = View.VISIBLE
+        callback.findViewById<View>(R.id.continueAsGuestButton).visibility = View.VISIBLE
+        assertMinTouchTarget(callback.findViewById(R.id.newLinkButton))
+        assertMinTouchTarget(callback.findViewById(R.id.continueAsGuestButton))
     }
 
     @Test
