@@ -20,6 +20,8 @@
             android:id="@+id/searchBar"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/search_jobs_content_description"
+            android:queryHint="@string/search_jobs_hint"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/filterBtn"
             app:layout_constraintStart_toStartOf="parent"
@@ -27,12 +29,16 @@
 
         <ImageView
             android:id="@+id/filterBtn"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_width="@dimen/minTouchTargetSize"
+            android:layout_height="@dimen/minTouchTargetSize"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/filter_jobs_content_description"
+            android:focusable="true"
             android:padding="@dimen/exitTextPadding"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_filter"
             app:layout_constraintBottom_toBottomOf="@id/searchBar"
-            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/searchBar" />
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -84,7 +90,7 @@
             android:id="@+id/newJobFab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:importantForAccessibility="no"
+            android:contentDescription="@string/new_job_fab_content_description"
             android:src="@drawable/ic_plus" />
     </FrameLayout>
 

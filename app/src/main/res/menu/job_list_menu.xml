@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/searchItem"
-        android:title="search"
-        app:showAsAction="always"
-        android:icon="@drawable/ic_search"/>
+        android:icon="@drawable/ic_search"
+        android:iconTint="?attr/colorOnPrimary"
+        android:title="@string/search_jobs_action"
+        app:showAsAction="always" />
 </menu>

@@ -49,6 +49,16 @@
     <string name="saving_content_description">שומר</string>
     <string name="create_job_fab_content_description">שמור משרה</string>
     <string name="create_step_fab_content_description">שמור שלב</string>
+    <string name="new_job_fab_content_description">יצירת משרה חדשה</string>
+    <string name="job_details_fab_content_description">הוספת שלב</string>
+    <string name="filter_jobs_content_description">סינון משרות</string>
+    <string name="hide_filters_content_description">הסתרת הסינון</string>
+    <string name="search_jobs_action">חיפוש משרות</string>
+    <string name="search_jobs_hint">חיפוש משרות</string>
+    <string name="search_jobs_content_description">חיפוש משרות</string>
+    <string name="job_item_content_description">%1$s, סטטוס %2$s</string>
+    <string name="job_step_content_description">%1$s, %2$s, סטטוס %3$s, מיקום %4$s</string>
+    <string name="date_picker_content_description">תאריך: %1$s</string>
     <string name="delete_job_confirmation_title">למחוק את המשרה?</string>
     <string name="delete_job_confirmation_message">למחוק את המשרה &quot;%1$s&quot;? כל השלבים שלה יימחקו גם כן.</string>
     <string name="delete_job_confirm_action">מחק</string>

@@ -56,5 +56,8 @@ class BottomSheetListItem @JvmOverloads constructor(
             icon?.let { actionIcon.setImageResource(it) }
             actionText.text = label
         }
+        // The whole row is the click target, so expose the visible label on it
+        // instead of relying on screen readers to merge child text.
+        contentDescription = label
     }
 }
