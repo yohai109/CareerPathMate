@@ -15,4 +15,8 @@
     <dimen name="commonLargeMargin">8dp</dimen>
     <dimen name="indicatorWidth">4dp</dimen>
     <dimen name="fabMargin">16dp</dimen>
+
+    <dimen name="screenStateIconSize">48dp</dimen>
+    <dimen name="screenStateSpacing">16dp</dimen>
+    <dimen name="screenStatePadding">24dp</dimen>
 </resources>

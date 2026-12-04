@@ -66,4 +66,20 @@
     <string name="job_deleted_with_undo">Job “%1$s” deleted.</string>
     <string name="step_deleted_with_undo">Step “%1$s” deleted.</string>
     <string name="unnamed_job">this job</string>
+
+    <string name="jobs_list_empty_title">No jobs yet</string>
+    <string name="jobs_list_empty_message">Add your first job to start tracking your applications.</string>
+    <string name="jobs_list_add_first_job">Add your first job</string>
+    <string name="jobs_list_filtered_empty_title">No jobs match these filters</string>
+    <string name="jobs_list_filtered_empty_message">Try clearing the filters or changing your search.</string>
+    <string name="jobs_list_clear_filters">Clear filters</string>
+    <string name="jobs_list_loading_title">Loading jobs</string>
+    <string name="jobs_list_loading_message">Getting your job list ready…</string>
+    <string name="job_details_empty_steps_title">No steps yet</string>
+    <string name="job_details_empty_steps_message">Add the first step to start tracking progress on this application.</string>
+    <string name="job_details_add_first_step">Add first step</string>
+    <string name="job_details_loading_title">Loading job details</string>
+    <string name="job_details_loading_message">Getting this job and its steps ready…</string>
+    <string name="screen_state_error_title">Couldn\'t load your data</string>
+    <string name="screen_state_error_message">Something went wrong while reading the database. Please try again.</string>
 </resources>

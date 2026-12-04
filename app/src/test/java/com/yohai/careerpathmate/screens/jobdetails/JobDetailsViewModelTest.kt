@@ -8,18 +8,24 @@ import com.yohai.careerpathmate.local.model.JobStepEntity
 import com.yohai.careerpathmate.local.model.StepLocation
 import com.yohai.careerpathmate.local.model.StepStatus
 import com.yohai.careerpathmate.screens.createstep.CreateStepRepo
+import com.yohai.careerpathmate.uimodels.JobDetailsUiState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.IOException
 import java.util.Calendar
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -33,39 +39,120 @@ class JobDetailsViewModelTest {
     @Test
     fun deleteStepWithUndo_hidesStepAndUndoRestoresIt() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val step = JobStepEntity(
-            id = "step-1",
-            date = Calendar.getInstance(),
-            name = "Send application",
-            status = StepStatus.Current,
-            location = StepLocation.Remote,
-            jobId = "job-1"
-        )
+        val step = step("step-1")
         val stepsDao = FakeStepsDao(listOf(step))
-        val viewModel = JobDetailsViewModel(
-            JobDetailsRepo(FakeJobsDao(), stepsDao),
-            CreateStepRepo(stepsDao)
-        )
-        viewModel.jobId = "job-1"
+        val viewModel = viewModel(stepsDao)
 
-        assertEquals(listOf("step-1"), viewModel.steps().first().map { it.id })
+        assertEquals(listOf("step-1"), viewModel.awaitContent().steps.map { it.id })
 
         viewModel.deleteStepWithUndo(step.id, step.name)
 
-        assertEquals(emptyList<String>(), viewModel.steps().first().map { it.id })
+        assertEquals(
+            emptyList<String>(),
+            withTimeout(5_000) {
+                viewModel.uiState.first {
+                    it is JobDetailsUiState.Content && it.steps.isEmpty()
+                } as JobDetailsUiState.Content
+            }.steps.map { it.id }
+        )
         assertEquals("step-1", viewModel.pendingStepDeletion.value?.id)
 
         viewModel.undoPendingStepDeletion()
 
-        assertEquals(listOf("step-1"), viewModel.steps().first().map { it.id })
+        assertEquals(listOf("step-1"), viewModel.awaitContent().steps.map { it.id })
         assertEquals(null, viewModel.pendingStepDeletion.value)
     }
 
-    private class FakeJobsDao : JobsDao() {
-        override fun getAll(): Flow<List<JobEntity>> = flowOf(emptyList())
+    @Test
+    fun jobWithoutSteps_isContentWithEmptySteps() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val viewModel = viewModel(FakeStepsDao(emptyList()))
 
-        override fun getById(id: String): Flow<JobEntity> =
-            flowOf(JobEntity(id = id, companyName = "", contactName = "", description = ""))
+        val content = viewModel.awaitContent()
+
+        assertEquals("job-1", content.job.id)
+        assertEquals(emptyList<String>(), content.steps.map { it.id })
+    }
+
+    @Test
+    fun whileFirstRoomEmissionIsPending_showsLoading() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val gate = CompletableDeferred<Unit>()
+        val jobsDao = FakeJobsDao().apply { this.gate = gate }
+        val viewModel = JobDetailsViewModel(
+            JobDetailsRepo(jobsDao, FakeStepsDao(emptyList())),
+            CreateStepRepo(FakeStepsDao(emptyList()))
+        )
+        viewModel.jobId = "job-1"
+
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+        runCurrent()
+
+        assertEquals(JobDetailsUiState.Loading, viewModel.uiState.value)
+
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals("job-1", viewModel.awaitContent().job.id)
+    }
+
+    @Test
+    fun databaseFailure_showsErrorAndRetryRecovers() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val jobsDao = FakeJobsDao().apply {
+            failure = IOException("database unavailable")
+        }
+        val viewModel = JobDetailsViewModel(
+            JobDetailsRepo(jobsDao, FakeStepsDao(emptyList())),
+            CreateStepRepo(FakeStepsDao(emptyList()))
+        )
+        viewModel.jobId = "job-1"
+
+        assertEquals(
+            JobDetailsUiState.Error,
+            withTimeout(5_000) { viewModel.uiState.first { it == JobDetailsUiState.Error } }
+        )
+
+        jobsDao.failure = null
+        viewModel.retry()
+
+        assertEquals("job-1", viewModel.awaitContent().job.id)
+    }
+
+    private fun viewModel(stepsDao: FakeStepsDao) = JobDetailsViewModel(
+        JobDetailsRepo(FakeJobsDao(), stepsDao),
+        CreateStepRepo(stepsDao)
+    ).apply {
+        jobId = "job-1"
+    }
+
+    private suspend fun JobDetailsViewModel.awaitContent(): JobDetailsUiState.Content =
+        withTimeout(5_000) {
+            uiState.first { it is JobDetailsUiState.Content } as JobDetailsUiState.Content
+        }
+
+    private fun step(id: String) = JobStepEntity(
+        id = id,
+        date = Calendar.getInstance(),
+        name = "Send application",
+        status = StepStatus.Current,
+        location = StepLocation.Remote,
+        jobId = "job-1"
+    )
+
+    private class FakeJobsDao : JobsDao() {
+        var failure: Throwable? = null
+        var gate: CompletableDeferred<Unit>? = null
+
+        override fun getAll(): Flow<List<JobEntity>> = flow { emit(emptyList()) }
+
+        override fun getById(id: String): Flow<JobEntity> = flow {
+            gate?.await()
+            failure?.let { throw it }
+            emit(JobEntity(id = id, companyName = "Acme", contactName = "", description = ""))
+        }
 
         override suspend fun updateStatus(id: String, newStatus: JobStatus) = Unit
 
@@ -75,8 +162,9 @@ class JobDetailsViewModelTest {
     }
 
     private class FakeStepsDao(private val steps: List<JobStepEntity>) : StepsDao() {
-        override fun getStepsForJobId(jobId: String): Flow<List<JobStepEntity>> =
-            flowOf(steps.filter { it.jobId == jobId })
+        override fun getStepsForJobId(jobId: String): Flow<List<JobStepEntity>> = flow {
+            emit(steps.filter { it.jobId == jobId })
+        }
 
         override suspend fun updateStatus(id: String, newStatus: StepStatus) = Unit
 

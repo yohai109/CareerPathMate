@@ -6,6 +6,7 @@
     android:layout_height="match_parent">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/jobContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:padding="@dimen/screenPadding"
@@ -86,7 +87,29 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/description" />
+
+        <com.yohai.careerpathmate.customviews.ScreenStateView
+            android:id="@+id/stepsEmptyState"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/description"
+            tools:visibility="visible" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.yohai.careerpathmate.customviews.ScreenStateView
+        android:id="@+id/screenState"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
 
     <FrameLayout
         android:id="@+id/fabWrapper"
