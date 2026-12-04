@@ -42,13 +42,13 @@ class MainDatabaseMigrationTest {
     }
 
     @Test
-    fun emptyV1Database_migratesToV2WithoutRows() = runBlocking {
+    fun emptyV1Database_migratesToV3WithoutRows() = runBlocking {
         val name = newDatabaseName()
         createV1Database(name)
 
         val database = openMigrated(name)
         try {
-            assertEquals(2, database.openHelper.readableDatabase.version)
+            assertEquals(3, database.openHelper.readableDatabase.version)
             assertEquals(
                 emptyList<String>(),
                 database.jobsDao().getAll(Workspace.GUEST_ID).first().map { it.id }
@@ -64,7 +64,7 @@ class MainDatabaseMigrationTest {
     }
 
     @Test
-    fun populatedV1Database_preservesIdsLinksEnumsAndCalendarDaysInGuestWorkspace() =
+    fun populatedV1Database_preservesIdsLinksEnumsAndCalendarDaysInGuestWorkspaceAfterV3Migration() =
         runBlocking {
             val name = newDatabaseName()
             createV1Database(name) {

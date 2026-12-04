@@ -6,6 +6,8 @@ import com.yohai.careerpathmate.local.model.JobEntity
 import com.yohai.careerpathmate.local.model.StepStatus
 import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.local.workspace.WorkspaceToken
+import com.yohai.careerpathmate.sync.DirectTrackerWriter
+import com.yohai.careerpathmate.sync.TrackerWriter
 import com.yohai.careerpathmate.uimodels.StepStatusUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -15,8 +17,24 @@ import javax.inject.Inject
 class JobDetailsRepo @Inject constructor(
     private val jobsDao: JobsDao,
     private val stepsDao: StepsDao,
-    private val workspaceManager: WorkspaceManager
+    private val workspaceManager: WorkspaceManager,
+    private val writer: TrackerWriter
 ) {
+    constructor(
+        jobsDao: JobsDao,
+        stepsDao: StepsDao,
+        workspaceManager: WorkspaceManager
+    ) : this(
+        jobsDao,
+        stepsDao,
+        workspaceManager,
+        DirectTrackerWriter(
+            jobsDao = jobsDao,
+            stepsDao = stepsDao,
+            workspaceManager = workspaceManager
+        )
+    )
+
     /**
      * Binds the job to the workspace that was active when the details screen opened. If the
      * user switches accounts, this flow keeps pointing at the original workspace and cannot
@@ -34,13 +52,16 @@ class JobDetailsRepo @Inject constructor(
         withContext(Dispatchers.IO) {
             val token = workspaceManager.current()
             if (!workspaceManager.isActive(token)) return@withContext false
-            stepsDao.updateStatus(token.workspace.id, id, StepStatus.fromStepStatusUi(newStatus))
-            true
+            writer.updateStepStatus(
+                id,
+                StepStatus.fromStepStatusUi(newStatus),
+                token
+            )
         }
 
     suspend fun deleteStep(id: String) = withContext(Dispatchers.IO) {
         val token = workspaceManager.current()
         if (!workspaceManager.isActive(token)) return@withContext
-        stepsDao.deleteById(token.workspace.id, id)
+        writer.deleteStep(id, token)
     }
 }

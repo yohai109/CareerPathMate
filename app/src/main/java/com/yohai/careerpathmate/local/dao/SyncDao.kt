@@ -1,0 +1,220 @@
+package com.yohai.careerpathmate.local.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.yohai.careerpathmate.local.model.JobEntity
+import com.yohai.careerpathmate.local.model.JobStepEntity
+import com.yohai.careerpathmate.local.model.SyncCursorEntity
+import com.yohai.careerpathmate.local.model.SyncEntityType
+import com.yohai.careerpathmate.local.model.SyncOperation
+import com.yohai.careerpathmate.local.model.SyncOutboxEntity
+import com.yohai.careerpathmate.local.model.SyncOutboxStatus
+import com.yohai.careerpathmate.local.model.SyncRecordEntity
+import com.yohai.careerpathmate.local.model.SyncTombstoneEntity
+
+@Dao
+abstract class SyncDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertOutbox(operation: SyncOutboxEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertOutbox(operations: List<SyncOutboxEntity>)
+
+    @Query("SELECT * FROM sync_outbox WHERE mutationId = :mutationId")
+    abstract suspend fun getOutbox(mutationId: String): SyncOutboxEntity?
+
+    @Query(
+        "SELECT * FROM sync_outbox " +
+            "WHERE workspaceId = :workspaceId AND status = :status ORDER BY sequence"
+    )
+    abstract suspend fun getOutbox(
+        workspaceId: String,
+        status: SyncOutboxStatus = SyncOutboxStatus.Pending
+    ): List<SyncOutboxEntity>
+
+    @Query(
+        "SELECT * FROM sync_outbox " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
+            "AND entityId = :entityId AND status = :status " +
+            "AND operation IN (:operations) ORDER BY sequence DESC LIMIT 1"
+    )
+    abstract suspend fun findMergeable(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        operations: List<SyncOperation>,
+        status: SyncOutboxStatus = SyncOutboxStatus.Pending
+    ): SyncOutboxEntity?
+
+    @Query(
+        "SELECT * FROM sync_outbox " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
+            "AND entityId = :entityId AND operation = :operation " +
+            "AND status = :status ORDER BY sequence DESC LIMIT 1"
+    )
+    abstract suspend fun findOutbox(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        operation: SyncOperation,
+        status: SyncOutboxStatus = SyncOutboxStatus.Pending
+    ): SyncOutboxEntity?
+
+    @Query(
+        "SELECT COUNT(*) FROM sync_outbox " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
+            "AND entityId = :entityId"
+    )
+    abstract suspend fun countForEntity(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): Int
+
+    @Query(
+        "SELECT COUNT(*) FROM sync_outbox " +
+            "WHERE workspaceId = :workspaceId AND entityType = :entityType " +
+            "AND parentId = :parentId"
+    )
+    abstract suspend fun countForParent(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        parentId: String
+    ): Int
+
+    @Query("UPDATE sync_outbox SET attempts = attempts + 1 WHERE mutationId = :mutationId")
+    abstract suspend fun markAttemptStarted(mutationId: String)
+
+    @Query(
+        "UPDATE sync_outbox SET status = :status, lastError = :error, attempts = attempts + 1 " +
+            "WHERE mutationId = :mutationId"
+    )
+    abstract suspend fun markOutboxFailed(
+        mutationId: String,
+        error: String,
+        status: SyncOutboxStatus = SyncOutboxStatus.Failed
+    )
+
+    @Query("UPDATE sync_outbox SET payload = :payload, baseRevision = :baseRevision WHERE mutationId = :mutationId")
+    abstract suspend fun updateOutboxPayload(
+        mutationId: String,
+        payload: String,
+        baseRevision: Long?
+    )
+
+    @Query(
+        "UPDATE sync_outbox SET mutationId = :mutationId, operation = :operation, " +
+            "baseRevision = :baseRevision, attempts = 0, status = :status, lastError = null " +
+            "WHERE sequence = :sequence"
+    )
+    abstract suspend fun replaceOutboxMutation(
+        sequence: Long,
+        mutationId: String,
+        operation: SyncOperation,
+        baseRevision: Long?,
+        status: SyncOutboxStatus = SyncOutboxStatus.Pending
+    )
+
+    @Query("DELETE FROM sync_outbox WHERE mutationId = :mutationId")
+    abstract suspend fun deleteOutbox(mutationId: String)
+
+    @Query(
+        "DELETE FROM sync_outbox WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun deleteOutboxForEntity(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    )
+
+    @Query(
+        "DELETE FROM sync_outbox WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId AND operation = :operation"
+    )
+    abstract suspend fun deleteOutboxForEntity(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        operation: SyncOperation
+    )
+
+    @Query(
+        "DELETE FROM sync_outbox WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND parentId = :parentId"
+    )
+    abstract suspend fun deleteOutboxForParent(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        parentId: String
+    )
+
+    @Query(
+        "DELETE FROM sync_outbox WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId AND status = :status"
+    )
+    abstract suspend fun deleteOutboxWithStatus(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String,
+        status: SyncOutboxStatus
+    )
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertCursor(cursor: SyncCursorEntity)
+
+    @Query("SELECT * FROM sync_cursors WHERE workspaceId = :workspaceId")
+    abstract suspend fun getCursor(workspaceId: String): SyncCursorEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertRecord(record: SyncRecordEntity)
+
+    @Query(
+        "SELECT * FROM sync_records WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun getRecord(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): SyncRecordEntity?
+
+    @Query("SELECT * FROM sync_records WHERE workspaceId = :workspaceId")
+    abstract suspend fun getRecords(workspaceId: String): List<SyncRecordEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertTombstone(tombstone: SyncTombstoneEntity)
+
+    @Query(
+        "SELECT * FROM sync_tombstones WHERE workspaceId = :workspaceId " +
+            "AND entityType = :entityType AND entityId = :entityId"
+    )
+    abstract suspend fun getTombstone(
+        workspaceId: String,
+        entityType: SyncEntityType,
+        entityId: String
+    ): SyncTombstoneEntity?
+
+    @Query("SELECT * FROM sync_tombstones WHERE workspaceId = :workspaceId")
+    abstract suspend fun getTombstones(workspaceId: String): List<SyncTombstoneEntity>
+
+    @Query("SELECT * FROM jobs WHERE workspaceId = :workspaceId AND id = :id")
+    abstract suspend fun findJob(workspaceId: String, id: String): JobEntity?
+
+    @Query("SELECT * FROM jobs WHERE workspaceId = :workspaceId ORDER BY rowid")
+    abstract suspend fun getJobs(workspaceId: String): List<JobEntity>
+
+    @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
+    abstract suspend fun findStep(workspaceId: String, id: String): JobStepEntity?
+
+    @Query("SELECT * FROM JobSteps WHERE workspaceId = :workspaceId AND jobId = :jobId ORDER BY rowid")
+    abstract suspend fun getStepsForJob(workspaceId: String, jobId: String): List<JobStepEntity>
+
+    @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId AND id = :id")
+    abstract suspend fun deleteStep(workspaceId: String, id: String)
+
+    @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId AND jobId = :jobId")
+    abstract suspend fun deleteStepsForJob(workspaceId: String, jobId: String)
+}

@@ -5,6 +5,8 @@ import com.yohai.careerpathmate.local.dao.StepsDao
 import com.yohai.careerpathmate.local.model.JobStepEntity
 import com.yohai.careerpathmate.local.workspace.WorkspaceManager
 import com.yohai.careerpathmate.local.workspace.WorkspaceToken
+import com.yohai.careerpathmate.sync.DirectTrackerWriter
+import com.yohai.careerpathmate.sync.TrackerWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -12,8 +14,24 @@ import javax.inject.Inject
 class CreateStepRepo @Inject constructor(
     private val stepsDao: StepsDao,
     private val jobsDao: JobsDao,
-    private val workspaceManager: WorkspaceManager
+    private val workspaceManager: WorkspaceManager,
+    private val writer: TrackerWriter
 ) {
+    constructor(
+        stepsDao: StepsDao,
+        jobsDao: JobsDao,
+        workspaceManager: WorkspaceManager
+    ) : this(
+        stepsDao,
+        jobsDao,
+        workspaceManager,
+        DirectTrackerWriter(
+            jobsDao = jobsDao,
+            stepsDao = stepsDao,
+            workspaceManager = workspaceManager
+        )
+    )
+
     suspend fun createStep(
         step: JobStepEntity,
         token: WorkspaceToken = workspaceManager.current()
@@ -23,7 +41,7 @@ class CreateStepRepo @Inject constructor(
         require(jobsDao.countById(workspaceId, step.jobId) > 0) {
             "The parent job does not belong to the active workspace"
         }
-        stepsDao.upsert(step.copy(workspaceId = workspaceId))
+        writer.createStep(step.copy(workspaceId = workspaceId), token)
     }
 
     suspend fun getStepById(

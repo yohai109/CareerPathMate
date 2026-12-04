@@ -54,5 +54,91 @@ object MainDatabaseMigrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2)
+    /**
+     * Adds the durable sync queue and its metadata. Existing tracker rows stay untouched;
+     * a signed-in user starts with an empty outbox and pulls the account feed from cursor 0.
+     */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `sync_outbox` (
+                    `sequence` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    `mutationId` TEXT NOT NULL,
+                    `workspaceId` TEXT NOT NULL,
+                    `entityType` TEXT NOT NULL,
+                    `entityId` TEXT NOT NULL,
+                    `parentId` TEXT,
+                    `operation` TEXT NOT NULL,
+                    `payload` TEXT NOT NULL,
+                    `baseRevision` INTEGER,
+                    `attempts` INTEGER NOT NULL,
+                    `status` TEXT NOT NULL,
+                    `lastError` TEXT,
+                    `createdAt` INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_outbox_workspaceId_status_sequence` " +
+                    "ON `sync_outbox` (`workspaceId`, `status`, `sequence`)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_outbox_workspaceId_entityType_entityId` " +
+                    "ON `sync_outbox` (`workspaceId`, `entityType`, `entityId`)"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_outbox_workspaceId_entityType_parentId` " +
+                    "ON `sync_outbox` (`workspaceId`, `entityType`, `parentId`)"
+            )
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `sync_records` (
+                    `workspaceId` TEXT NOT NULL,
+                    `entityType` TEXT NOT NULL,
+                    `entityId` TEXT NOT NULL,
+                    `serverRevision` INTEGER NOT NULL,
+                    `deleted` INTEGER NOT NULL,
+                    `payload` TEXT,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`workspaceId`, `entityType`, `entityId`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_sync_records_workspaceId_entityType` " +
+                    "ON `sync_records` (`workspaceId`, `entityType`)"
+            )
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `sync_tombstones` (
+                    `workspaceId` TEXT NOT NULL,
+                    `entityType` TEXT NOT NULL,
+                    `entityId` TEXT NOT NULL,
+                    `revision` INTEGER NOT NULL,
+                    `deletedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`workspaceId`, `entityType`, `entityId`)
+                )
+                """.trimIndent()
+            )
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `sync_cursors` (
+                    `workspaceId` TEXT NOT NULL,
+                    `cursor` INTEGER NOT NULL,
+                    `bootstrapCompleted` INTEGER NOT NULL,
+                    `needsReauthentication` INTEGER NOT NULL,
+                    `lastError` TEXT,
+                    `updatedAt` INTEGER NOT NULL,
+                    PRIMARY KEY(`workspaceId`)
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

@@ -19,6 +19,10 @@ data class Workspace(
     val isGuest: Boolean
         get() = type == Type.Guest
 
+    /** The verified account id for an account workspace; null for guest. */
+    val accountId: String?
+        get() = if (type == Type.Account) id.removePrefix(ACCOUNT_PREFIX) else null
+
     enum class Type {
         Guest,
         Account
