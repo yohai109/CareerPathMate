@@ -5,7 +5,9 @@
 # - versionCode must be a positive integer that fits Google Play's limit.
 # - versionName must be a numeric release version such as 1.0 or 1.2.3.
 # - When BASE_REF is set (pull requests), versionCode/versionName may only move
-#   forward relative to the merge base, and both must be bumped together.
+#   forward relative to the merge base, and both must be bumped together. The
+#   one exception is a first-release normalization such as 1.0 -> 1.0.0 while
+#   versionCode remains 1, because no Play upload has happened yet.
 # - When RELEASE_TAG is set (tag builds), the tag must be "v" plus versionName.
 set -euo pipefail
 
@@ -46,6 +48,24 @@ validate_current_version() {
         || fail "${label} versionName '${name}' must look like 1.0 or 1.2.3"
 }
 
+# Compare the allowed version names as three numeric components so 1.0 and
+# 1.0.0 describe the same release version. This lets a project that has never
+# been uploaded normalize its initial versionName without inventing a
+# versionCode that implies an earlier Play release.
+version_names_equivalent() {
+    local base=$1
+    local current=$2
+    local base_major base_minor base_patch
+    local current_major current_minor current_patch
+
+    IFS=. read -r base_major base_minor base_patch <<<"${base}"
+    IFS=. read -r current_major current_minor current_patch <<<"${current}"
+
+    [[ "$((10#${base_major}))" == "$((10#${current_major}))" ]] \
+        && [[ "$((10#${base_minor}))" == "$((10#${current_minor}))" ]] \
+        && [[ "$((10#${base_patch:-0}))" == "$((10#${current_patch:-0}))" ]]
+}
+
 current_content=$(cat "${GRADLE_FILE}")
 read -r version_code version_name < <(parse_version "${current_content}")
 validate_current_version "${version_code}" "${version_name}"
@@ -66,7 +86,12 @@ if [[ -n "${BASE_REF:-}" ]]; then
         || fail "versionCode must not decrease (base ${base_version_code}, current ${version_code})"
 
     if (( version_code == base_version_code )) && [[ "${version_name}" != "${base_version_name}" ]]; then
-        fail "versionName changed without increasing versionCode (both base and current are ${version_code})"
+        # versionCode 1 is the first Play upload. Until that upload has
+        # happened, allow a same-version normalization such as 1.0 -> 1.0.0
+        # instead of forcing versionCode 2 and claiming an earlier release.
+        if (( version_code != 1 )) || ! version_names_equivalent "${base_version_name}" "${version_name}"; then
+            fail "versionName changed without increasing versionCode (both base and current are ${version_code}); only a first-release normalization such as 1.0 to 1.0.0 is allowed"
+        fi
     fi
 
     if (( version_code > base_version_code )) && [[ "${version_name}" == "${base_version_name}" ]]; then

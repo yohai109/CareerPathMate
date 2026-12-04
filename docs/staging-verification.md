@@ -32,7 +32,7 @@ replace the staging pass.
 | Account export exclusions and deletion local purge/retry | `AccountExportRepositoryTest.kt`, `AccountDeletionRepositoryTest.kt` |
 | Local SAF backup/restore and ID collisions | `LocalBackupCodecTest.kt`, `LocalBackupRepositoryTest.kt`, `LocalBackupViewModelTest.kt` |
 | Privacy policy drift and Auto Backup exclusions | `PrivacyPolicyPageTest.kt`, `BackupPrivacyTest.kt` |
-| Release logging, signing, version and CI-summary contracts | `.github/scripts/check-release-logging.sh`, `scripts/test-release-signing-config.sh`, `scripts/check-release-version.sh`, `.github/scripts/tests/` |
+| Release logging, signing, version and CI-summary contracts | `.github/scripts/check-release-logging.sh`, `scripts/test-release-signing-config.sh`, `scripts/check-release-version.sh`, `scripts/test-release-version.sh`, `.github/scripts/tests/` |
 
 ## Evidence and data-safety rules
 
@@ -67,6 +67,7 @@ Run from the commit that will ship, with JDK 17 and Android SDK 36. The SQL suit
 ./gradlew :app:lintRelease :app:assembleRelease :app:bundleRelease
 bash .github/scripts/check-release-logging.sh
 bash scripts/check-release-version.sh
+bash scripts/test-release-version.sh
 bash scripts/test-release-signing-config.sh
 bash scripts/test-supabase-auth-config.sh
 bash scripts/test-supabase-functions.sh
