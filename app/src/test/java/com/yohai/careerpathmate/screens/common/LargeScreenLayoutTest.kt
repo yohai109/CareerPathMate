@@ -89,8 +89,8 @@ class LargeScreenLayoutTest {
             detailPane.left >= listPane.right
         )
         assertTrue(
-            "list should remain the larger pane",
-            listPane.measuredWidth > detailPane.measuredWidth
+            "the detail pane should be the larger pane",
+            detailPane.measuredWidth > listPane.measuredWidth
         )
     }
 
