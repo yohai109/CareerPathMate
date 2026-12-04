@@ -20,12 +20,14 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobsListBinding
+import com.yohai.careerpathmate.screens.jobslist.joblongclickdialog.JobLongClickDialog
 import com.yohai.careerpathmate.uimodels.JobLocationUi
 import com.yohai.careerpathmate.uimodels.JobUiStatus
-import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,8 +37,19 @@ import kotlinx.coroutines.withContext
 @AndroidEntryPoint
 class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListBinding::inflate) {
     private val viewModel: JobListViewModel by viewModels()
+    private var deleteSnackbar: Snackbar? = null
+    private var shownDeletionId: String? = null
 
     override fun FragmentJobsListBinding.initUI() {
+        parentFragmentManager.setFragmentResultListener(
+            JobLongClickDialog.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, result ->
+            val jobId = result.getString(JobLongClickDialog.RESULT_JOB_ID) ?: return@setFragmentResultListener
+            val jobName = result.getString(JobLongClickDialog.RESULT_JOB_NAME).orEmpty()
+            viewModel.deleteJobWithUndo(jobId, jobName)
+        }
+
         var initialPadding: Int? = null
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -65,7 +78,8 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                 val action = JobsListFragmentDirections
                     .actionJobsListFragmentToJobListLongClickDialog(
                         jobId = it.id,
-                        jobStatus = it.status
+                        jobStatus = it.status,
+                        jobName = it.companyName
                     )
                 navController.navigate(action)
             }
@@ -137,6 +151,41 @@ class JobsListFragment : BaseFragment<FragmentJobsListBinding>(FragmentJobsListB
                     withContext(Dispatchers.Main) {
                         (binding?.jobsListRV?.adapter as? JobListAdapter)?.submitList(it)
                     }
+                }
+            }
+        }
+
+        lifecycleScope.launch(Dispatchers.Main) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.pendingDeletion.collect { pending ->
+                    if (pending == null) {
+                        deleteSnackbar?.dismiss()
+                        deleteSnackbar = null
+                        shownDeletionId = null
+                        return@collect
+                    }
+
+                    if (pending.id == shownDeletionId) {
+                        return@collect
+                    }
+
+                    val root = binding?.root ?: return@collect
+                    shownDeletionId = pending.id
+                    deleteSnackbar?.dismiss()
+                    deleteSnackbar = Snackbar.make(
+                        root,
+                        getString(R.string.job_deleted_with_undo, pending.name),
+                        Snackbar.LENGTH_INDEFINITE
+                    ).setAction(R.string.undo_action) {
+                        viewModel.undoPendingDeletion()
+                    }.addCallback(object : Snackbar.Callback() {
+                        override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                            if (deleteSnackbar === transientBottomBar) {
+                                deleteSnackbar = null
+                                shownDeletionId = null
+                            }
+                        }
+                    }).also { it.show() }
                 }
             }
         }

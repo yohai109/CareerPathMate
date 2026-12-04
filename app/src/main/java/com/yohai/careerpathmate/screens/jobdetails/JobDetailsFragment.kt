@@ -11,9 +11,12 @@ import androidx.navigation.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.yohai.careerpathmate.MainActivity
+import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseFragment
 import com.yohai.careerpathmate.databinding.FragmentJobDetailsBinding
+import com.yohai.careerpathmate.screens.jobdetails.steplongclickdialog.StepLongClickDialog
 import com.yohai.careerpathmate.uimodels.JobUiModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -27,8 +30,20 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
 ) {
     private val viewModel: JobDetailsViewModel by viewModels()
     private val navArgs: JobDetailsFragmentArgs by navArgs()
+    private var deleteSnackbar: Snackbar? = null
+    private var shownDeletionId: String? = null
 
     override fun FragmentJobDetailsBinding.initUI() {
+        parentFragmentManager.setFragmentResultListener(
+            StepLongClickDialog.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, result ->
+            val stepId = result.getString(StepLongClickDialog.RESULT_STEP_ID)
+                ?: return@setFragmentResultListener
+            val stepName = result.getString(StepLongClickDialog.RESULT_STEP_NAME).orEmpty()
+            viewModel.deleteStepWithUndo(stepId, stepName)
+        }
+
         var initialPadding: Int? = null
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -52,8 +67,9 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
             {
                 val action = JobDetailsFragmentDirections
                     .actionJobDetailsFragmentToStepLongClickDialog(
-                        it.id,
-                        it.status
+                        stepId = it.id,
+                        stepStatus = it.status,
+                        stepName = it.name
                     )
                 root.findNavController().navigate(action)
             },
@@ -90,6 +106,41 @@ class JobDetailsFragment : BaseFragment<FragmentJobDetailsBinding>(
                 viewModel.steps().collect {
                     Timber.d("Job steps updated")
                     (binding?.stepsRV?.adapter as? JobStepsAdapter)?.submitList(it)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.pendingStepDeletion.collect { pending ->
+                    if (pending == null) {
+                        deleteSnackbar?.dismiss()
+                        deleteSnackbar = null
+                        shownDeletionId = null
+                        return@collect
+                    }
+
+                    if (pending.id == shownDeletionId) {
+                        return@collect
+                    }
+
+                    val root = binding?.root ?: return@collect
+                    shownDeletionId = pending.id
+                    deleteSnackbar?.dismiss()
+                    deleteSnackbar = Snackbar.make(
+                        root,
+                        getString(R.string.step_deleted_with_undo, pending.name),
+                        Snackbar.LENGTH_INDEFINITE
+                    ).setAction(R.string.undo_action) {
+                        viewModel.undoPendingStepDeletion()
+                    }.addCallback(object : Snackbar.Callback() {
+                        override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                            if (deleteSnackbar === transientBottomBar) {
+                                deleteSnackbar = null
+                                shownDeletionId = null
+                            }
+                        }
+                    }).also { it.show() }
                 }
             }
         }

@@ -18,10 +18,4 @@ class StepLongClickViewModel @Inject constructor(private val repo: JobDetailsRep
             repo.setStepStatus(stepId, newStatus)
         }
     }
-
-    fun deleteStep() {
-        viewModelScope.launch(Dispatchers.IO) {
-            repo.deleteStep(stepId)
-        }
-    }
 }

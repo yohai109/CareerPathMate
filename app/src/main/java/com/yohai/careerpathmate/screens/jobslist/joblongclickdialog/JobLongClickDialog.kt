@@ -2,10 +2,12 @@ package com.yohai.careerpathmate.screens.jobslist.joblongclickdialog
 
 import android.os.Bundle
 import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.yohai.careerpathmate.R
 import com.yohai.careerpathmate.baseclasses.BaseBottomSheetDialogFragment
 import com.yohai.careerpathmate.databinding.DialogJobListLongClickBinding
@@ -64,9 +66,30 @@ class JobLongClickDialog : BaseBottomSheetDialogFragment<DialogJobListLongClickB
             this@JobLongClickDialog.dismiss()
         }
         deleteAction.setOnClickListener {
-            jobId?.let { id -> viewModel.deleteJob(id) }
-            this@JobLongClickDialog.dismiss()
+            showDeleteConfirmation()
         }
+    }
+
+    private fun showDeleteConfirmation() {
+        val id = jobId ?: return
+        val name = arg.jobName.ifBlank { getString(R.string.unnamed_job) }
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_job_confirmation_title)
+            .setMessage(getString(R.string.delete_job_confirmation_message, name))
+            .setNegativeButton(R.string.cancel_action, null)
+            .setNeutralButton(R.string.archive_instead_action) { _, _ ->
+                viewModel.updateStatus(id, JobStatus.Old)
+                dismiss()
+            }
+            .setPositiveButton(R.string.delete_job_confirm_action) { _, _ ->
+                parentFragmentManager.setFragmentResult(
+                    REQUEST_KEY,
+                    bundleOf(RESULT_JOB_ID to id, RESULT_JOB_NAME to name)
+                )
+                dismiss()
+            }
+            .show()
     }
 
     override fun initObservers() {
@@ -76,5 +99,11 @@ class JobLongClickDialog : BaseBottomSheetDialogFragment<DialogJobListLongClickB
     override fun Bundle.initArguments() {
         jobId = arg.jobId
         currStatus = arg.jobStatus
+    }
+
+    companion object {
+        const val REQUEST_KEY = "delete_job_request"
+        const val RESULT_JOB_ID = "job_id"
+        const val RESULT_JOB_NAME = "job_name"
     }
 }
