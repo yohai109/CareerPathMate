@@ -218,6 +218,8 @@ class JobDetailsViewModelTest {
         override suspend fun deleteById(workspaceId: String, id: String) = Unit
 
         override suspend fun countById(workspaceId: String, id: String): Int = 1
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 
     private class FakeStepsDao(private val steps: List<JobStepEntity>) : StepsDao() {
@@ -243,5 +245,7 @@ class JobDetailsViewModelTest {
         override suspend fun upsert(vararg obj: JobStepEntity) = Unit
 
         override suspend fun deleteById(workspaceId: String, id: String) = Unit
+
+        override suspend fun findExistingIdsAnywhere(ids: List<String>): List<String> = emptyList()
     }
 }

@@ -316,4 +316,40 @@ abstract class SyncDao {
 
     @Query("DELETE FROM JobSteps WHERE workspaceId = :workspaceId AND jobId = :jobId")
     abstract suspend fun deleteStepsForJob(workspaceId: String, jobId: String)
+
+    @Query(
+        "SELECT DISTINCT entityId FROM sync_records " +
+            "WHERE entityType = :entityType AND entityId IN (:entityIds)"
+    )
+    abstract suspend fun findRecordIdsAnywhere(
+        entityType: SyncEntityType,
+        entityIds: List<String>
+    ): List<String>
+
+    @Query(
+        "SELECT DISTINCT entityId FROM sync_tombstones " +
+            "WHERE entityType = :entityType AND entityId IN (:entityIds)"
+    )
+    abstract suspend fun findTombstoneIdsAnywhere(
+        entityType: SyncEntityType,
+        entityIds: List<String>
+    ): List<String>
+
+    @Query(
+        "SELECT DISTINCT entityId FROM sync_outbox " +
+            "WHERE entityType = :entityType AND entityId IN (:entityIds)"
+    )
+    abstract suspend fun findOutboxIdsAnywhere(
+        entityType: SyncEntityType,
+        entityIds: List<String>
+    ): List<String>
+
+    @Query(
+        "SELECT DISTINCT entityId FROM sync_conflicts " +
+            "WHERE entityType = :entityType AND entityId IN (:entityIds)"
+    )
+    abstract suspend fun findConflictIdsAnywhere(
+        entityType: SyncEntityType,
+        entityIds: List<String>
+    ): List<String>
 }

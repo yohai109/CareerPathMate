@@ -2,6 +2,7 @@ package com.yohai.careerpathmate.sync
 
 import android.content.Context
 import androidx.room.Room
+import com.yohai.careerpathmate.backup.LocalBackupCollisionChecker
 import com.yohai.careerpathmate.local.MainDatabase
 import com.yohai.careerpathmate.local.dao.SyncDao
 import com.yohai.careerpathmate.local.model.JobEntity
@@ -631,7 +632,8 @@ class OfflineSyncEngineTest {
         manager,
         trigger,
         SyncClock { 1_000L },
-        ids
+        ids,
+        LocalBackupCollisionChecker(db.jobsDao(), db.stepsDao(), db.syncDao())
     )
 
     private fun engine(

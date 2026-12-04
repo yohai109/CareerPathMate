@@ -289,4 +289,31 @@
     <string name="sync_conflict_restore_unavailable">This draft can\'t be restored because its parent item is also gone.</string>
     <string name="sync_conflict_discarded">Local edit discarded.</string>
     <string name="close_action">Close</string>
+
+    <!-- Manual local backup. Distinct from account cloud export/deletion and guest import. -->
+    <string name="local_backup_title">Local backup</string>
+    <string name="local_backup_menu_action">Local backup</string>
+    <string name="local_backup_heading">Back up this workspace</string>
+    <string name="local_backup_counts">%1$d jobs and %2$d steps in the workspace you are viewing</string>
+    <string name="local_backup_explanation">Create a JSON file with the jobs and steps from only the workspace that is open right now. Choose where Android saves it. This is not an account cloud export or deletion, and it does not copy guest data into an account. The file never includes sign-in details, tokens, sync history, or another workspace.</string>
+    <string name="local_backup_export_action">Export backup…</string>
+    <string name="local_backup_restore_action">Restore from backup…</string>
+    <string name="local_backup_busy">Working with the backup</string>
+    <string name="local_backup_export_success">Backup saved with %1$d jobs and %2$d steps.</string>
+    <string name="local_backup_export_failed">Couldn\'t save the backup. Choose another location and try again.</string>
+    <string name="local_backup_load_failed">Couldn\'t read this workspace\'s jobs and steps. Try again.</string>
+    <string name="local_backup_invalid_file">This isn\'t a valid CareerPathMate backup. Choose a file created by this app\'s Export backup action.</string>
+    <string name="local_backup_unsupported_version">This backup was created by a newer version of CareerPathMate and can\'t be restored here. Update the app and try again.</string>
+    <string name="local_backup_file_too_large">This backup file is too large to restore.</string>
+    <string name="local_backup_duplicate_ids">This backup contains duplicate record IDs, so it can\'t be restored safely. Nothing was changed.</string>
+    <string name="local_backup_missing_parent">This backup has a step without its parent job, so it can\'t be restored safely. Nothing was changed.</string>
+    <string name="local_backup_collision">Restore stopped because %1$d job IDs and %2$d step IDs already exist in this app, including other workspaces. Nothing was changed and no existing record was overwritten.</string>
+    <string name="local_backup_import_success_guest">Restored %1$d jobs and %2$d steps into this guest workspace. They stay on this device.</string>
+    <string name="local_backup_import_success_account">Restored %1$d jobs and %2$d steps into this account workspace. They are saved locally and queued for sync.</string>
+    <string name="local_backup_import_failed">Couldn\'t restore this backup. Nothing was changed. Check the file and try again.</string>
+    <string name="local_backup_workspace_changed">The active workspace changed before restore finished. Nothing was changed. Open the backup screen from the workspace you want and try again.</string>
+    <string name="local_backup_confirm_title">Restore this backup?</string>
+    <string name="local_backup_confirm_message">Restore %1$d jobs and %2$d steps into the workspace you are viewing? Existing jobs and steps stay as they are. This adds records and can\'t be undone.</string>
+    <string name="local_backup_confirm_action">Restore</string>
+    <string name="local_backup_privacy_note">Android Auto Backup stays off for CareerPathMate. Only a file you export here is portable, and it is stored wherever you choose. No storage permission is requested.</string>
 </resources>

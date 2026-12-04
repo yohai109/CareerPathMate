@@ -282,4 +282,31 @@
     <string name="sync_conflict_restore_unavailable">לא ניתן לשחזר את הטיוטה כי פריט האב שלה גם הוא נעלם.</string>
     <string name="sync_conflict_discarded">העריכה המקומית בוטלה.</string>
     <string name="close_action">סגירה</string>
+
+    <!-- גיבוי מקומי ידני -->
+    <string name="local_backup_title">גיבוי מקומי</string>
+    <string name="local_backup_menu_action">גיבוי מקומי</string>
+    <string name="local_backup_heading">גיבוי סביבת העבודה הזו</string>
+    <string name="local_backup_counts">%1$d משרות ו-%2$d שלבים בסביבת העבודה שמוצגת כרגע</string>
+    <string name="local_backup_explanation">צרו קובץ JSON עם המשרות והשלבים מסביבת העבודה הפתוחה בלבד. בחרו היכן Android ישמור אותו. זה אינו ייצוא או מחיקה של חשבון בענן, והוא אינו מעתיק נתוני אורח לחשבון. הקובץ אינו כולל פרטי התחברות, טוקנים, היסטוריית סנכרון או סביבת עבודה אחרת.</string>
+    <string name="local_backup_export_action">ייצוא גיבוי…</string>
+    <string name="local_backup_restore_action">שחזור מגיבוי…</string>
+    <string name="local_backup_busy">עובד עם הגיבוי</string>
+    <string name="local_backup_export_success">הגיבוי נשמר עם %1$d משרות ו-%2$d שלבים.</string>
+    <string name="local_backup_export_failed">לא ניתן לשמור את הגיבוי. בחרו מיקום אחר ונסו שוב.</string>
+    <string name="local_backup_load_failed">לא ניתן לקרוא את המשרות והשלבים בסביבת העבודה הזו. נסו שוב.</string>
+    <string name="local_backup_invalid_file">זה אינו גיבוי תקין של CareerPathMate. בחרו קובץ שנוצר בפעולת ייצוא הגיבוי של האפליקציה.</string>
+    <string name="local_backup_unsupported_version">הגיבוי נוצר בגרסה חדשה יותר של CareerPathMate ולא ניתן לשחזר אותו כאן. עדכנו את האפליקציה ונסו שוב.</string>
+    <string name="local_backup_file_too_large">קובץ הגיבוי גדול מדי לשחזור.</string>
+    <string name="local_backup_duplicate_ids">הגיבוי מכיל מזהי רשומות כפולים ולכן אינו יכול להשתחזר בבטחה. שום דבר לא שונה.</string>
+    <string name="local_backup_missing_parent">בגיבוי יש שלב בלי משרת האב שלו ולכן אינו יכול להשתחזר בבטחה. שום דבר לא שונה.</string>
+    <string name="local_backup_collision">השחזור נעצר כי %1$d מזהי משרות ו-%2$d מזהי שלבים כבר קיימים באפליקציה, כולל בסביבות עבודה אחרות. שום דבר לא שונה ואף רשומה קיימת לא נדרסה.</string>
+    <string name="local_backup_import_success_guest">שוחזרו %1$d משרות ו-%2$d שלבים לסביבת האורח הזו. הם נשארים במכשיר הזה.</string>
+    <string name="local_backup_import_success_account">שוחזרו %1$d משרות ו-%2$d שלבים לסביבת החשבון הזו. הם נשמרו מקומית ותורו לסנכרון.</string>
+    <string name="local_backup_import_failed">לא ניתן לשחזר את הגיבוי. שום דבר לא שונה. בדקו את הקובץ ונסו שוב.</string>
+    <string name="local_backup_workspace_changed">סביבת העבודה הפעילה השתנתה לפני סיום השחזור. שום דבר לא שונה. פתחו את מסך הגיבוי מסביבת העבודה הרצויה ונסו שוב.</string>
+    <string name="local_backup_confirm_title">לשחזר את הגיבוי הזה?</string>
+    <string name="local_backup_confirm_message">לשחזר %1$d משרות ו-%2$d שלבים לסביבת העבודה שמוצגת? משרות ושלבים קיימים יישארו כפי שהם. הפעולה מוסיפה רשומות ולא ניתן לבטל אותה.</string>
+    <string name="local_backup_confirm_action">שחזור</string>
+    <string name="local_backup_privacy_note">הגיבוי האוטומטי של Android נשאר כבוי ב-CareerPathMate. רק קובץ שמייצאים כאן ניתן להעברה, והוא נשמר במקום שתבחרו. לא נדרשת הרשאת אחסון.</string>
 </resources>

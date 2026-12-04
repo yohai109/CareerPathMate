@@ -1,6 +1,8 @@
 package com.yohai.careerpathmate.sync
 
 import androidx.room.withTransaction
+import com.yohai.careerpathmate.backup.LocalBackupCollisionChecker
+import com.yohai.careerpathmate.backup.LocalBackupCollisionException
 import com.yohai.careerpathmate.local.MainDatabase
 import com.yohai.careerpathmate.local.dao.JobsDao
 import com.yohai.careerpathmate.local.dao.StepsDao
@@ -57,6 +59,18 @@ interface TrackerWriter {
      */
     suspend fun importJobGroup(
         job: JobEntity,
+        steps: List<JobStepEntity>,
+        token: WorkspaceToken
+    )
+
+    /**
+     * Restores validated tracker rows into the active workspace in one transaction.
+     *
+     * Every job and step id is preserved. If any id already exists anywhere in the database,
+     * or its sync metadata, the transaction aborts without changing a row.
+     */
+    suspend fun restoreBackup(
+        jobs: List<JobEntity>,
         steps: List<JobStepEntity>,
         token: WorkspaceToken
     )
@@ -129,6 +143,30 @@ class DirectTrackerWriter(
             stepsDao?.upsert(step.copy(workspaceId = workspaceId))
         }
     }
+
+    override suspend fun restoreBackup(
+        jobs: List<JobEntity>,
+        steps: List<JobStepEntity>,
+        token: WorkspaceToken
+    ) {
+        workspaceManager.requireActive(token)
+        val workspaceId = token.workspace.id
+        val jobIds = jobs.map { it.id }
+        val stepIds = steps.map { it.id }
+        val localJobConflict = jobIds.isNotEmpty() &&
+            jobsDao?.findExistingIdsAnywhere(jobIds).orEmpty().isNotEmpty()
+        val localStepConflict = stepIds.isNotEmpty() &&
+            stepsDao?.findExistingIdsAnywhere(stepIds).orEmpty().isNotEmpty()
+        if (localJobConflict || localStepConflict) {
+            throw IllegalArgumentException("A backup id is already in use")
+        }
+        jobs.forEach { job ->
+            jobsDao?.upsert(job.copy(workspaceId = workspaceId))
+        }
+        steps.forEach { step ->
+            stepsDao?.upsert(step.copy(workspaceId = workspaceId))
+        }
+    }
 }
 
 class RoomTrackerWriter @Inject constructor(
@@ -139,7 +177,8 @@ class RoomTrackerWriter @Inject constructor(
     private val workspaceManager: WorkspaceManager,
     private val trigger: SyncMutationTrigger,
     private val clock: SyncClock,
-    private val ids: SyncIdGenerator
+    private val ids: SyncIdGenerator,
+    private val collisionChecker: LocalBackupCollisionChecker
 ) : TrackerWriter {
 
     override suspend fun saveJob(job: JobEntity, token: WorkspaceToken) {
@@ -340,6 +379,68 @@ class RoomTrackerWriter @Inject constructor(
         }
 
         if (wrote) trigger.onLocalMutation(workspaceId)
+    }
+
+    override suspend fun restoreBackup(
+        jobs: List<JobEntity>,
+        steps: List<JobStepEntity>,
+        token: WorkspaceToken
+    ) {
+        workspaceManager.requireActive(token)
+        val workspace = token.workspace
+        val workspaceId = workspace.id
+        require(jobs.map { it.id }.toSet().size == jobs.size) {
+            "A backup contains duplicate job ids"
+        }
+        require(steps.map { it.id }.toSet().size == steps.size) {
+            "A backup contains duplicate step ids"
+        }
+        val backupJobIds = jobs.map { it.id }.toSet()
+        require(steps.all { it.jobId in backupJobIds }) {
+            "A backup step has no parent job"
+        }
+
+        var wrote = false
+        database.withTransaction {
+            val collisions = collisionChecker.find(
+                jobIds = jobs.map { it.id },
+                stepIds = steps.map { it.id }
+            )
+            if (collisions.hasCollisions) {
+                throw LocalBackupCollisionException(collisions)
+            }
+
+            jobs.forEach { job ->
+                val entity = job.copy(workspaceId = workspaceId)
+                jobsDao.upsert(entity)
+                if (!workspace.isGuest) {
+                    enqueueUpsert(
+                        workspaceId = workspaceId,
+                        entityType = SyncEntityType.Job,
+                        entityId = entity.id,
+                        parentId = null,
+                        payload = SyncPayloadCodec.encodeJob(entity)
+                    )
+                }
+                wrote = true
+            }
+            steps.forEach { step ->
+                val entity = step.copy(workspaceId = workspaceId)
+                stepsDao.upsert(entity)
+                if (!workspace.isGuest) {
+                    enqueueUpsert(
+                        workspaceId = workspaceId,
+                        entityType = SyncEntityType.Step,
+                        entityId = entity.id,
+                        parentId = entity.jobId,
+                        payload = SyncPayloadCodec.encodeStep(entity)
+                    )
+                }
+                wrote = true
+            }
+        }
+
+        if (wrote && !workspace.isGuest) trigger.onLocalMutation(workspaceId)
     }
 
     private suspend fun isKnownRecord(
