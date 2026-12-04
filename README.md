@@ -38,6 +38,14 @@ Career Path Mate is a comprehensive job application tracker that allows users to
 - JDK 17
 - Gradle 9.3+
 
+## Release Builds
+
+Release signing is opt-in and uses `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`,
+`KEY_ALIAS`, and `KEY_PASSWORD` from the environment or CI secrets. Without
+those values, release builds remain unsigned so R8 validation can still run in
+CI. See [docs/RELEASING.md](docs/RELEASING.md) for signed builds, the
+`versionCode`/`versionName` bump process, and external Play Console steps.
+
 ## Setup Instructions
 
 1. **Clone the repository**

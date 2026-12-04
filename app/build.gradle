@@ -8,6 +8,49 @@ plugins {
     id 'androidx.navigation.safeargs.kotlin'
 }
 
+// Release signing is opt-in so that local and CI validation builds can produce
+// unsigned APK/AAB artifacts without any signing secrets. When all four values
+// are present the release build is signed with them. Credentials are never read
+// from files in the repository.
+def releaseSigningValues = [
+        storeFile    : System.getenv('KEYSTORE_FILE')?.trim(),
+        storePassword: System.getenv('KEYSTORE_PASSWORD')?.trim(),
+        keyAlias     : System.getenv('KEY_ALIAS')?.trim(),
+        keyPassword  : System.getenv('KEY_PASSWORD')?.trim(),
+]
+def missingReleaseSigningValues = releaseSigningValues.findAll { key, value -> !value }.keySet()
+def presentReleaseSigningValues = releaseSigningValues.findAll { key, value -> value }.keySet()
+def releaseSigningConfigured = missingReleaseSigningValues.isEmpty()
+def requireReleaseSigning = (
+        System.getenv('REQUIRE_RELEASE_SIGNING')
+                ?: project.findProperty('requireReleaseSigning')
+                ?: 'false'
+).toString().toBoolean()
+
+if (requireReleaseSigning && !releaseSigningConfigured) {
+    throw new GradleException(
+            "Release signing was explicitly requested but is missing: " +
+                    "${missingReleaseSigningValues.join(', ')}. Set KEYSTORE_FILE, KEYSTORE_PASSWORD, " +
+                    "KEY_ALIAS and KEY_PASSWORD in the environment, or drop " +
+                    "-PrequireReleaseSigning/REQUIRE_RELEASE_SIGNING to build an unsigned release."
+    )
+}
+
+if (!releaseSigningConfigured && !presentReleaseSigningValues.isEmpty()) {
+    throw new GradleException(
+            "Incomplete release signing configuration. Missing: " +
+                    "${missingReleaseSigningValues.join(', ')}. Provide all of KEYSTORE_FILE, " +
+                    "KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD, or none of them."
+    )
+}
+
+if (releaseSigningConfigured && !rootProject.file(releaseSigningValues.storeFile).isFile()) {
+    throw new GradleException(
+            "KEYSTORE_FILE does not point to a readable keystore file: " +
+                    "${rootProject.file(releaseSigningValues.storeFile)}"
+    )
+}
+
 android {
     namespace 'com.yohai.careerpathmate'
     compileSdk 36
@@ -16,6 +59,7 @@ android {
         applicationId "com.yohai.careerpathmate"
         minSdk 26
         targetSdk 36
+        // Bump versionCode for every Play upload; see docs/RELEASING.md.
         versionCode 1
         versionName "1.0"
 
@@ -28,11 +72,25 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            release {
+                storeFile rootProject.file(releaseSigningValues.storeFile)
+                storePassword releaseSigningValues.storePassword
+                keyAlias releaseSigningValues.keyAlias
+                keyPassword releaseSigningValues.keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
@@ -52,6 +110,14 @@ android {
         }
     }
 
+}
+
+tasks.register('verifyReleaseSigningConfiguration') {
+    group = 'verification'
+    description = 'Reports whether release signing credentials are configured.'
+    doLast {
+        println "releaseSigningConfigured=${releaseSigningConfigured}"
+    }
 }
 
 kotlin {
